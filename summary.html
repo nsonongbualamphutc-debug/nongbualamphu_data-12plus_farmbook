@@ -6,6 +6,12 @@
 <title>แดชบอร์ดต้นทุน–กำไร · 12 Plus+</title>
 <meta name="claude:search" content="แดชบอร์ดต้นทุน รายได้ กำไร และจุดคุ้มทุนของสินค้าอัตลักษณ์ 14 รายการ มีภาพรวมจังหวัด หน้ารายสินค้าแบบโชว์เคส และเลือกดูรายกลุ่มผู้ผลิต กราฟรายเดือน โครงสร้างต้นทุน ความครบถ้วนการรายงาน และผู้ช่วยแชทน้องกาบแก้ว ธีมชมพูดอกบัว รองรับทุกขนาดจอ">
 <meta name="theme-color" content="#FFF7FA">
+<meta property="og:title" content="แดชบอร์ดต้นทุน–กำไร · 12 Plus+">
+<meta property="og:description" content="ต้นทุน–กำไร 14 สินค้าอัตลักษณ์หนองบัวลำภู รายสินค้า รายกลุ่ม รายอำเภอ">
+<meta property="og:image" content="https://nsonongbualamphutc-debug.github.io/nongbualamphu_data-12plus_farmbook/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600;1,9..144,700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=Prompt:wght@400;500;600;700;800&family=Kanit:wght@400;500;600&display=swap">
@@ -736,7 +742,7 @@ function ghostRecs() {
 const realN = pid => F.db().monthly.filter(r => inRange(r) && (!pid || r.product_id === pid)).length;
 function ghostBar(pr) {
   const u = baseURL() + 'app.html' + (pr ? '?p=' + pr.id : ''), q = window.qrcode ? qrImg(u) : '';
-  return `<div class="ghostbar rv">${q ? `<img src="${q}" alt="QR Code กรอกข้อมูล">` : ''}<div style="flex:1;min-width:220px"><b>✦ กำลังแสดงภาพตัวอย่าง (ข้อมูลสมมติ)</b><div class="muted" style="font-size:.9rem">ยังไม่มีข้อมูลจริง${pr ? 'ของ' + esc(pr.name) : ''}ใน${perLabel()} · ทันทีที่กลุ่มผู้ผลิตกรอกข้อมูล แดชบอร์ดจะเปลี่ยนเป็นตัวเลขจริงเอง (รีเฟรชอัตโนมัติทุก 45 วินาที)</div></div><a class="btn pri" href="${u}${F.DEMO ? (u.indexOf('?') > 0 ? '&' : '?') + 'demo=1' : ''}">✎ เป็นกลุ่มแรกที่กรอกข้อมูล</a></div>`;
+  return `<div class="ghostbar rv">${q ? `<img src="${q}" alt="QR Code กรอกข้อมูล">` : ''}<div style="flex:1;min-width:220px"><b>✦ กำลังแสดงภาพตัวอย่าง (ข้อมูลสมมติ)</b><div class="muted" style="font-size:.9rem">ยังไม่มีข้อมูลจริง${pr ? 'ของ' + esc(pr.name) : ''}ใน${perLabel()} · ทันทีที่กลุ่มผู้ผลิตกรอกข้อมูล แดชบอร์ดจะเปลี่ยนเป็นตัวเลขจริงเอง (รีเฟรชอัตโนมัติทุก 45 วินาที)</div></div><a class="btn pri" href="${u}${F.DEMO ? (u.indexOf('?') > 0 ? '&' : '?') + 'demo=1' : ''}">✎ เป็นกลุ่มแรกที่กรอกข้อมูล</a><img src="img/ledger-cut.webp" alt="" style="width:96px;height:auto;background:none;padding:0;filter:drop-shadow(0 8px 14px rgba(110,26,63,.3))"></div>`;
 }
 const baseURL = () => { const h = location.href.split(/[?#]/)[0].replace(/[^/]*$/, ''); return /^https?:\/\/(localhost|127\.)/.test(h) || location.protocol === 'file:' ? 'https://nsonongbualamphutc-debug.github.io/nongbualamphu_data-12plus_farmbook/' : h; };
 function qrImg(text) { try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createDataURL(4, 2); } catch (e) { return ''; } }

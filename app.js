@@ -395,7 +395,7 @@ function dashBody(rs, sample) {
   // hero
   var spark = ms.map(function (m) { return a.months[m].profit; }), smax = Math.max.apply(null, spark.concat([1])), smin = Math.min.apply(null, spark.concat([0]));
   var sp = spark.map(function (v, i) { return (spark.length > 1 ? i / (spark.length - 1) * 300 : 150) + ',' + (42 - (v - smin) / (smax - smin || 1) * 38); }).join(' ');
-  h += '<div class="hero"><img class="cut" src="' + p.cut + '" alt=""><div class="k">กำไรสุทธิสะสม ปี ' + y + (sample ? ' · ตัวอย่าง' : '') + '</div>'
+  h += '<div class="hero"><img class="cut cc" src="img/card-' + ('0' + p.n).slice(-2) + '.webp" alt="" onerror="this.src=\'' + p.cut + '\';this.classList.remove(\'cc\')"><div class="k">กำไรสุทธิสะสม ปี ' + y + (sample ? ' · ตัวอย่าง' : '') + '</div>'
     + '<div class="big num"><span data-count="' + Math.round(a.profit) + '">' + money(a.profit) + '</span> <small>บาท</small></div>'
     + '<div class="k">จากรายได้ ' + F.short(a.rev) + ' บาท · ' + Object.keys(a.months).length + ' เดือน</div>'
     + (spark.length > 1 ? '<svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><polyline points="' + sp + '" fill="none" stroke="#FFE29A" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' : '')

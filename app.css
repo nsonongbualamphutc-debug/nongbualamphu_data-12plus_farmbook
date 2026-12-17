@@ -369,3 +369,7 @@ details.card[open] summary::after{content:"－"}
 .dbrand i{font-family:"Fraunces",Georgia,serif;font-style:italic}
 .dbrand img{background:#fff;border-radius:50%!important;padding:2px}
 .tod{display:block;margin:0 auto 8px;border-radius:12px;padding:8px 12px;background:var(--g1);color:#fff;text-decoration:none;font-weight:600;font-size:.84rem}
+
+/* ภาพชุด Ledger Studio: ใช้ภาพการ์ดแทนภาพตัดพื้น */
+.gban .cut{display:none}
+.hero .cut.cc{width:150px;aspect-ratio:4/5;object-fit:cover;object-position:50% 28%;border-radius:22px;-webkit-mask-image:radial-gradient(120% 90% at 50% 35%,#000 55%,transparent 80%);mask-image:radial-gradient(120% 90% at 50% 35%,#000 55%,transparent 80%);right:-4px;bottom:-14px}

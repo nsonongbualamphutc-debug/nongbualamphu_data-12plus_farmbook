@@ -97,3 +97,5 @@ html.desk .siml{order:-1}
 html.desk .simgrid>*+*{margin-top:0}
 html.desk .dash>*+*{margin-top:0}
 html.desk .wbrand{grid-column:1}html.desk .welcome h1{grid-column:1}html.desk .welcome .acts{grid-template-columns:1fr 1fr}
+
+html.desk .dash .hero .cut.cc{width:200px}
