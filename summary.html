@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>สรุปผลต้นทุน–กำไร 12Plus+</title>
+<meta name="claude:search" content="แดชบอร์ดสรุปผลต้นทุน รายได้ กำไร และจุดคุ้มทุนของสินค้าอัตลักษณ์ 14 รายการ จากข้อมูลที่ผู้ผลิตกรอกรายเดือน มีการจัดอันดับสินค้า กราฟแนวโน้มรายเดือน โครงสร้างต้นทุน เปรียบเทียบรายกลุ่ม และตารางความครบถ้วนการส่งรายงาน ธีมชมพูดอกบัว รองรับมือถือ">
+<meta name="theme-color" content="#B8326C">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF6F9,#130911);--card:light-dark(#FFFFFF,#1F1019);--card2:light-dark(#FFF1F6,#291522);--ink:light-dark(#2C1A23,#F6E9EF);--muted:light-dark(#7A6270,#BFA3B1);--line:light-dark(#F2DCE5,#3A2330);
+--p9:light-dark(#6E1A3F,#FFC7DC);--p7:light-dark(#B8326C,#F27AA8);--p5:#E0598F;--p3:light-dark(#F2AFC8,#7A3556);--p1:light-dark(#FDEBF2,#33192A);
+--gold:light-dark(#B1832A,#E3B65E);--goldS:light-dark(#F8EBD2,#3A2C14);--good:light-dark(#1E8A52,#5BD192);--goodS:light-dark(#E3F5EA,#123222);--bad:light-dark(#C0392B,#FF8A7A);--badS:light-dark(#FDE8E5,#3A1714);
+--sh:0 1px 2px rgba(120,30,70,.06),0 16px 36px -20px rgba(150,40,90,.4);--fh:"Kanit","Sarabun",system-ui,sans-serif;--fb:"Sarabun","Kanit",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--fb);overflow-x:clip}
+h1,h2,h3{font-family:var(--fh);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--p5);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.muted{color:var(--muted)}
+.up{color:var(--good)}.down{color:var(--bad)}
+html{scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ส่วนหัว -->
+<style>
+.bar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.bar img{width:40px;height:40px;border-radius:12px}
+.bar b{font-family:var(--fh);font-weight:600;flex:1;line-height:1.2}
+.bar b small{display:block;font-family:var(--fb);font-weight:400;color:var(--muted);font-size:.78rem}
+.sel{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-weight:600}
+.btn{min-height:44px;border-radius:14px;border:0;padding:0 16px;font-family:var(--fh);font-weight:500;background:linear-gradient(135deg,#E0598F,#B8326C);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+</style>
+<header class="bar"><div class="wrap">
+  <img src="img/kk.webp" alt="">
+  <b>สรุปผลต้นทุน–กำไร 12Plus+<small>สินค้าอัตลักษณ์ จังหวัดหนองบัวลำภู</small></b>
+  <select class="sel" id="fYear" aria-label="ปี"></select>
+  <select class="sel" id="fPer" aria-label="ช่วงเวลา"><option value="all">ทั้งปี</option><option value="q1">ไตรมาส 1 (ม.ค.–มี.ค.)</option><option value="q2">ไตรมาส 2 (เม.ย.–มิ.ย.)</option><option value="q3">ไตรมาส 3 (ก.ค.–ก.ย.)</option><option value="q4">ไตรมาส 4 (ต.ค.–ธ.ค.)</option></select>
+  <a class="btn" href="index.html" id="toApp">กรอกข้อมูล</a>
+</div></header>
+
+<!-- ภาพหลัก + ตัวเลขสำคัญ -->
+<style>
+.hero{position:relative;color:#fff;overflow:hidden;background:#8E2152}
+.hero .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(110,26,63,.96) 0%,rgba(184,50,108,.82) 42%,rgba(224,89,143,.25) 75%,transparent)}
+.hero .wrap{position:relative;z-index:1;padding-block:42px 30px}
+.hero .ey{font-size:.95rem;opacity:.9}
+.hero h1{font-size:clamp(30px,5vw,50px);max-width:760px;margin:6px 0 10px;line-height:1.08}
+.hero p{max-width:620px;opacity:.94;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:26px}
+.kpi{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:14px 16px}
+.kpi span{font-size:.84rem;opacity:.9}
+.kpi b{display:block;font-family:var(--fh);font-weight:600;font-size:1.9rem;line-height:1.1;margin-top:4px}
+.kpi b small{font-size:.85rem;font-weight:400}
+.kpi i{font-style:normal;font-size:.8rem;opacity:.9}
+.demo{background:var(--goldS);color:var(--gold);font-size:.86rem;padding:8px 0}
+</style>
+<section class="hero">
+  <img class="bgi" src="img/summary-hero.webp" alt="" onerror="this.onerror=null;this.src='img/kv-00.webp'">
+  <div class="wrap">
+    <div class="ey" id="hEy">ผลการดำเนินงาน</div>
+    <h1 id="hTitle">สินค้าอัตลักษณ์หนองบัวลำภู สร้างกำไรได้เท่าไร</h1>
+    <p id="hLead">ตัวเลขจากผู้ผลิตที่กรอกต้นทุน ผลผลิต และยอดขายรายเดือน ผ่านระบบบัญชีฟาร์ม 12Plus+</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</section>
+<div class="demo" id="demo" hidden><div class="wrap">โหมดสาธิต · ตัวเลขส่วนใหญ่เป็นข้อมูลตัวอย่าง ยกเว้นข้าวหอมมรกต เม.ย.–พ.ค. 2569 ของกลุ่มโพธิ์ศรีสำราญ (ข้อมูลจริงจากการถอดบทเรียน สนง.ตรวจบัญชีสหกรณ์)</div></div>
+
+<!-- เนื้อหา -->
+<style>
+main{padding:22px 0 50px}
+.sec{margin-top:34px}
+.sec>h2{font-size:clamp(22px,3vw,30px)}
+.sec>p.sub{color:var(--muted);margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);padding:18px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.rank .r{display:grid;grid-template-columns:44px minmax(0,10em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 6px;border-radius:14px;cursor:pointer}
+.rank .r:hover{background:var(--card2)}
+.rank img{width:44px;height:44px;border-radius:12px}
+.rank .t{position:relative;height:26px;border-radius:9px;background:var(--p1);overflow:hidden}
+.rank .t i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#F2AFC8,#E0598F);animation:gr .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.rank .t u{position:absolute;left:0;top:7px;bottom:7px;border-radius:6px;background:#1E8A52;opacity:.85;animation:gr 1.1s .15s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.rank .v{text-align:right;font-family:var(--fh);font-weight:600;white-space:nowrap}
+.rank .v small{display:block;font-family:var(--fb);font-weight:400;color:var(--muted);font-size:.76rem}
+@keyframes gr{from{transform:scaleX(0)}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.pc{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--sh);cursor:pointer;overflow:hidden;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:10px}
+.pc:hover{transform:translateY(-3px);box-shadow:0 24px 40px -22px rgba(150,40,90,.55)}
+.pc[aria-pressed=true]{outline:3px solid var(--p5)}
+.pc .h{display:flex;gap:12px;align-items:center}
+.pc .h img{width:54px;height:54px;border-radius:14px}
+.pc .h b{font-family:var(--fh);font-weight:600;font-size:1.08rem;line-height:1.2}
+.pc .h small{display:block;color:var(--muted);font-size:.8rem}
+.pc .m{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pc .m div{background:var(--card2);border-radius:14px;padding:8px 10px}
+.pc .m span{font-size:.74rem;color:var(--muted);display:block}
+.pc .m b{font-family:var(--fh);font-weight:600}
+.pc .spread{height:10px;border-radius:5px;background:var(--p1);position:relative}
+.pc .spread i{position:absolute;top:-3px;width:4px;height:16px;border-radius:2px}
+.pc .nd{color:var(--muted);font-size:.86rem}
+.pc.empty{opacity:.55;box-shadow:none}
+</style>
+<main class="wrap">
+  <section class="sec" id="s-rank">
+    <h2 id="rankTitle">สินค้าไหนสร้างรายได้และกำไรมากที่สุด</h2>
+    <p class="sub">เรียงตามรายได้จากมากไปน้อย · แถบเขียว = กำไร · แตะเพื่อดูรายละเอียดสินค้า</p>
+    <div class="g2"><div class="card rank" id="rank"></div><div class="card"><h3 style="font-size:1.1rem">รายได้และกำไรรวมทั้งจังหวัด รายเดือน</h3><div style="position:relative;height:300px;margin-top:10px"><canvas id="cProv"></canvas></div></div></div>
+    <div class="legend"><span><i style="background:#E0598F"></i>รายได้</span><span><i style="background:#1E8A52"></i>กำไร</span></div>
+  </section>
+
+  <section class="sec" id="s-prod">
+    <h2>14 สินค้าอัตลักษณ์</h2>
+    <p class="sub">เส้นทอง = ต้นทุนต่อหน่วยเฉลี่ย · เส้นชมพู = ราคาขายเฉลี่ย · ระยะห่าง = กำไรต่อหน่วย</p>
+    <div class="pgrid" id="pgrid"></div>
+  </section>
+
+<!-- รายละเอียดสินค้า -->
+<style>
+.drill{margin-top:34px;border-radius:30px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.dban{position:relative;min-height:220px;display:flex;align-items:flex-end;color:#fff;padding:22px}
+.dban img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dban::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(60,10,35,.85),rgba(60,10,35,.15) 70%)}
+.dban>div{position:relative;z-index:1;display:flex;gap:14px;align-items:flex-end;width:100%;flex-wrap:wrap}
+.dban img.ic{width:84px;height:84px;border-radius:22px;border:3px solid rgba(255,255,255,.7)}
+.dban h2{font-size:clamp(26px,4vw,40px)}
+.dbody{padding:20px}
+.dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dk div{background:var(--card2);border-radius:18px;padding:12px 14px}
+.dk span{font-size:.8rem;color:var(--muted)}
+.dk b{display:block;font-family:var(--fh);font-weight:600;font-size:1.45rem;line-height:1.15}
+.dk b small{font-size:.8rem;font-weight:400;color:var(--muted)}
+.ch{position:relative;height:300px}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:.8rem;padding:8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 8px;border-bottom:1px dashed var(--line)}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.76rem;font-weight:600}
+.pill.g{background:var(--goodS);color:var(--good)}.pill.r{background:var(--badS);color:var(--bad)}.pill.y{background:var(--goldS);color:var(--gold)}
+.hb .r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:.9rem}
+.hb .t{height:14px;border-radius:7px;background:var(--p1);overflow:hidden}
+.hb .t i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#F2AFC8,#E0598F);animation:gr .8s both;transform-origin:left}
+.hb.gold .t i{background:linear-gradient(90deg,#E8CF96,#B1832A)}
+.ins{display:flex;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.ins:first-child{border:0}
+.ins b.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--p1);color:var(--p7);font-family:var(--fh)}
+@media(max-width:600px){.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted)}.rank .r{grid-template-columns:40px minmax(0,1fr) auto}.rank .t{grid-column:2/-1;grid-row:2}}
+</style>
+  <section class="drill" id="drill"></section>
+
+<!-- ความครบถ้วน -->
+<style>
+.heat{display:grid;gap:3px;font-size:.78rem}
+.heat .row{display:grid;grid-template-columns:minmax(0,15em) repeat(12,minmax(18px,1fr));gap:3px;align-items:center}
+.heat .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.heat .c{height:24px;border-radius:6px;background:var(--line)}
+.heat .c.ok{background:#E0598F}.heat .c.z{background:var(--p3)}.heat .c.f{background:transparent;border:1px dashed var(--line)}
+.heat .hd{color:var(--muted);text-align:center;font-size:.72rem}
+</style>
+  <section class="sec" id="s-heat">
+    <h2 id="heatTitle">ใครส่งรายงานแล้วบ้าง</h2>
+    <p class="sub">สีชมพูเข้ม = ส่งแล้ว · ชมพูอ่อน = แจ้งว่าพักการผลิต · เทา = ยังไม่ส่ง</p>
+    <div class="card"><div class="scroll"><div class="heat" id="heat" style="min-width:560px"></div></div></div>
+  </section>
+
+  <section class="sec">
+    <h2>วิธีคำนวณ</h2>
+    <div class="card" style="font-size:.95rem">
+      <p style="margin-top:0">ต้นทุนผันแปร = วัตถุดิบ ค่าจ้าง บรรจุภัณฑ์ ฉลาก ค่าน้ำ ค่าไฟ ค่าขนส่ง ค่าแรงงานตนเอง · ต้นทุนคงที่ = ค่าเสื่อมราคาเครื่องมือต่อรอบการผลิต (ราคา ÷ อายุใช้งาน ÷ รอบต่อปี)</p>
+      <p>ต้นทุนต่อหน่วย = (ผันแปร + คงที่) ÷ ผลผลิต · จุดคุ้มทุน = คงที่ ÷ (ราคาขาย − ต้นทุนผันแปรต่อหน่วย) · กำไร = รายได้ − ต้นทุนต่อหน่วย × จำนวนที่ขาย</p>
+      <p style="margin-bottom:0" class="muted">สินค้าที่ใช้เวลาผลิตหลายเดือน ต้นทุนของเดือนที่ยังไม่มีผลผลิตจะยกไปรวมกับเดือนที่ได้ผลผลิต · ค่าเฉลี่ยรายกลุ่มถ่วงน้ำหนักด้วยปริมาณ</p>
+    </div>
+  </section>
+</main>
+
+<footer style="background:linear-gradient(120deg,#6E1A3F,#B8326C);color:#fff;padding:26px 0;margin-top:20px"><div class="wrap" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="img/kk-hello.webp" alt="" style="width:80px"><div style="flex:1;font-size:.92rem">จัดทำโดย สำนักงานสถิติจังหวัดหนองบัวลำภู ร่วมกับหน่วยงานเจ้าของข้อมูล 14 สินค้า<br><span style="opacity:.85">ข้อมูลจากผู้ผลิตกรอกผ่านระบบบัญชีฟาร์ม 12Plus+</span></div></div></footer>
+
+<script src="core.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+'use strict';
+var F = window.FB, $ = function (s) { return document.querySelector(s); }, esc = F.esc, fmt = F.fmt, money = F.money, num = F.num;
+var ST = { y: F.THIS.y, per: 'all', pid: null }, charts = {};
+var css = function (v) { var d = document.createElement('i'); d.style.color = 'var(' + v + ')'; d.style.display = 'none'; document.body.appendChild(d); var c = getComputedStyle(d).color; d.remove(); return c; };
+var PER = { all: [1, 12], q1: [1, 3], q2: [4, 6], q3: [7, 9], q4: [10, 12] };
+
+/* ---------- รวมตัวเลข ---------- */
+function inRange(r) { var p = PER[ST.per]; return +r.year === ST.y && +r.month >= p[0] && +r.month <= p[1]; }
+function agg(rs) {
+  var a = { rev: 0, cogs: 0, profit: 0, out: 0, sold: 0, paid: 0, fixed: 0, farms: {}, unitW: 0, priceW: 0, outW: 0, soldW: 0, months: {}, costBy: {}, fc: 0, fcVal: 0, ch: {}, pb: {}, dist: {} };
+  rs.forEach(function (r) {
+    var c = r._c; a.rev += c.revenue; a.cogs += c.cogs; a.profit += c.profit; a.out += c.output; a.sold += c.sold; a.paid += c.cost_total; a.fixed += c.fixed; a.farms[r.farm_id] = 1;
+    if (c.output && c.unit_cost != null) { a.unitW += c.unit_cost * c.output; a.outW += c.output; }
+    if (c.sold && c.price) { a.priceW += c.price * c.sold; a.soldW += c.sold; }
+    var m = a.months[r.month] = a.months[r.month] || { rev: 0, profit: 0, cost: 0, out: 0 }; m.rev += c.revenue; m.profit += c.profit; m.cost += c.cogs; m.out += c.output;
+    Object.keys(r.costs || {}).forEach(function (k) { a.costBy[k] = (a.costBy[k] || 0) + num(r.costs[k]); });
+    (r.other_costs || []).forEach(function (o) { a.costBy['อื่น ๆ'] = (a.costBy['อื่น ๆ'] || 0) + num(o.amount); });
+    a.costBy.fixed = (a.costBy.fixed || 0) + c.fixed;
+    (r.channels || []).forEach(function (x) { a.ch[x] = (a.ch[x] || 0) + c.revenue; });
+    (r.problems || []).forEach(function (x) { a.pb[x] = (a.pb[x] || 0) + 1; });
+    var e = ent(r.farm_id); if (e) a.dist[e.district] = (a.dist[e.district] || 0) + c.revenue;
+  });
+  a.unit = a.outW ? a.unitW / a.outW : null; a.price = a.soldW ? a.priceW / a.soldW : null; a.margin = a.rev ? a.profit / a.rev : null; a.nFarms = Object.keys(a.farms).length;
+  return a;
+}
+var entMap = {};
+function ent(id) { return entMap[id]; }
+function recs(pid) { return F.db().monthly.filter(function (r) { return inRange(r) && (!pid || r.product_id === pid); }); }
+function costLabel(k, pid) { if (k === 'fixed') return 'ค่าเสื่อมราคา (ต้นทุนคงที่)'; var it = F.costItems(pid || 'P01').filter(function (x) { return x.k === k; })[0]; return it ? it.t : k; }
+function perLabel() { return ST.per === 'all' ? 'ปี ' + ST.y : $('#fPer').selectedOptions[0].textContent + ' ' + ST.y; }
+
+/* ---------- Chart.js ค่ากลาง ---------- */
+function chartBase() {
+  Chart.defaults.font.family = 'Sarabun, Kanit, sans-serif'; Chart.defaults.color = css('--muted'); Chart.defaults.borderColor = css('--line');
+  var tt = Chart.defaults.plugins.tooltip;
+  Object.assign(tt, { backgroundColor: 'rgba(110,26,63,.95)', titleFont: { family: 'Kanit', size: 14, weight: '600' }, bodyFont: { size: 13 }, padding: 12, cornerRadius: 14, boxPadding: 6, displayColors: true, caretSize: 7 });
+}
+var valueLabels = { id: 'vl', afterDatasetsDraw: function (ch, args, o) {
+  if (!o || !o.on) return; var ctx = ch.ctx; ctx.save(); ctx.font = '600 11px Kanit'; ctx.textAlign = 'center';
+  ch.data.datasets.forEach(function (ds, i) { if (ds.noLabel) return; var m = ch.getDatasetMeta(i); if (m.hidden) return; var lastJ = -1; ds.data.forEach(function (v, j) { if (v != null) lastJ = j; }); var narrow = ch.width < 560; m.data.forEach(function (pt, j) { var v = ds.data[j]; if (v == null || (narrow && j !== lastJ)) return; ctx.fillStyle = ds.borderColor; ctx.fillText(F.short(v), pt.x, pt.y - 9); }); });
+  ctx.restore(); } };
+function mk(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); return charts[id]; }
+
+/* ---------- วาดหน้า ---------- */
+function paint() {
+  var all = recs(), A = agg(all), totalFarms = F.db().enterprises.length;
+  var prev = F.db().monthly.filter(function (r) { var p = PER[ST.per]; return +r.year === ST.y - 1 && +r.month >= p[0] && +r.month <= p[1]; }), B = agg(prev);
+  var d = function (cur, old) { if (!old) return ''; var x = (cur - old) / Math.abs(old) * 100; return '<i>' + (x >= 0 ? '▲ ' : '▼ ') + fmt(Math.abs(x), 1) + '% จากปีก่อน</i>'; };
+  var lastM = Math.max.apply(null, F.db().monthly.filter(function (r) { return +r.year === ST.y; }).map(function (r) { return +r.month; }).concat([0]));
+  var fcRecs = F.db().monthly.filter(function (r) { return +r.year === ST.y && +r.month === lastM; }), fcVal = fcRecs.reduce(function (s, r) { return s + num(r.forecast_qty) * (r._c.price || num(r.price) || 0); }, 0);
+  $('#hEy').textContent = 'ผลการดำเนินงาน ' + perLabel();
+  $('#hTitle').textContent = A.rev ? 'ทุก 100 บาทที่ขายได้ ผู้ผลิตเหลือกำไร ' + fmt(A.margin * 100, 0) + ' บาท' : 'ยังไม่มีข้อมูลในช่วงนี้';
+  $('#hLead').textContent = A.rev ? 'สินค้าอัตลักษณ์ 14 รายการ สร้างรายได้ ' + F.short(A.rev) + ' บาท จาก ' + A.nFarms + ' กลุ่ม/ฟาร์มที่ส่งรายงาน · ข้อมูลจากผู้ผลิตกรอกต้นทุน ผลผลิต และยอดขายรายเดือน' : 'เลือกปีหรือช่วงเวลาอื่น';
+  $('#kpis').innerHTML = [
+    ['รายได้จากการขาย', F.short(A.rev), 'บาท', d(A.rev, B.rev)],
+    ['ต้นทุนของสินค้าที่ขาย', F.short(A.cogs), 'บาท', d(A.cogs, B.cogs)],
+    ['กำไรสุทธิ', F.short(A.profit), 'บาท', '<i>อัตรากำไร ' + (A.margin != null ? fmt(A.margin * 100, 1) + '%' : '–') + '</i>'],
+    ['กลุ่มที่ส่งรายงาน', A.nFarms, 'จาก ' + totalFarms, '<i>' + fmt(A.nFarms / totalFarms * 100, 0) + '% ของทำเนียบ</i>'],
+    ['สินค้าพร้อมขายเดือนหน้า', F.short(fcVal), 'บาท', '<i>คาดการณ์จากเดือน' + (lastM ? F.MONTHS[lastM - 1] : '-') + '</i>']
+  ].map(function (k) { return '<div class="kpi"><span>' + k[0] + '</span><b class="num">' + k[1] + ' <small>' + k[2] + '</small></b>' + k[3] + '</div>'; }).join('');
+
+  // อันดับสินค้า
+  var P = F.PRODUCTS.map(function (p) { var a = agg(recs(p.id)); a.p = p; return a; });
+  var ranked = P.filter(function (a) { return a.rev > 0; }).sort(function (x, y) { return y.rev - x.rev; }), mx = ranked.length ? ranked[0].rev : 1;
+  $('#rank').innerHTML = ranked.map(function (a) { return '<div class="r" data-p="' + a.p.id + '" role="button" tabindex="0"><img src="' + a.p.icon + '" alt=""><span><b>' + esc(a.p.name) + '</b></span><span class="t" title="รายได้ ' + money(a.rev) + ' · กำไร ' + money(a.profit) + '"><i style="width:' + (a.rev / mx * 100).toFixed(1) + '%"></i><u style="width:' + (Math.max(0, a.profit) / mx * 100).toFixed(1) + '%"></u></span><span class="v num">' + F.short(a.rev) + '<small>กำไร ' + F.short(a.profit) + ' · ' + fmt(a.margin * 100, 0) + '%</small></span></div>'; }).join('') || '<p class="muted">ยังไม่มีข้อมูล</p>';
+  document.querySelectorAll('#rank .r').forEach(function (r) { r.onclick = r.onkeydown = function (e) { if (e.type === 'keydown' && e.key !== 'Enter') return; pick(r.dataset.p); }; });
+  if (ranked[0]) $('#rankTitle').textContent = ranked[0].p.name + ' นำรายได้ ' + F.short(ranked[0].rev) + ' บาท';
+
+  // กราฟจังหวัดรายเดือน
+  var p = PER[ST.per], ms = []; for (var m = p[0]; m <= p[1]; m++) ms.push(m);
+  mk('cProv', { type: 'line', data: { labels: ms.map(function (m) { return F.MON[m - 1]; }), datasets: [
+    { label: 'รายได้', data: ms.map(function (m) { return A.months[m] ? A.months[m].rev : null; }), borderColor: '#E0598F', backgroundColor: 'rgba(224,89,143,.14)', fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: '#E0598F', borderWidth: 3 },
+    { label: 'กำไร', data: ms.map(function (m) { return A.months[m] ? A.months[m].profit : null; }), borderColor: '#1E8A52', backgroundColor: 'transparent', tension: .35, pointRadius: 4, pointBackgroundColor: '#1E8A52', borderWidth: 3 }] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 22 } }, plugins: { legend: { display: false }, vl: { on: true }, tooltip: { callbacks: { label: function (c) { return ' ' + c.dataset.label + ' ' + money(c.raw) + ' บาท'; } } } }, scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return F.short(v); } } }, x: { grid: { display: false } } } }, plugins: [valueLabels] });
+
+  // การ์ดสินค้า
+  var maxPU = 0;
+  $('#pgrid').innerHTML = P.map(function (a) {
+    var pr = a.p;
+    if (!a.rev && !a.out) return '<div class="pc empty"><div class="h"><img src="' + pr.icon + '" alt=""><div><b>' + esc(pr.name) + '</b><small>ยังไม่มีรายงานในช่วงนี้</small></div></div></div>';
+    var hi = Math.max(a.price || 0, a.unit || 0) * 1.15 || 1, pos = function (v) { return (v / hi * 100).toFixed(1) + '%'; };
+    return '<button class="pc" data-p="' + pr.id + '" aria-pressed="' + (ST.pid === pr.id) + '"><div class="h"><img src="' + pr.icon + '" alt=""><div><b>' + esc(pr.name) + '</b><small>' + a.nFarms + ' กลุ่มรายงาน · ' + fmt(a.out) + ' ' + esc(pr.unit) + '</small></div></div>'
+      + '<div class="m"><div><span>รายได้</span><b class="num">' + F.short(a.rev) + '</b></div><div><span>อัตรากำไร</span><b class="num ' + (a.profit < 0 ? 'down' : 'up') + '">' + (a.margin != null ? fmt(a.margin * 100, 0) + '%' : '–') + '</b></div><div><span>ต้นทุน/' + esc(pr.unit) + '</span><b class="num" style="color:var(--gold)">' + fmt(a.unit, 2) + '</b></div><div><span>ราคาขาย/' + esc(pr.unit) + '</span><b class="num" style="color:var(--p7)">' + fmt(a.price, 2) + '</b></div></div>'
+      + (a.unit != null && a.price != null ? '<div class="spread" title="ต้นทุน ' + fmt(a.unit, 2) + ' · ราคา ' + fmt(a.price, 2) + '"><i style="left:' + pos(a.unit) + ';background:#B1832A"></i><i style="left:' + pos(a.price) + ';background:#E0598F"></i></div>' : '') + '</button>';
+  }).join('');
+  document.querySelectorAll('.pc[data-p]').forEach(function (b) { b.onclick = function () { pick(b.dataset.p); }; });
+
+  if (!ST.pid || !recs(ST.pid).length) ST.pid = ranked[0] ? ranked[0].p.id : null;
+  drill(); heat();
+}
+
+function pick(pid) { ST.pid = pid; history.replaceState(null, '', '#p' + F.prod(pid).n); document.querySelectorAll('.pc[data-p]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === pid); }); drill(); $('#drill').scrollIntoView({ behavior: 'smooth' }); }
+
+function drill() {
+  var el = $('#drill'); if (!ST.pid) { el.hidden = true; return; } el.hidden = false;
+  var pr = F.prod(ST.pid), rs = recs(pr.id), a = agg(rs), u = pr.unit;
+  var p = PER[ST.per], ms = []; for (var m = p[0]; m <= p[1]; m++) ms.push(m);
+  // รายกลุ่ม
+  var byF = {}; rs.forEach(function (r) { (byF[r.farm_id] = byF[r.farm_id] || []).push(r); });
+  var G = Object.keys(byF).map(function (id) { var g = agg(byF[id]); g.e = ent(id) || { name: id, district: '' }; var last = byF[id].slice().sort(function (x, y) { return F.ym(y) - F.ym(x); }).filter(function (r) { return r._c.output; })[0]; g.bep = last && last._c.bep; g.bepSold = last && last._c.sold; g.bepNone = last && last._c.bep_none; return g; }).sort(function (x, y) { return y.profit - x.profit; });
+  var cb = Object.keys(a.costBy).map(function (k) { return [k, a.costBy[k]]; }).filter(function (x) { return x[1] > 0; }).sort(function (x, y) { return y[1] - x[1]; }), ct = cb.reduce(function (s, x) { return s + x[1]; }, 0);
+  var bars = function (obj, cls, fmtv) { var arr = Object.keys(obj).map(function (k) { return [k, obj[k]]; }).filter(function (x) { return x[1] > 0; }).sort(function (x, y) { return y[1] - x[1]; }); var mx = arr.length ? arr[0][1] : 1; return '<div class="hb ' + (cls || '') + '">' + (arr.map(function (x) { return '<div class="r"><span>' + esc(x[0]) + '</span><span class="t"><i style="width:' + (x[1] / mx * 100).toFixed(1) + '%"></i></span><b class="num">' + fmtv(x[1]) + '</b></div>'; }).join('') || '<p class="muted">ไม่มีข้อมูล</p>') + '</div>'; };
+  var ins = [];
+  if (cb[0]) ins.push('ต้นทุนหลักคือ "' + costLabel(cb[0][0], pr.id) + '" ' + fmt(cb[0][1] / ct * 100, 0) + '% ของต้นทุนทั้งหมด');
+  if (G.length > 1) ins.push('กลุ่มกำไรสูงสุด: ' + G[0].e.name + ' (' + F.short(G[0].profit) + ' บาท อัตรากำไร ' + fmt(G[0].margin * 100, 0) + '%)');
+  var loss = G.filter(function (g) { return g.profit < 0; }); if (loss.length) ins.push(loss.length + ' กลุ่มขาดทุน ควรติดตามช่วยเหลือ');
+  var pbTop = Object.keys(a.pb).sort(function (x, y) { return a.pb[y] - a.pb[x]; })[0]; if (pbTop) ins.push('ปัญหาที่แจ้งบ่อยที่สุด: ' + pbTop + ' (' + a.pb[pbTop] + ' ครั้ง)');
+  if (a.unit != null && a.price != null) ins.push('ขายได้ ' + esc(u) + 'ละ ' + fmt(a.price, 2) + ' บาท ต้นทุน ' + fmt(a.unit, 2) + ' บาท กำไรต่อหน่วย ' + fmt(a.price - a.unit, 2) + ' บาท');
+
+  el.innerHTML = '<div class="dban"><img class="bg" src="' + pr.kv + '" alt=""><div><img class="ic" src="' + pr.icon + '" alt=""><div style="flex:1"><div style="opacity:.9">รายละเอียดสินค้า · ' + perLabel() + '</div><h2>' + esc(pr.name) + '</h2></div></div></div>'
+    + '<div class="dbody"><div class="dk">'
+    + [['รายได้', F.short(a.rev), 'บาท'], ['ต้นทุนของที่ขาย', F.short(a.cogs), 'บาท'], ['กำไร', F.short(a.profit), 'บาท'], ['อัตรากำไร', a.margin != null ? fmt(a.margin * 100, 1) : '–', '%'], ['ผลผลิต', F.short(a.out), u], ['ต้นทุน/หน่วย', fmt(a.unit, 2), 'บ./' + u], ['ราคาขาย/หน่วย', fmt(a.price, 2), 'บ./' + u], ['กลุ่มที่รายงาน', a.nFarms, 'กลุ่ม']]
+      .map(function (k) { return '<div><span>' + k[0] + '</span><b class="num">' + k[1] + ' <small>' + esc(k[2]) + '</small></b></div>'; }).join('') + '</div>'
+    + '<div class="g2" style="margin-top:16px"><div class="card"><h3 style="font-size:1.05rem">แนวโน้มรายเดือน</h3><div class="ch" style="margin-top:8px"><canvas id="cTrend"></canvas></div></div><div class="card"><h3 style="font-size:1.05rem">โครงสร้างต้นทุน</h3><div class="ch" style="margin-top:8px"><canvas id="cCost"></canvas></div></div></div>'
+    + '<div class="g2" style="margin-top:16px"><div class="card"><h3 style="font-size:1.05rem">ต้นทุนต่อหน่วย เทียบราคาขาย รายกลุ่ม</h3><p class="muted" style="margin:2px 0 6px;font-size:.85rem">บาท/' + esc(u) + ' · เรียงตามกำไร</p><div class="ch" style="height:' + Math.max(220, G.length * 38 + 60) + 'px"><canvas id="cGroup"></canvas></div></div>'
+    + '<div class="card"><h3 style="font-size:1.05rem">บทเรียนจากตัวเลข</h3>' + ins.map(function (t, i) { return '<div class="ins"><b class="ic">' + (i + 1) + '</b><p style="margin:0">' + esc(t) + '</p></div>'; }).join('') + '<h3 style="font-size:1.05rem;margin-top:16px">รายได้ตามช่องทางขาย</h3>' + bars(a.ch, '', F.short) + '<h3 style="font-size:1.05rem;margin-top:16px">รายได้ตามอำเภอ</h3>' + bars(a.dist, 'gold', F.short) + '</div></div>'
+    + '<div class="card" style="margin-top:16px"><h3 style="font-size:1.05rem">ผลรายกลุ่ม</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>กลุ่ม/ฟาร์ม</th><th>อำเภอ</th><th style="text-align:right">รายได้</th><th style="text-align:right">กำไร</th><th style="text-align:right">ต้นทุน/' + esc(u) + '</th><th style="text-align:right">จุดคุ้มทุน (ล่าสุด)</th><th>สถานะ</th></tr></thead><tbody>'
+    + G.map(function (g) { var st = g.profit < 0 ? '<span class="pill r">ขาดทุน</span>' : g.bepNone ? '<span class="pill r">ราคาต่ำกว่าทุน</span>' : g.margin > .3 ? '<span class="pill g">กำไรดี</span>' : '<span class="pill y">กำไรบาง</span>'; return '<tr><td>' + esc(g.e.name) + '</td><td>' + esc(g.e.district || '-') + '</td><td class="n">' + money(g.rev) + '</td><td class="n ' + (g.profit < 0 ? 'down' : '') + '">' + money(g.profit) + '</td><td class="n">' + fmt(g.unit, 2) + '</td><td class="n">' + (g.bep != null ? fmt(g.bep, 1) + ' ' + esc(u) : '–') + '</td><td>' + st + '</td></tr>'; }).join('')
+    + '</tbody></table></div></div></div>';
+
+  mk('cTrend', { type: 'bar', data: { labels: ms.map(function (m) { return F.MON[m - 1]; }), datasets: [
+    { type: 'line', label: 'กำไร', data: ms.map(function (m) { return a.months[m] ? a.months[m].profit : null; }), borderColor: '#1E8A52', backgroundColor: '#1E8A52', tension: .35, borderWidth: 3, pointRadius: 4, order: 0 },
+    { label: 'รายได้', data: ms.map(function (m) { return a.months[m] ? a.months[m].rev : null; }), backgroundColor: '#F2AFC8', borderRadius: 6, noLabel: true, order: 1 },
+    { label: 'ต้นทุนของที่ขาย', data: ms.map(function (m) { return a.months[m] ? a.months[m].cost : null; }), backgroundColor: '#E8CF96', borderRadius: 6, noLabel: true, order: 2 }] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 20 } }, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } }, vl: { on: true }, tooltip: { callbacks: { label: function (c) { return ' ' + c.dataset.label + ' ' + money(c.raw) + ' บาท'; } } } }, scales: { y: { ticks: { callback: function (v) { return F.short(v); } } }, x: { grid: { display: false } } } }, plugins: [valueLabels] });
+  var pal = ['#B8326C', '#E0598F', '#F2AFC8', '#B1832A', '#E8CF96', '#6E1A3F', '#C98BA6', '#8C6F7D', '#D9A441', '#F7D5E2', '#5C3A49'];
+  mk('cCost', { type: 'doughnut', data: { labels: cb.map(function (x) { return costLabel(x[0], pr.id); }), datasets: [{ data: cb.map(function (x) { return Math.round(x[1]); }), backgroundColor: cb.map(function (x, i) { return x[0] === 'fixed' ? '#7A5A12' : pal[i % pal.length]; }), borderColor: css('--card'), borderWidth: 3, hoverOffset: 10 }] },
+    options: { maintainAspectRatio: false, cutout: '58%', plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: function (c) { return ' ' + money(c.raw) + ' บาท (' + fmt(c.raw / ct * 100, 1) + '%)'; } } } } } });
+  if (innerWidth < 600) { charts.cCost.options.plugins.legend.position = 'bottom'; charts.cCost.update(); }
+  mk('cGroup', { type: 'bar', data: { labels: G.map(function (g) { return g.e.name.length > 26 ? g.e.name.slice(0, 25) + '…' : g.e.name; }), datasets: [
+    { label: 'ต้นทุนต่อหน่วย', data: G.map(function (g) { return g.unit != null ? +g.unit.toFixed(2) : null; }), backgroundColor: '#E8CF96', borderRadius: 6 },
+    { label: 'ราคาขาย', data: G.map(function (g) { return g.price != null ? +g.price.toFixed(2) : null; }), backgroundColor: '#E0598F', borderRadius: 6 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } }, tooltip: { callbacks: { afterBody: function (it) { var g = G[it[0].dataIndex]; return g.price && g.unit ? 'กำไรต่อหน่วย ' + fmt(g.price - g.unit, 2) + ' บาท' : ''; }, label: function (c) { return ' ' + c.dataset.label + ' ' + fmt(c.raw, 2) + ' บาท'; } } } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } });
+}
+
+function heat() {
+  var p = PER[ST.per], rows = [], byF = {};
+  F.db().monthly.filter(function (r) { return +r.year === ST.y; }).forEach(function (r) { (byF[r.farm_id] = byF[r.farm_id] || {})[r.month] = (r.activity || []).indexOf('none') >= 0 ? 'z' : 'ok'; });
+  var es = F.db().enterprises.slice().sort(function (a, b) { return (Object.keys(byF[b.id] || {}).length - Object.keys(byF[a.id] || {}).length) || (a.product_id > b.product_id ? 1 : -1); });
+  var curM = ST.y === F.THIS.y ? F.THIS.m : 13, sent = 0, due = 0;
+  rows.push('<div class="row"><span></span>' + F.MON.map(function (m) { return '<span class="hd">' + m + '</span>'; }).join('') + '</div>');
+  es.forEach(function (e) {
+    var cells = ''; for (var m = 1; m <= 12; m++) { var v = (byF[e.id] || {})[m]; var f = m >= curM; if (!f && m >= p[0] && m <= p[1]) { due++; if (v) sent++; } cells += '<span class="c ' + (v || (f ? 'f' : '')) + '" title="' + esc(e.name) + ' · ' + F.MONTHS[m - 1] + ': ' + (v === 'ok' ? 'ส่งแล้ว' : v === 'z' ? 'พักการผลิต' : f ? 'ยังไม่ถึงกำหนด' : 'ยังไม่ส่ง') + '"></span>'; }
+    rows.push('<div class="row"><span class="nm" title="' + esc(e.name) + '"><img src="' + F.prod(e.product_id).icon + '" alt="" style="width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:6px">' + esc(e.name) + '</span>' + cells + '</div>');
+  });
+  $('#heat').innerHTML = rows.join('');
+  $('#heatTitle').textContent = 'ส่งรายงานแล้ว ' + fmt(due ? sent / due * 100 : 0, 0) + '% ของเดือนที่ถึงกำหนด';
+}
+
+/* ---------- เริ่ม ---------- */
+F.load().then(function () {
+  F.db().enterprises.forEach(function (e) { entMap[e.id] = e; });
+  $('#demo').hidden = !F.DEMO; if (F.DEMO) $('#toApp').href = 'index.html?demo=1';
+  var ys = Array.from(new Set(F.db().monthly.map(function (r) { return +r.year; }).concat([F.THIS.y]))).sort().reverse();
+  $('#fYear').innerHTML = ys.map(function (y) { return '<option value="' + y + '">ปี ' + y + '</option>'; }).join('');
+  $('#fYear').onchange = function () { ST.y = +this.value; paint(); };
+  $('#fPer').onchange = function () { ST.per = this.value; paint(); };
+  var h = (location.hash.match(/^#p(\d+)/) || [])[1]; if (h && F.PRODUCTS[h - 1]) ST.pid = F.PRODUCTS[h - 1].id;
+  var start = function () { chartBase(); paint(); if (h) setTimeout(function () { $('#drill').scrollIntoView(); }, 200); };
+  if (window.Chart) start(); else addEventListener('load', start);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { chartBase(); paint(); });
+}).catch(function (e) { document.querySelector('main').innerHTML = '<div class="card">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message) + '</div>'; });
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>
