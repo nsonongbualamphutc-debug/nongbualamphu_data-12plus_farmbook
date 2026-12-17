@@ -317,7 +317,7 @@
 
   /* ชุดข้อมูลตัวอย่างของสินค้า 1 ตัว (ใช้แสดงแดชบอร์ดจาง ๆ เมื่อยังไม่มีข้อมูลจริง ไม่บันทึกลงฐานข้อมูล) */
   function makeSample(pid, farmId) {
-    var p = prod(pid), sp = SAMPLE[pid], seed = p.n * 97 + 13, out = [];
+    var p = prod(pid), sp = SAMPLE[pid], seed = p.n * 97 + 13 + String(farmId || '').split('').reduce(function (h, c) { return (h * 31 + c.charCodeAt(0)) % 99991; }, 0), out = [];
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     var y = THIS.m === 1 ? THIS.y - 1 : THIS.y, last = THIS.m === 1 ? 12 : THIS.m - 1;
     for (var m = 1; m <= last; m++) {
