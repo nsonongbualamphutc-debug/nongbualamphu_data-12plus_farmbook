@@ -191,7 +191,7 @@ function accountSheet() {
         b.onclick = function () {
           var a = b.dataset.a;
           if (a === 'farm') go('farm');
-          if (a === 'sync') { closeSheet(); if (F.DEMO) toast('โหมดสาธิต: ข้อมูลอยู่ในเครื่องนี้'); else F.flushQueue().then(function (n) { toast(n ? 'ส่งแล้ว ' + n + ' รายการ' : 'ไม่มีรายการค้างส่ง'); paintTop(); }); }
+          if (a === 'sync') { closeSheet(); if (F.DEMO) toast('โหมดสาธิต: ข้อมูลอยู่ในเครื่องนี้'); else F.flushQueue().then(function (n) { var rj = F.rejected(); toast((n ? 'ส่งแล้ว ' + n + ' รายการ' : 'ไม่มีรายการค้างส่ง') + (rj.length ? ' · ส่งไม่ผ่าน ' + rj.length + ' รายการ: ' + rj[rj.length - 1].error : '')); paintTop(); }); }
           if (a === 'sum') location.href = 'summary.html' + (F.DEMO ? '?demo=1' : '') + '#p' + P().n;
           if (a === 'switch') { closeSheet(); confirmBox('เปลี่ยนกลุ่ม?', 'ข้อมูลที่ส่งแล้วไม่หาย ชื่อผู้กรอกยังจำไว้', 'เปลี่ยนกลุ่ม', function () { F.setMe({ farm_id: '', guest: false }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.tab = 'home'; ST.stack = []; render(); }, false, 'img/kk-calc.webp'); }
           if (a === 'out') { closeSheet(); confirmBox('ออกจากระบบ?', 'เครื่องนี้จะลืมกลุ่มและชื่อผู้กรอก ข้อมูลที่บันทึกแล้วยังอยู่ครบ', 'ออกจากระบบ', logout, true, 'img/kk-welcome.webp'); }
@@ -270,14 +270,14 @@ function renderOnboard() {
   } else {
     var e2 = ent(o.gid) || {}, p2 = F.prod(e2.product_id || o.pid), m0 = me();
     h = head(3) + '<div class="obwrap"><div class="gban" style="min-height:120px"><img class="ph" src="' + p2.kv + '" alt=""><img class="cut" src="' + p2.cut + '" alt=""><div><div style="opacity:.9;font-size:.84rem">กลุ่มที่เลือก</div><h1 style="font-size:1.2rem">' + esc(e2.name || '') + '</h1><div style="opacity:.9;font-size:.84rem">' + esc(p2.name) + ' · อ.' + esc(e2.district || '-') + '</div></div></div>'
-      + '<div class="speech" style="margin-top:14px"><img src="img/kk-calc.webp" alt=""><div class="bub"><h1>ผู้กรอกข้อมูล</h1><p>เครื่องจะจำไว้ ครั้งหน้าไม่ต้องกรอกอีก</p></div></div><div class="card">'
+      + '<div class="speech" style="margin-top:14px"><img src="img/kk-calc.webp" alt=""><div class="bub"><h1>' + (o.viaQR ? 'สแกนสำเร็จ! ' : '') + 'ผู้กรอกข้อมูล</h1><p>' + (o.viaQR ? 'ระบบเลือกกลุ่มให้แล้ว กรอกชื่อและเบอร์ครั้งเดียว' : 'เครื่องจะจำไว้ ครั้งหน้าไม่ต้องกรอกอีก') + '</p></div></div><div class="card">'
       + '<label class="lbl" for="obn">ชื่อ–นามสกุล<span class="req">*</span></label><input class="field" id="obn" autocomplete="name" value="' + esc(m0.reporter || '') + '">'
       + '<label class="lbl" for="obp">เบอร์โทรศัพท์<span class="req">*</span> <small>ให้เจ้าหน้าที่ติดต่อกลับ</small></label><input class="field" id="obp" inputmode="tel" autocomplete="tel" value="' + esc(m0.phone || '') + '">'
       + (e2.has_pin ? '<label class="lbl" for="obk">รหัสกลุ่ม<span class="req">*</span> <small>ขอได้จากเจ้าหน้าที่</small></label><input class="field" id="obk" inputmode="numeric" maxlength="6" type="password" autocomplete="off">' : '')
       + '<p class="errmsg" id="oberr"></p></div><button class="btn pri wide" data-fin style="margin-top:14px">' + I.check + ' เข้าสู่บัญชีฟาร์ม</button></div>';
   }
   app.innerHTML = h; countUp(app);
-  var bk = $('[data-back]', app); if (bk) bk.onclick = function () { o.step = o.step === 4 && o.fromNew ? 3 : o.step === 3 ? 2 : o.step - 1; renderOnboard(); scrollTo(0, 0); };
+  var bk = $('[data-back]', app); if (bk) bk.onclick = function () { o.step = o.step === 4 ? (o.fromNew ? 3 : 2) : o.step === 3 ? 2 : o.step - 1; renderOnboard(); scrollTo(0, 0); };
   if (o.step === 0) {
     $('[data-start]', app).onclick = function () { o.step = 1; renderOnboard(); scrollTo(0, 0); };
     $('[data-try]', app).onclick = function () { F.setMe({ farm_id: 'E0001', guest: true, reporter: '', phone: '' }); ST.tab = 'home'; ST.stack = []; render(); toast('โหมดทดลอง: ดูได้ทุกเมนู แต่ไม่บันทึกจริง'); };
@@ -301,6 +301,13 @@ function renderOnboard() {
       ng2.name = $('#ngn').value.trim(); ng2.addr = $('#nga').value.trim(); ng2.mem = $('#ngm').value; ng2.rai = $('#ngr').value; ng2.src = $('#ngs').value.trim(); ng2.cap = $('#ngc').value;
       if (!ng2.name) { $('#ngerr').textContent = 'กรอกชื่อกลุ่ม'; $('#ngn').classList.add('err'); buzz(); return; }
       if (!ng2.type || !ng2.d) { $('#ngerr').textContent = 'เลือกประเภทและอำเภอ'; buzz(); return; }
+      var sim = F.findSimilar(ng2.name, o.pid);
+      if (sim.length && !ng2.ok) {
+        $('#ngerr').innerHTML = '<span style="display:block;color:var(--ink);font-weight:600;margin-bottom:6px">พบชื่อที่คล้ายกันในระบบแล้ว ใช่กลุ่มเดียวกันไหม?</span>' + sim.slice(0, 3).map(function (x) { return '<button class="btn sm pri" data-same="' + x.e.id + '" style="margin:0 6px 6px 0">' + I.check + ' ใช่ ' + esc(x.e.name) + ' (อ.' + esc(x.e.district || '-') + ')</button>'; }).join('') + '<button class="btn sm" data-notsame style="margin:0 6px 6px 0">ไม่ใช่ ลงทะเบียนใหม่</button>';
+        $$('[data-same]', app).forEach(function (b2) { b2.onclick = function () { o.gid = b2.dataset.same; o.fromNew = false; o.step = 4; renderOnboard(); scrollTo(0, 0); }; });
+        $('[data-notsame]', app).onclick = function () { ng2.ok = true; $('[data-addg]', app).click(); };
+        buzz(); return;
+      }
       var rec = { product_id: o.pid, district: ng2.d, name: ng2.name, address: ng2.addr, raw_source: ng2.src, monthly_capacity: num(ng2.cap) || '', updated_by: 'ผู้ผลิตลงทะเบียนเอง (บัญชีฟาร์ม)' };
       F.save('enterprises', rec).then(function () {
         F.save('farm_profile', { farm_id: rec.id, org_type: ng2.type, address: ng2.addr, members: num(ng2.mem) || '', area_rai: num(ng2.rai) || '', raw_source: ng2.src, monthly_capacity: num(ng2.cap) || '', capacity_unit: F.prod(o.pid).unit, standards: [], channels: [] });
@@ -313,7 +320,7 @@ function renderOnboard() {
       var n = $('#obn').value.trim(), ph = $('#obp').value.replace(/[^\d]/g, ''), k = $('#obk') ? $('#obk').value.trim() : '';
       if (!n) { $('#oberr').textContent = 'กรุณากรอกชื่อผู้กรอกข้อมูล'; $('#obn').classList.add('err'); buzz(); return; }
       if (ph.length < 9) { $('#oberr').textContent = 'เบอร์โทรศัพท์ไม่ครบ (9–10 หลัก)'; $('#obp').classList.add('err'); buzz(); return; }
-      if ($('#obk') && !k) { $('#oberr').textContent = 'กรอกรหัสกลุ่ม'; buzz(); return; }
+      if ($('#obk') && !k && !F.adminPin()) { $('#oberr').textContent = 'กรอกรหัสกลุ่ม (ขอได้จากเจ้าหน้าที่)'; buzz(); return; }
       F.setMe({ farm_id: o.gid, guest: false, reporter: n, phone: $('#obp').value.trim(), pin: k });
       var p0 = profile(); if (!p0.contact || !p0.phone) F.save('farm_profile', Object.assign(p0, { farm_id: o.gid, contact: p0.contact || n, phone: p0.phone || $('#obp').value.trim(), standards: p0.standards || [], channels: p0.channels || [] }));
       ST.ob = null; ST.tab = 'home'; ST.stack = []; ST.mode = 'real'; confetti(); toast('ยินดีต้อนรับ ' + n); render(); scrollTo(0, 0);
@@ -1149,9 +1156,27 @@ function renderEntryDesk() {
 }
 var tm = document.getElementById('toMobile'); if (tm) tm.onclick = function () { try { localStorage.setItem('fb12-view', 'm'); } catch (e) {} location.href = 'app.html' + location.search + location.hash; };
 
+/* ---------- ลิงก์จาก QR Code: ?g=E0001 (กลุ่ม) หรือ ?p=P01 (สินค้า) ---------- */
+function deepLink() {
+  var q = new URLSearchParams(location.search), g = q.get('g'), pp = q.get('p');
+  if (!g && !pp) return;
+  q.delete('g'); q.delete('p'); try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
+  var e = g && ent(g);
+  if (e) {
+    if (me().farm_id === e.id && !me().guest) { toast('ยินดีต้อนรับกลับ ' + (me().reporter || '')); return; }
+    F.setMe({ farm_id: '', guest: false });
+    ST.ob = { step: 4, pid: e.product_id, gid: e.id, fromNew: false, viaQR: true }; ST.tab = 'home'; ST.stack = [];
+    return;
+  }
+  if (g) toast('ไม่พบกลุ่มจาก QR Code นี้ กรุณาเลือกกลุ่มเอง');
+  var pr = F.PRODUCTS.filter(function (x) { return x.id === pp || (g && g.indexOf(x.id) === 0); })[0];
+  if (pr && !farm()) ST.ob = { step: 2, pid: pr.id, d: '', q2: '' };
+}
+
 /* ---------- เริ่ม ---------- */
 saveSet();
 F.load().then(function () {
+  deepLink();
   var t = (location.hash || '').replace('#', '');
   if (['home', 'history', 'entry', 'farm', 'more'].indexOf(t) >= 0) ST.tab = t;
   if (ST.tab === 'entry') startWizard();

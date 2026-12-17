@@ -12,7 +12,7 @@
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbwLNU1kwMAgIf7yFka7fk8UE3ZS06uowqh7esaj-mFX4_aQ26NQeaZyE5VF8Nyf3rap/exec';
   var qs = new URLSearchParams(location.search);
   var DEMO = !GAS_URL || qs.get('demo') === '1';
-  var LS = { db: 'fb12-demo-db-v1', queue: 'fb12-queue-v1', me: 'fb12-me-v1', set: 'fb12-set-v1', draft: 'fb12-draft-v1', cache: 'fb12-cache-v1' };
+  var LS = { db: 'fb12-demo-db-v1', queue: 'fb12-queue-v1', me: 'fb12-me-v1', set: 'fb12-set-v1', draft: 'fb12-draft-v1', cache: 'fb12-cache-v1', rejected: 'fb12-rejected-v1' };
 
   var MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   var MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -157,9 +157,10 @@
     d = d || {};
     ['enterprises', 'farm_profile', 'product_lines', 'assets', 'monthly'].forEach(function (k) { d[k] = d[k] || []; });
     // ชีตยังไม่มีรายชื่อกลุ่มเดิม → เติมทำเนียบ 40 กลุ่มจากแบบฟอร์มเดิมให้
-    var have = {}; d.enterprises.forEach(function (e) { have[e.id] = 1; });
+    var have = {}, hid = d.hidden || {}, pins = d.pins || {}; d.enterprises.forEach(function (e) { have[e.id] = 1; });
     SEED_ENT.forEach(function (e) { if (!have[e[0]]) d.enterprises.push({ id: e[0], product_id: e[1], district: e[2], name: e[3] }); });
-    d.enterprises.forEach(function (e) { if (typeof e.has_pin === 'string') e.has_pin = e.has_pin === 'true'; });
+    d.enterprises = d.enterprises.filter(function (e) { return !hid[e.id]; }); // ถูกรวม/ลบโดยผู้ดูแลแล้ว
+    d.enterprises.forEach(function (e) { if (typeof e.has_pin === 'string') e.has_pin = e.has_pin === 'true'; if (pins[e.id]) e.has_pin = true; });
     d.monthly.forEach(function (r) {
       ['costs', 'other_costs', 'fixed_items', 'channels', 'problems', 'activity', 'rounds_detail'].forEach(function (k) {
         if (typeof r[k] === 'string') { try { r[k] = r[k] ? JSON.parse(r[k]) : (k === 'costs' ? {} : []); } catch (e) { r[k] = k === 'costs' ? {} : []; } }
@@ -196,29 +197,64 @@
   function save(table, rec, opt) {
     opt = opt || {};
     var t = new Date().toISOString();
+    if (!rec.id && table === 'farm_profile') { var fp = DB.farm_profile.filter(function (x) { return x.farm_id === rec.farm_id; })[0]; rec.id = fp ? fp.id : 'F-' + rec.farm_id; } // 1 กลุ่ม = 1 โปรไฟล์
     if (!rec.id) { rec.id = uid({ monthly: 'M', assets: 'A', product_lines: 'L', farm_profile: 'F', enterprises: 'E' }[table] || 'X'); rec.created_at = t; }
     rec.updated_at = t;
     if (table === 'monthly') { rec.edits = (num(rec.edits) || 0) + (opt.isEdit ? 1 : 0); var c = previewCalc(rec, DB.monthly); rec.calc = { total: c.cycle_total || c.cost_total, unit_cost: c.unit_cost, var_unit: c.var_unit, bep: c.bep, profit: c.profit, revenue: c.revenue }; }
     upsertLocal(table, rec);
     if (DEMO) { persistDemo(); return Promise.resolve({ ok: true, record: rec, demo: true }); }
-    var body = { action: 'save', table: table, record: stripCalc(rec), pin: getMe().pin || '' };
+    var body = { action: 'save', table: table, record: stripCalc(rec), pin: getMe().pin || '', admin: adminPin() };
     return gasPost(body).then(function (b) { return { ok: true, record: rec }; })
       .catch(function (e) { if (e.server) throw e; enqueue(body); rec._pending = true; return { ok: true, record: rec, queued: true }; });
   }
   function remove(table, id) {
     removeLocal(table, id);
     if (DEMO) { persistDemo(); return Promise.resolve({ ok: true }); }
-    var body = { action: 'delete', table: table, id: id, pin: getMe().pin || '' };
+    var body = { action: 'delete', table: table, id: id, pin: getMe().pin || '', admin: adminPin() };
     return gasPost(body).catch(function (e) { if (e.server) throw e; enqueue(body); return { ok: true, queued: true }; });
   }
   function enqueue(b) { var q = readLS(LS.queue, []); q.push(b); writeLS(LS.queue, q); }
   function queueSize() { return readLS(LS.queue, []).length; }
+  /* ส่งรายการค้าง: ส่งทีละรายการตามลำดับ · เน็ตหลุด → หยุดรอรอบหน้า · เซิร์ฟเวอร์ปฏิเสธ (เช่น เดือนซ้ำ รหัสผิด) → ย้ายไปรายการถูกปฏิเสธ ไม่วนส่งซ้ำ */
+  var flushing = null;
   function flushQueue() {
+    if (flushing) return flushing;
     var q = readLS(LS.queue, []); if (!q.length || DEMO) return Promise.resolve(0);
-    var sent = 0;
-    return q.reduce(function (p, b) { return p.then(function () { return gasPost(b).then(function () { sent++; }); }); }, Promise.resolve())
-      .then(function () { writeLS(LS.queue, []); return sent; })
-      .catch(function () { writeLS(LS.queue, q.slice(sent)); return sent; });
+    var done = 0, sent = 0, rej = readLS(LS.rejected, []);
+    flushing = q.reduce(function (p, b) { return p.then(function () {
+        return gasPost(b).then(function () { sent++; done++; }, function (e) { if (!e.server) throw e; done++; b.error = e.message; b.at = new Date().toISOString(); rej.push(b); });
+      }); }, Promise.resolve())
+      .catch(function () { /* ออฟไลน์อีกครั้ง */ })
+      .then(function () { writeLS(LS.queue, readLS(LS.queue, []).slice(done)); writeLS(LS.rejected, rej.slice(-50)); flushing = null; return sent; });
+    return flushing;
+  }
+  function rejected() { return readLS(LS.rejected, []); }
+  function clearRejected() { writeLS(LS.rejected, []); }
+  /* ผู้ดูแลระบบ: เก็บรหัสในแท็บนี้เท่านั้น (ปิดแท็บ = ออก) */
+  function adminPin() { try { return sessionStorage.getItem('fb12-admin') || ''; } catch (e) { return ''; } }
+  function setAdmin(pin) { try { if (pin) sessionStorage.setItem('fb12-admin', pin); else sessionStorage.removeItem('fb12-admin'); } catch (e) {} }
+  function adminCall(action, payload) {
+    var body = Object.assign({ action: action, admin: adminPin() }, payload || {});
+    if (DEMO) return Promise.resolve({ ok: true, demo: true, pins: {} });
+    return gasPost(body);
+  }
+  function adminLogin(pin) {
+    if (DEMO) { setAdmin(pin || 'demo'); return Promise.resolve({ ok: true, demo: true, pins: {} }); }
+    return gasPost({ action: 'admin_login', admin: pin }).then(function (b) { setAdmin(pin); return b; });
+  }
+  /* ชื่อกลุ่มแบบตัดคำนำหน้า ใช้ตรวจชื่อซ้ำ */
+  function nameKey(s) { return String(s || '').toLowerCase().replace(/^(วิสาหกิจชุมชน|วิสาหกิจ|กลุ่ม|นางสาว|นาง|นาย|น\.ส\.)\s*/g, '').replace(/วิสาหกิจชุมชน|กลุ่ม|บ้าน|หมู่ที่|หมู่|ตำบล|ต\.|อ\.|[\s.,\-–()"'“”]/g, ''); }
+  function similar(a, b) {
+    a = nameKey(a); b = nameKey(b); if (!a || !b) return 0; if (a === b) return 1;
+    var da = (a.match(/\d+/g) || []).join(','), db = (b.match(/\d+/g) || []).join(','); if (da !== db) return 0; // เลขหมู่/ลำดับต่างกัน = คนละกลุ่ม
+    if (a.length > 4 && b.length > 4 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) return .9;
+    var bg = function (s) { var o = {}; for (var i = 0; i < s.length - 1; i++) o[s.substr(i, 2)] = 1; return o; }, x = bg(a), y = bg(b), n = 0, t = 0;
+    Object.keys(x).forEach(function (k) { t++; if (y[k]) n++; }); Object.keys(y).forEach(function (k) { if (!x[k]) t++; });
+    return t ? n / t : 0;
+  }
+  function findSimilar(name, pid, exceptId) {
+    return (DB ? DB.enterprises : []).filter(function (e) { return e.id !== exceptId && (!pid || e.product_id === pid); })
+      .map(function (e) { return { e: e, s: similar(name, e.name) }; }).filter(function (x) { return x.s >= .75; }).sort(function (a, b) { return b.s - a.s; });
   }
   W.addEventListener('online', function () { flushQueue(); });
 
@@ -300,7 +336,7 @@
     PRODUCTS: PRODUCTS, ORG_TYPES: ORG_TYPES, COMMON_COSTS: COMMON_COSTS, THIS: THIS,
     num: num, fmt: fmt, money: money, short: short, esc: esc, prod: prod, ym: ym, uid: uid, costItems: costItems, readLS: readLS, writeLS: writeLS,
     deprPerRound: deprPerRound, varTotal: varTotal, fixedTotal: fixedTotal, computeSeries: computeSeries, computeAll: computeAll, previewCalc: previewCalc, bepTarget: bepTarget,
-    load: load, save: save, remove: remove, flushQueue: flushQueue, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
+    load: load, save: save, remove: remove, flushQueue: flushQueue, rejected: rejected, clearRejected: clearRejected, adminPin: adminPin, setAdmin: setAdmin, adminCall: adminCall, adminLogin: adminLogin, nameKey: nameKey, similar: similar, findSimilar: findSimilar, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
     db: function () { return DB; }, makeSample: makeSample, SAMPLE: SAMPLE
   };
 })(window);

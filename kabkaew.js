@@ -194,7 +194,7 @@
   function act(a) {
     var p = a.split(':');
     if (p[0] === 'go') D().go(p[1]);
-    if (p[0] === 'grp') { D().go('p' + p[1]); setTimeout(function () { D().setGroup(p[2]); }, 120); }
+    if (p[0] === 'grp') D().go('g/' + p[2]);
     if (p[0] === 'url') location.href = p[1] + (F.DEMO ? '?demo=1' : '');
     if (p[0] === 'q') ask(p.slice(1).join(':'));
     if (innerWidth < 600) toggle();
