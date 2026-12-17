@@ -225,12 +225,12 @@ function renderOnboard() {
   if (o.step === 0) {
     var ps = provinceStats();
     h = '<section class="welcome"><img class="bg" src="img/summary-hero.webp" alt=""><div class="in">'
-      + '<span class="brandpill"><img src="img/icon-192.png" alt="">12Plus+ หนองบัวลำภู</span>'
+      + '<span class="brandpill"><img src="img/seal-s.webp" alt="ตราจังหวัดหนองบัวลำภู"><span>จังหวัดหนองบัวลำภู<small>Nong Bua Lam Phu Province</small></span></span>'
       + '<img class="mas" src="img/kk-welcome.webp" alt="น้องกาบแก้ว">'
-      + '<h1>รู้ต้นทุน รู้กำไร<br><em>ขายได้ราคา</em></h1>'
-      + '<p class="lead">บัญชีฟาร์มในมือถือ สำหรับผู้ผลิตสินค้าอัตลักษณ์ 14 รายการ กรอกเดือนละครั้ง ระบบคิดต้นทุน จุดคุ้มทุน และกำไรให้ทันที</p>'
+      + '<div class="wbrand"><i>12 Plus</i><sup>+</sup><span>Farm Ledger · บัญชีฟาร์ม</span></div><h1>เปลี่ยนตัวเลขฟาร์ม<br><em>ให้เป็นกำไรที่มองเห็น</em></h1>'
+      + '<p class="lead">ระบบกรอกข้อมูลการผลิตรายเดือนของผู้ผลิตสินค้าอัตลักษณ์ 14 รายการ ระบบคิดต้นทุนต่อหน่วย จุดคุ้มทุน และกำไรให้ทันที พร้อมเทียบกับทั้งจังหวัด</p>'
       + '<div class="wstats"><div><b class="num" data-count="14">14</b><span>สินค้าอัตลักษณ์</span></div><div><b class="num" data-count="' + ps.groups + '">' + ps.groups + '</b><span>กลุ่ม/ฟาร์ม</span></div><div><b class="num" data-count="' + ps.rev + '" data-short="1">' + F.short(ps.rev) + '</b><span>ยอดขายรวม (บาท)</span></div></div>'
-      + '<div class="acts"><button class="btn gold wide" data-start>เริ่มต้นใช้งาน ' + I.right + '</button><button class="btn glass wide" data-try>' + I.flask + ' ทดลองดูตัวอย่างก่อน</button></div>'
+      + '<div class="acts"><button class="btn gold wide" data-start>' + I.edit + ' เริ่มกรอกข้อมูล ' + I.right + '</button><a class="btn glass wide" href="summary.html' + (F.DEMO ? '?demo=1' : '') + '">' + I.chart + ' เข้าสู่แดชบอร์ด</a><button class="btn glass wide" data-try style="grid-column:1/-1;min-height:46px;font-size:.95rem">' + I.flask + ' ทดลองดูตัวอย่างก่อน</button></div>'
       + '<div class="feat"><div><b>' + I.edit + '</b>กรอกง่าย<br>ทีละข้อ</div><div><b>' + I.calc + '</b>คิดต้นทุน<br>ให้อัตโนมัติ</div><div><b>' + I.chart + '</b>เทียบกับ<br>ทั้งจังหวัด</div><div><b>' + I.flask + '</b>จำลอง<br>สถานการณ์</div></div>'
       + '</div></section>';
   } else if (o.step === 1) {
@@ -1006,7 +1006,7 @@ function renderMore() {
     + '<p class="muted" style="text-align:center;font-size:.8rem;margin-top:22px"><img src="img/kk-welcome.webp" alt="" style="width:70px;display:block;margin:0 auto 4px">จัดทำโดย สำนักงานสถิติจังหวัดหนองบัวลำภู<br>ร่วมกับหน่วยงานเจ้าของข้อมูล 14 สินค้า</p>';
   app.innerHTML = '<div class="stack in">' + h + '</div>';
   $$('[data-fs]', app).forEach(function (b) { b.onclick = function () { SET.fs = +b.dataset.fs; saveSet(); renderMore(); }; });
-  $('[data-view]', app).onclick = function () { try { localStorage.setItem('fb12-view', DESK ? 'm' : 'd'); } catch (e) {} location.href = (DESK ? 'index.html' : 'desktop.html') + location.search; };
+  $('[data-view]', app).onclick = function () { try { localStorage.setItem('fb12-view', DESK ? 'm' : 'd'); } catch (e) {} location.href = (DESK ? 'app.html' : 'desktop.html') + location.search; };
   $('#ar').onchange = function () { SET.autoRead = this.checked; saveSet(); if (this.checked) speak('เปิดการอ่านออกเสียงแล้ว'); };
   $('[data-pin]', app).onclick = function () { F.setMe({ pin: $('#pin').value.trim() }); toast('บันทึกรหัสแล้ว'); };
   $('[data-sw]', app).onclick = function () { confirmBox('เปลี่ยนกลุ่ม?', 'ข้อมูลที่ส่งแล้วไม่หาย', 'เปลี่ยนกลุ่ม', function () { F.setMe({ farm_id: '', guest: false }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.stack = []; render(); }, false, 'img/kk-calc.webp'); };
@@ -1147,7 +1147,7 @@ function renderEntryDesk() {
   $$('[data-pb]', app).forEach(function (x) { x.onclick = function () { var c = x.dataset.pb, i = rec.problems.indexOf(c); if (i >= 0) rec.problems.splice(i, 1); else rec.problems.push(c); x.setAttribute('aria-pressed', i < 0); save(); }; });
   paintSide();
 }
-var tm = document.getElementById('toMobile'); if (tm) tm.onclick = function () { try { localStorage.setItem('fb12-view', 'm'); } catch (e) {} location.href = 'index.html' + location.search + location.hash; };
+var tm = document.getElementById('toMobile'); if (tm) tm.onclick = function () { try { localStorage.setItem('fb12-view', 'm'); } catch (e) {} location.href = 'app.html' + location.search + location.hash; };
 
 /* ---------- เริ่ม ---------- */
 saveSet();

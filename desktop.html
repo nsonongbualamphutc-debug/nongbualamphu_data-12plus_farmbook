@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#FFF7FA">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600;1,9..144,700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=Prompt:wght@400;500;600;700;800&family=Kanit:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="desk.css">
-<script>try{var v=localStorage.getItem('fb12-view');if((v==='m'||(!v&&innerWidth<820))&&!/[?&]d=1/.test(location.search))location.replace('index.html'+location.search+location.hash);}catch(e){}</script>
+<script>try{var ph=Math.min(screen.width,screen.height)<600||/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent),v=localStorage.getItem('fb12-view');if(v==='m'||(!v&&ph))location.replace('app.html'+location.search+location.hash);}catch(e){}</script>
 <script>try{var s=JSON.parse(localStorage.getItem('fb12-set-v1')||'{}');document.documentElement.style.setProperty('--fs',(s.fs||1));}catch(e){}</script>
+<link rel="stylesheet" href="type.css">
 </head>
 <body>
 
@@ -30,13 +31,13 @@
 <div class="toast" id="toast" role="status"></div>
 
 <!-- ===== แถบเมนูล่าง ===== -->
-<nav class="nav" id="nav" hidden aria-label="เมนูหลัก"><a class="dbrand" href="desktop.html"><img src="img/icon-192.png" alt=""><span><b>บัญชีฟาร์ม 12Plus+</b><small>สินค้าอัตลักษณ์หนองบัวลำภู</small></span></a><div class="nav-in">
+<nav class="nav" id="nav" hidden aria-label="เมนูหลัก"><a class="dbrand" href="index.html"><img src="img/seal-s.webp" alt="ตราจังหวัดหนองบัวลำภู"><span><b><i>12 Plus</i><sup>+</sup> บัญชีฟาร์ม</b><small>สินค้าอัตลักษณ์หนองบัวลำภู</small></span></a><div class="nav-in">
   <button data-tab="home" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>แดชบอร์ด</button>
   <button data-tab="history" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17M8 14h3M8 17h6"/></svg>ประวัติ<span class="badge" id="navBadge" hidden></span></button>
   <button data-tab="entry" class="fab" type="button"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>กรอกข้อมูล</button>
   <button data-tab="farm" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 21V10l9-6 9 6v11"/><path d="M9 21v-6h6v6M3 21h18"/></svg>ฟาร์มของฉัน</button>
   <button data-tab="more" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>ตั้งค่า</button>
-</div><div class="dfoot"><img src="img/kk-welcome.webp" alt=""><button type="button" id="toMobile">เปิดแบบมือถือ</button><small>สำนักงานสถิติจังหวัดหนองบัวลำภู<br>ร่วมกับหน่วยงานเจ้าของข้อมูล 14 สินค้า</small></div></nav>
+</div><div class="dfoot"><img src="img/kk-welcome.webp" alt=""><a href="summary.html" class="tod">เข้าสู่แดชบอร์ดจังหวัด</a><button type="button" id="toMobile">เปิดแบบมือถือ</button><small>สำนักงานสถิติจังหวัดหนองบัวลำภู<br>ร่วมกับหน่วยงานเจ้าของข้อมูล 14 สินค้า</small></div></nav>
 
 <!-- ===== หน้าต่างเลื่อนขึ้น ===== -->
 <div class="sheet-bg" id="sheetBg"></div>

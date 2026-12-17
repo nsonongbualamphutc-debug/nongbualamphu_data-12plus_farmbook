@@ -1,0 +1,22 @@
+/* 12 Plus+ · type.css — ชุดตัวอักษรร่วมทุกหน้า
+   หัวข้อ Prompt (เรขาคณิต ทันสมัย สากล) · เนื้อความ IBM Plex Sans Thai Looped (มีหัว อ่านง่ายสำหรับผู้สูงวัย) · ตัวเน้นอังกฤษ Fraunces Italic */
+:root{--fh:"Prompt","Kanit",system-ui,sans-serif;--fb:"IBM Plex Sans Thai Looped","Sarabun",system-ui,sans-serif;--fl:"Fraunces",Georgia,serif;
+--ink-grad:linear-gradient(100deg,#4A0F2B 0%,#8E2152 45%,#D9477F 100%)}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{font-family:var(--fb);letter-spacing:.005em}
+h1,h2,h3,h4,.btn,button{font-family:var(--fh)}
+h1,h2{letter-spacing:-.01em}
+h1{font-weight:700}
+.num,[data-count],td.n{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum","lnum"}
+/* หัวเรื่องใหญ่: ไล่สีชมพูเข้ม + เงานุ่ม */
+.ban h1,.ph h1,.hero h1,.wel h1,.wtitle{background:var(--ink-grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 14px rgba(142,33,82,.16));padding-bottom:.08em}
+.ban h1 em,.ph h1 em,.hero h1 em{-webkit-text-fill-color:initial;color:var(--p5,#E0598F)}
+/* ตัวเลขสำคัญ */
+.k b,.kpi b,.stat b{font-family:var(--fh);font-weight:700;letter-spacing:-.02em;background:linear-gradient(180deg,#2B1622,#6E1A3F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.k b small,.kpi b small{-webkit-text-fill-color:#7C6371;font-weight:400;letter-spacing:0}
+/* หัวข้อส่วน + คำอังกฤษเอียง */
+.sec h2{font-weight:600}
+.sec h2 em,.sh em{font-family:var(--fl);font-style:italic;font-weight:500;font-size:.62em;color:var(--p7,#B8326C);letter-spacing:.01em;margin-left:4px;opacity:.9}
+.eye{font-family:var(--fh);font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+.en,.ph .en{font-family:var(--fl);font-style:italic;letter-spacing:.01em}
+p{text-wrap:pretty}

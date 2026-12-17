@@ -358,3 +358,14 @@ details.card[open] summary::after{content:"－"}
 .simgrid{display:flex;flex-direction:column}
 
 .pcard:not(.nocard) .cut{display:none}
+
+.brandpill span{line-height:1.15;text-align:left}.brandpill small{display:block;font-family:var(--fb);font-weight:400;font-size:.7rem;opacity:.85}
+.brandpill img{width:40px;height:40px;border-radius:50%;background:#fff;padding:2px}
+.wbrand{margin-top:auto;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.wbrand i{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(46px,13vw,80px);line-height:1;background:linear-gradient(90deg,#fff,#FFE29A,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wbrand sup{font-size:1.6rem;color:#FFE29A;font-weight:700}
+.wbrand span{flex-basis:100%;font-size:.8rem;letter-spacing:.2em;opacity:.85;text-transform:uppercase}
+.welcome h1{margin-top:6px!important}
+.dbrand i{font-family:"Fraunces",Georgia,serif;font-style:italic}
+.dbrand img{background:#fff;border-radius:50%!important;padding:2px}
+.tod{display:block;margin:0 auto 8px;border-radius:12px;padding:8px 12px;background:var(--g1);color:#fff;text-decoration:none;font-weight:600;font-size:.84rem}
