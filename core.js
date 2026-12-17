@@ -9,7 +9,7 @@
 
   /* ---------- ตั้งค่า ---------- */
   // ใส่ URL Web App (ลงท้าย /exec) ที่ได้จากการ Deploy gas/Code.gs · ว่างไว้ = โหมดสาธิต
-  var GAS_URL = '';
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbwLNU1kwMAgIf7yFka7fk8UE3ZS06uowqh7esaj-mFX4_aQ26NQeaZyE5VF8Nyf3rap/exec';
   var qs = new URLSearchParams(location.search);
   var DEMO = !GAS_URL || qs.get('demo') === '1';
   var LS = { db: 'fb12-demo-db-v1', queue: 'fb12-queue-v1', me: 'fb12-me-v1', set: 'fb12-set-v1', draft: 'fb12-draft-v1', cache: 'fb12-cache-v1' };
@@ -17,6 +17,7 @@
   var MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   var MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   var DISTRICTS = ['เมืองหนองบัวลำภู', 'นากลาง', 'นาวัง', 'โนนสัง', 'ศรีบุญเรือง', 'สุวรรณคูหา'];
+  var ORG_TYPES = ['วิสาหกิจชุมชน', 'เกษตรกรรายบุคคล', 'สหกรณ์', 'กลุ่มแม่บ้าน/อาชีพ', 'ร้านค้า/SME'];
   var CHANNELS = ['ขายหน้าฟาร์ม/หน้าร้าน', 'ตลาดชุมชน', 'ส่งพ่อค้าคนกลาง', 'ออนไลน์ (Facebook/LINE)', 'แพลตฟอร์มออนไลน์ (Shopee/Lazada/TikTok)', 'งานแสดงสินค้า/ออกบูธ', 'ส่งหน่วยงาน/โรงแรม/ร้านอาหาร', 'ส่งนอกจังหวัด'];
   var PROBLEMS = ['ผลผลิตลดลง (ฝน แล้ง โรค)', 'ขายไม่ออก ต้องการตลาดเพิ่ม', 'ราคาขายตกต่ำ', 'ต้นทุนวัตถุดิบสูงขึ้น', 'ขาดแรงงาน', 'ขาดเงินทุนหมุนเวียน', 'ต้องการบรรจุภัณฑ์/ฉลากใหม่', 'ต้องการรับรองมาตรฐาน', 'ต้องการให้เจ้าหน้าที่ติดต่อกลับ'];
   var STANDARDS = ['GAP', 'เกษตรอินทรีย์', 'อย.', 'มผช.', 'OTOP', 'GI', 'ฮาลาล', 'PGS', 'GMP'];
@@ -64,7 +65,8 @@
     { id: 'P14', name: 'GI ผ้าขิดสลับหมี่', c: '#9C2C5A', unit: 'ผืน', lines: ['ผ้าทอผืน', 'ผ้าพันคอ/ผ้าคลุมไหล่', 'เสื้อผ้าสำเร็จรูป', 'กระเป๋า'], cycle: 'ทอผ้า 1 ผืน 7–20 วัน',
       costs: [{ k: 's1', t: 'ค่าเส้นด้าย/เส้นไหม', h: 'กก. × ราคา', calc: 'qty', main: 1 }, { k: 's2', t: 'ค่าสีย้อม มัดหมี่', h: '' }, { k: 's3', t: 'ค่าจ้างทอ/ตัดเย็บ', h: 'ผืน × ค่าจ้าง', calc: 'qty' }] }
   ];
-  PRODUCTS.forEach(function (p, i) { p.n = i + 1; p.icon = 'img/icon-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.kv = 'img/kv-' + ('0' + (i + 1)).slice(-2) + '.webp'; });
+  var CAT = { P01: 'plant', P02: 'plant', P03: 'animal', P04: 'animal', P05: 'animal', P06: 'fish', P07: 'plant', P08: 'plant', P09: 'plant', P10: 'craft', P11: 'plant', P12: 'plant', P13: 'craft', P14: 'craft' };
+  PRODUCTS.forEach(function (p, i) { p.cat = CAT[p.id]; p.gi = /^GI /.test(p.name); p.short = p.name.replace(/^GI /, ''); p.cut = 'img/cut-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.n = i + 1; p.icon = 'img/icon-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.kv = 'img/kv-' + ('0' + (i + 1)).slice(-2) + '.webp'; });
 
   /* ---------- เครื่องมือ ---------- */
   function num(v) { if (v === '' || v == null) return 0; var n = +String(v).replace(/[,\s]/g, '').replace(/[๐-๙]/g, function (d) { return '๐๑๒๓๔๕๖๗๘๙'.indexOf(d); }); return isFinite(n) ? n : 0; }
@@ -154,6 +156,10 @@
   function normalize(d) {
     d = d || {};
     ['enterprises', 'farm_profile', 'product_lines', 'assets', 'monthly'].forEach(function (k) { d[k] = d[k] || []; });
+    // ชีตยังไม่มีรายชื่อกลุ่มเดิม → เติมทำเนียบ 40 กลุ่มจากแบบฟอร์มเดิมให้
+    var have = {}; d.enterprises.forEach(function (e) { have[e.id] = 1; });
+    SEED_ENT.forEach(function (e) { if (!have[e[0]]) d.enterprises.push({ id: e[0], product_id: e[1], district: e[2], name: e[3] }); });
+    d.enterprises.forEach(function (e) { if (typeof e.has_pin === 'string') e.has_pin = e.has_pin === 'true'; });
     d.monthly.forEach(function (r) {
       ['costs', 'other_costs', 'fixed_items', 'channels', 'problems', 'activity', 'rounds_detail'].forEach(function (k) {
         if (typeof r[k] === 'string') { try { r[k] = r[k] ? JSON.parse(r[k]) : (k === 'costs' ? {} : []); } catch (e) { r[k] = k === 'costs' ? {} : []; } }
@@ -273,12 +279,28 @@
     return db;
   }
 
+  /* ชุดข้อมูลตัวอย่างของสินค้า 1 ตัว (ใช้แสดงแดชบอร์ดจาง ๆ เมื่อยังไม่มีข้อมูลจริง ไม่บันทึกลงฐานข้อมูล) */
+  function makeSample(pid, farmId) {
+    var p = prod(pid), sp = SAMPLE[pid], seed = p.n * 97 + 13, out = [];
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var y = THIS.m === 1 ? THIS.y - 1 : THIS.y, last = THIS.m === 1 ? 12 : THIS.m - 1;
+    for (var m = 1; m <= last; m++) {
+      var season = 1 + .25 * Math.sin((m + p.n) / 1.9), q = Math.max(1, Math.round(sp[1] * season * (.8 + rnd() * .4))), pr = Math.round(sp[0] * (.92 + rnd() * .18));
+      var sold = Math.round(q * (.85 + rnd() * .15)), raw = Math.round(q * pr * sp[2] * (.85 + rnd() * .3));
+      out.push({ id: 'SAMPLE-' + m, farm_id: farmId || 'SAMPLE', product_id: pid, line: p.lines[0], year: y, month: m, activity: ['cost', 'output', 'sale'], rounds: 1, output_qty: q, unit: p.unit,
+        costs: { s1: raw, s2: Math.round(raw * .12), labor: Math.round(raw * .1), own: Math.round(raw * .07), pack: Math.round(q * (p.unit === 'กิโลกรัม' ? 2 : 6)), elec: 250, water: 90, fuel: 350 },
+        other_costs: [], fixed_items: [{ asset_id: 'x', name: 'เครื่องมือหลัก', amount: Math.round(sp[0] * sp[1] * .015) }], sold_qty: sold, price: pr, revenue: sold * pr,
+        channels: [CHANNELS[m % 4], CHANNELS[(m + 2) % 8]], forecast_qty: Math.round(q * 1.05), problems: [], note: '', reporter: 'ตัวอย่าง', sample: 1 });
+    }
+    return computeSeries(out);
+  }
+
   W.FB = {
     GAS_URL: GAS_URL, DEMO: DEMO, LS: LS, MONTHS: MONTHS, MON: MON, DISTRICTS: DISTRICTS, CHANNELS: CHANNELS, PROBLEMS: PROBLEMS, STANDARDS: STANDARDS, UNITS: UNITS,
-    PRODUCTS: PRODUCTS, COMMON_COSTS: COMMON_COSTS, THIS: THIS,
+    PRODUCTS: PRODUCTS, ORG_TYPES: ORG_TYPES, COMMON_COSTS: COMMON_COSTS, THIS: THIS,
     num: num, fmt: fmt, money: money, short: short, esc: esc, prod: prod, ym: ym, uid: uid, costItems: costItems, readLS: readLS, writeLS: writeLS,
     deprPerRound: deprPerRound, varTotal: varTotal, fixedTotal: fixedTotal, computeSeries: computeSeries, computeAll: computeAll, previewCalc: previewCalc, bepTarget: bepTarget,
     load: load, save: save, remove: remove, flushQueue: flushQueue, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
-    db: function () { return DB; }
+    db: function () { return DB; }, makeSample: makeSample, SAMPLE: SAMPLE
   };
 })(window);

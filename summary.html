@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>สรุปผลต้นทุน–กำไร 12Plus+</title>
 <meta name="claude:search" content="แดชบอร์ดสรุปผลต้นทุน รายได้ กำไร และจุดคุ้มทุนของสินค้าอัตลักษณ์ 14 รายการ จากข้อมูลที่ผู้ผลิตกรอกรายเดือน มีการจัดอันดับสินค้า กราฟแนวโน้มรายเดือน โครงสร้างต้นทุน เปรียบเทียบรายกลุ่ม และตารางความครบถ้วนการส่งรายงาน ธีมชมพูดอกบัว รองรับมือถือ">
-<meta name="theme-color" content="#B8326C">
+<meta name="theme-color" content="#FFF6F9">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#FFF6F9,#130911);--card:light-dark(#FFFFFF,#1F1019);--card2:light-dark(#FFF1F6,#291522);--ink:light-dark(#2C1A23,#F6E9EF);--muted:light-dark(#7A6270,#BFA3B1);--line:light-dark(#F2DCE5,#3A2330);
---p9:light-dark(#6E1A3F,#FFC7DC);--p7:light-dark(#B8326C,#F27AA8);--p5:#E0598F;--p3:light-dark(#F2AFC8,#7A3556);--p1:light-dark(#FDEBF2,#33192A);
---gold:light-dark(#B1832A,#E3B65E);--goldS:light-dark(#F8EBD2,#3A2C14);--good:light-dark(#1E8A52,#5BD192);--goodS:light-dark(#E3F5EA,#123222);--bad:light-dark(#C0392B,#FF8A7A);--badS:light-dark(#FDE8E5,#3A1714);
+:root{color-scheme:light;
+--bg:#FFF6F9;--card:#FFFFFF;--card2:#FFF1F6;--ink:#2C1A23;--muted:#7A6270;--line:#F2DCE5;
+--p9:#6E1A3F;--p7:#B8326C;--p5:#E0598F;--p3:#F2AFC8;--p1:#FDEBF2;
+--gold:#B1832A;--goldS:#F8EBD2;--good:#1E8A52;--goodS:#E3F5EA;--bad:#C0392B;--badS:#FDE8E5;
 --sh:0 1px 2px rgba(120,30,70,.06),0 16px 36px -20px rgba(150,40,90,.4);--fh:"Kanit","Sarabun",system-ui,sans-serif;--fb:"Sarabun","Kanit",system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--fb);overflow-x:clip}
@@ -114,6 +114,25 @@ main{padding:22px 0 50px}
 .pc .nd{color:var(--muted);font-size:.86rem}
 .pc.empty{opacity:.55;box-shadow:none}
 </style>
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;max-width:1440px;margin:0 auto;padding:0 18px}
+.layout>main.wrap{padding-inline:0;max-width:none}
+.side{display:none}
+@media(min-width:1080px){.layout{grid-template-columns:270px minmax(0,1fr)}.side{display:block;position:sticky;top:76px;align-self:start;max-height:calc(100dvh - 90px);overflow:auto;margin-top:22px;padding:14px;border-radius:26px;background:linear-gradient(180deg,#FFFBFD,#FFF1F6 60%,#FCE4EE);border:1px solid var(--line);box-shadow:var(--sh)}}
+.side h3{font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between;margin:4px 6px 8px}
+.side button{display:grid;grid-template-columns:26px 38px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:16px;padding:6px 8px;margin-bottom:4px;cursor:pointer}
+.side button:hover{background:rgba(224,89,143,.08)}
+.side button[aria-current=true]{background:#fff;border-color:var(--p3);box-shadow:0 8px 18px -12px rgba(184,50,108,.55)}
+.side i{font-family:"Fraunces",Georgia,serif;font-style:italic;color:var(--p7);font-size:1rem}
+.side img{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 8px -4px rgba(150,40,90,.6)}
+.side b{font-family:var(--fh);font-weight:500;font-size:.92rem;line-height:1.15;display:block}
+.side small{font-size:.72rem;color:var(--muted)}
+.side .dot{width:9px;height:9px;border-radius:50%;background:var(--good)}
+.side .dot.off{background:var(--line)}
+.dban h2 em{display:block;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500;font-size:.5em;opacity:.95;margin-top:4px}
+.dban .tl{font-weight:600;margin-top:6px;opacity:.95}
+</style>
+<div class="layout"><aside class="side" id="side" aria-label="รายการสินค้า"></aside>
 <main class="wrap">
   <section class="sec" id="s-rank">
     <h2 id="rankTitle">สินค้าไหนสร้างรายได้และกำไรมากที่สุด</h2>
@@ -185,7 +204,7 @@ main{padding:22px 0 50px}
       <p style="margin-bottom:0" class="muted">สินค้าที่ใช้เวลาผลิตหลายเดือน ต้นทุนของเดือนที่ยังไม่มีผลผลิตจะยกไปรวมกับเดือนที่ได้ผลผลิต · ค่าเฉลี่ยรายกลุ่มถ่วงน้ำหนักด้วยปริมาณ</p>
     </div>
   </section>
-</main>
+</main></div>
 
 <footer style="background:linear-gradient(120deg,#6E1A3F,#B8326C);color:#fff;padding:26px 0;margin-top:20px"><div class="wrap" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="img/kk-hello.webp" alt="" style="width:80px"><div style="flex:1;font-size:.92rem">จัดทำโดย สำนักงานสถิติจังหวัดหนองบัวลำภู ร่วมกับหน่วยงานเจ้าของข้อมูล 14 สินค้า<br><span style="opacity:.85">ข้อมูลจากผู้ผลิตกรอกผ่านระบบบัญชีฟาร์ม 12Plus+</span></div></div></footer>
 
@@ -197,7 +216,8 @@ main{padding:22px 0 50px}
 var F = window.FB, $ = function (s) { return document.querySelector(s); }, esc = F.esc, fmt = F.fmt, money = F.money, num = F.num;
 var ST = { y: F.THIS.y, per: 'all', pid: null }, charts = {};
 var css = function (v) { var d = document.createElement('i'); d.style.color = 'var(' + v + ')'; d.style.display = 'none'; document.body.appendChild(d); var c = getComputedStyle(d).color; d.remove(); return c; };
-var PER = { all: [1, 12], q1: [1, 3], q2: [4, 6], q3: [7, 9], q4: [10, 12] };
+var EN = { P01: ['Emerald Fragrant Rice', 'ข้าวกล้องสีเขียวอัตลักษณ์ จากนาลุ่มภู'], P02: ['Lum Phu Sugarcane', 'หวานธรรมชาติ แปรรูปครบวงจร'], P03: ['Beauty Buffalo', 'ควายงามระดับประกวด และน้ำเชื้อพันธุ์ดี'], P04: ['Premium Beef Cattle', 'โคขุนคุณภาพ เนื้อนุ่มมาตรฐาน'], P05: ['Native Chicken', 'ไก่พื้นเมืองเลี้ยงปล่อย เนื้อแน่น'], P06: ['Freshwater Fish Delicacies', 'ปลาส้ม ปลาแห้ง ภูมิปัญญาลุ่มน้ำ'], P07: ['Lum Phu Mushrooms', 'เห็ดสดและแปรรูป ปลอดภัย'], P08: ['Wild Sweet Leaf', 'ผักหวานป่า ชา และมัทฉะจากภูเขา'], P09: ['Lum Phu Banana', 'กล้วยหอมหวาน และขนมแปรรูป'], P10: ['Chanuan Lum Phu Textile', 'ผ้าทอฉนวนลวดลายเฉพาะถิ่น'], P11: ['Usa Lamphu Curcuma', 'ว่านดอกงามประจำจังหวัด'], P12: ['Phu Sang Coffee', 'กาแฟจากแนวเขาภูซาง'], P13: ['Si Bun Rueang Kla Craft (GI)', 'จักสานต้นคล้า สินค้าสิ่งบ่งชี้ทางภูมิศาสตร์'], P14: ['Khit Salap Mi Textile (GI)', 'ผ้าขิดสลับหมี่ สินค้า GI ของจังหวัด'] };
+  var PER = { all: [1, 12], q1: [1, 3], q2: [4, 6], q3: [7, 9], q4: [10, 12] };
 
 /* ---------- รวมตัวเลข ---------- */
 function inRange(r) { var p = PER[ST.per]; return +r.year === ST.y && +r.month >= p[0] && +r.month <= p[1]; }
@@ -281,10 +301,12 @@ function paint() {
   document.querySelectorAll('.pc[data-p]').forEach(function (b) { b.onclick = function () { pick(b.dataset.p); }; });
 
   if (!ST.pid || !recs(ST.pid).length) ST.pid = ranked[0] ? ranked[0].p.id : null;
+  $('#side').innerHTML = '<h3><span>สินค้าอัตลักษณ์</span><span>14</span></h3>' + P.map(function (a) { return '<button data-sp="' + a.p.id + '" aria-current="' + (ST.pid === a.p.id) + '"><i>' + ('0' + a.p.n).slice(-2) + '</i><img src="' + a.p.icon + '" alt=""><span><b>' + esc(a.p.name) + '</b><small>' + (a.rev ? 'รายได้ ' + F.short(a.rev) + ' · ' + a.nFarms + ' กลุ่ม' : 'ยังไม่มีรายงาน') + '</small></span><span class="dot' + (a.rev ? '' : ' off') + '"></span></button>'; }).join('');
+  document.querySelectorAll('[data-sp]').forEach(function (b) { b.onclick = function () { pick(b.dataset.sp); }; });
   drill(); heat();
 }
 
-function pick(pid) { ST.pid = pid; history.replaceState(null, '', '#p' + F.prod(pid).n); document.querySelectorAll('.pc[data-p]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === pid); }); drill(); $('#drill').scrollIntoView({ behavior: 'smooth' }); }
+function pick(pid) { ST.pid = pid; document.querySelectorAll('[data-sp]').forEach(function (b) { b.setAttribute('aria-current', b.dataset.sp === pid); }); history.replaceState(null, '', '#p' + F.prod(pid).n); document.querySelectorAll('.pc[data-p]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === pid); }); drill(); $('#drill').scrollIntoView({ behavior: 'smooth' }); }
 
 function drill() {
   var el = $('#drill'); if (!ST.pid) { el.hidden = true; return; } el.hidden = false;
@@ -302,7 +324,7 @@ function drill() {
   var pbTop = Object.keys(a.pb).sort(function (x, y) { return a.pb[y] - a.pb[x]; })[0]; if (pbTop) ins.push('ปัญหาที่แจ้งบ่อยที่สุด: ' + pbTop + ' (' + a.pb[pbTop] + ' ครั้ง)');
   if (a.unit != null && a.price != null) ins.push('ขายได้ ' + esc(u) + 'ละ ' + fmt(a.price, 2) + ' บาท ต้นทุน ' + fmt(a.unit, 2) + ' บาท กำไรต่อหน่วย ' + fmt(a.price - a.unit, 2) + ' บาท');
 
-  el.innerHTML = '<div class="dban"><img class="bg" src="' + pr.kv + '" alt=""><div><img class="ic" src="' + pr.icon + '" alt=""><div style="flex:1"><div style="opacity:.9">รายละเอียดสินค้า · ' + perLabel() + '</div><h2>' + esc(pr.name) + '</h2></div></div></div>'
+  el.innerHTML = '<div class="dban"><img class="bg" src="' + pr.kv + '" alt=""><div><img class="ic" src="' + pr.icon + '" alt=""><div style="flex:1"><div style="opacity:.9">สินค้าอัตลักษณ์ ' + ('0' + pr.n).slice(-2) + '/14 · ' + perLabel() + '</div><h2>' + esc(pr.name) + '<em>' + esc(EN[pr.id][0]) + '</em></h2><div class="tl">' + esc(EN[pr.id][1]) + '</div></div></div></div>'
     + '<div class="dbody"><div class="dk">'
     + [['รายได้', F.short(a.rev), 'บาท'], ['ต้นทุนของที่ขาย', F.short(a.cogs), 'บาท'], ['กำไร', F.short(a.profit), 'บาท'], ['อัตรากำไร', a.margin != null ? fmt(a.margin * 100, 1) : '–', '%'], ['ผลผลิต', F.short(a.out), u], ['ต้นทุน/หน่วย', fmt(a.unit, 2), 'บ./' + u], ['ราคาขาย/หน่วย', fmt(a.price, 2), 'บ./' + u], ['กลุ่มที่รายงาน', a.nFarms, 'กลุ่ม']]
       .map(function (k) { return '<div><span>' + k[0] + '</span><b class="num">' + k[1] + ' <small>' + esc(k[2]) + '</small></b></div>'; }).join('') + '</div>'
@@ -353,7 +375,6 @@ F.load().then(function () {
   var h = (location.hash.match(/^#p(\d+)/) || [])[1]; if (h && F.PRODUCTS[h - 1]) ST.pid = F.PRODUCTS[h - 1].id;
   var start = function () { chartBase(); paint(); if (h) setTimeout(function () { $('#drill').scrollIntoView(); }, 200); };
   if (window.Chart) start(); else addEventListener('load', start);
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { chartBase(); paint(); });
 }).catch(function (e) { document.querySelector('main').innerHTML = '<div class="card">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message) + '</div>'; });
 }
 </script>
