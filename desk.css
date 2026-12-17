@@ -1,0 +1,98 @@
+/* บัญชีฟาร์ม 12Plus+ · desk.css — หน้าจอคอมพิวเตอร์ (ใช้คู่กับ app.css) */
+html.desk{font-size:calc(16px * var(--fs))}
+html.desk body{--side:264px}
+/* แถบเมนูซ้าย */
+html.desk .nav{left:0;top:0;bottom:0;right:auto;width:var(--side);max-width:none;margin:0;border-radius:0 30px 30px 0;display:flex;flex-direction:column;padding:18px 14px;background:linear-gradient(180deg,#FFFBFD 0%,#FFF1F6 55%,#FCE4EE 100%);border:0;border-right:1px solid var(--line);box-shadow:10px 0 40px -30px rgba(150,40,90,.5)}
+html.desk .dbrand{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:4px 6px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+html.desk .dbrand img{width:48px;height:48px;border-radius:14px;box-shadow:0 8px 16px -8px rgba(184,50,108,.7)}
+html.desk .dbrand b{display:block;font-family:var(--fh);font-weight:700;color:var(--p7);font-size:1.05rem;line-height:1.15}
+html.desk .dbrand small{color:var(--muted);font-size:.78rem}
+html.desk .nav-in{display:flex;flex-direction:column;height:auto;gap:6px;align-items:stretch}
+html.desk .nav button{flex-direction:row;justify-content:flex-start;gap:12px;height:52px;padding:0 14px;border-radius:16px;font-size:.98rem;color:var(--ink);font-weight:500}
+html.desk .nav button svg{width:24px;height:24px;color:var(--p5)}
+html.desk .nav button:hover{background:rgba(224,89,143,.08)}
+html.desk .nav button[aria-current=page]{background:#fff;color:var(--p7);font-weight:700;box-shadow:0 10px 22px -14px rgba(184,50,108,.6);border:1px solid var(--p3)}
+html.desk .nav button[aria-current=page]:not(.fab)::before{display:none}
+html.desk .nav .fab{order:-1;height:58px;margin-bottom:10px;background:var(--g1);color:#fff;box-shadow:0 14px 26px -12px rgba(184,50,108,.8);font-weight:700}
+html.desk .nav .fab svg{color:#fff}
+html.desk .nav .fab span.c{width:auto;height:auto;margin:0;background:none;box-shadow:none;animation:none}
+html.desk .nav .fab span.c svg{width:26px;height:26px}
+html.desk .nav .fab[aria-current=page]{background:var(--g2);color:#fff;border:0}
+html.desk .nav .badge{position:static;margin-left:auto}
+html.desk .dfoot{margin-top:auto;text-align:center;font-size:.74rem;color:var(--muted);padding-top:14px}
+html.desk .dfoot img{width:96px;display:block;margin:0 auto 6px;animation:float 4s ease-in-out infinite}
+html.desk .dfoot button{display:block;margin:0 auto 10px;border:1px solid var(--p3);background:#fff;color:var(--p7);border-radius:12px;padding:6px 14px;font-weight:600;font-size:.82rem}
+/* พื้นที่หลัก */
+html.desk .top,html.desk #ribbons,html.desk main{margin-left:var(--side)}
+html.desk .top{padding:12px 28px}
+html.desk .ribbon{max-width:none;margin:12px 28px 0}
+html.desk main{max-width:none;padding:22px 28px 60px}
+html.desk body.wz main{padding-bottom:60px}
+html.desk body.ob main{margin-left:0;padding:0}
+html.desk .sheet{left:var(--side);max-width:760px;margin:0 auto}
+html.desk .toast{top:80px}
+/* แดชบอร์ดหลายคอลัมน์ */
+html.desk .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start}
+html.desk .dash>*{grid-column:span 6;margin:0!important}
+html.desk .dash>.hero{grid-column:span 7;min-height:250px}
+html.desk .dash>.kpis{grid-column:span 5;grid-template-columns:repeat(2,minmax(0,1fr))}
+html.desk .dash>.seg{grid-column:span 12}
+html.desk .dash>.blk{display:flex;flex-direction:column}
+html.desk .dash>.blk .sec{margin:0 4px 10px}
+html.desk .dash>.blk>.card{flex:1}
+html.desk .dash>.blk.w12{grid-column:span 12}
+html.desk .dash>.blk.w4{grid-column:span 4}
+html.desk .dash>.blk.w8{grid-column:span 8}
+html.desk .dash .hero .big{font-size:3.4rem}
+html.desk .dash .hero .cut{width:210px}
+html.desk .modes{max-width:520px}
+html.desk .ghostcard{top:90px;max-width:760px}
+/* จำลองสถานการณ์ */
+html.desk .simgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+html.desk .simgrid>*{margin:0!important}
+/* ประวัติ */
+html.desk .cal{grid-template-columns:repeat(12,minmax(0,1fr))}
+html.desk .hist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+/* ฟาร์ม */
+html.desk .farmgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}
+html.desk .farmgrid .sec:first-child{margin-top:0}
+/* เริ่มใช้งาน: แบ่งครึ่งจอ */
+html.desk .welcome{min-height:100dvh}
+html.desk .welcome>.in{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 50px;align-content:center;padding:40px}
+html.desk .welcome .brandpill{grid-column:1/-1}
+html.desk .welcome .mas{grid-column:2;grid-row:2/span 5;width:min(36vw,440px);align-self:center}
+html.desk .welcome h1{grid-column:1;margin-top:0;font-size:clamp(44px,4.6vw,64px)}
+html.desk .welcome::before{background:linear-gradient(100deg,rgba(110,26,63,.96) 0%,rgba(142,33,82,.82) 45%,rgba(184,50,108,.25) 80%)}
+html.desk .welcome .acts{grid-template-columns:1fr 1fr}
+html.desk .obh,html.desk .obwrap{max-width:1180px}
+html.desk .pgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+/* ฟอร์มกรอกหน้าเดียว */
+.dform{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.dmain>.card{margin-bottom:18px;padding:20px 22px}
+.dmain h2.sh{display:flex;align-items:center;gap:12px;font-size:1.18rem;margin-bottom:12px}
+.dmain h2.sh i{font-style:normal;width:34px;height:34px;border-radius:11px;background:var(--g1);color:#fff;display:grid;place-items:center;font-size:.95rem;flex:none}
+.dmain h2.sh small{margin-left:auto;font-family:var(--fb);font-weight:400;font-size:.8rem;color:var(--muted)}
+.dmain .card.off{opacity:.45}
+.dmain .months{grid-template-columns:repeat(12,minmax(0,1fr))}
+.dmain .mo{min-height:56px;font-size:.9rem}
+.dmain .acts2{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dmain .act{flex-direction:column;text-align:center;padding:12px;min-height:0}
+.dmain .act .em{width:100%;height:110px}
+.dmain .act .ck{position:absolute;top:10px;right:10px;margin:0;background:#fff}
+.dmain .act{position:relative}
+.dmain .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.dmain .bign input{font-size:1.5rem;min-height:60px}
+.dmain .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.dmain .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dside{position:sticky;top:90px}
+.dside .hero{padding:18px}
+.dside .hero .big{font-size:2.3rem}
+.dside .card{margin-top:14px}
+.dside .btn{width:100%;margin-top:10px}
+.dside .need{font-size:.84rem;color:var(--muted);margin:6px 0 0}
+.dside .need li{margin:2px 0}
+.dside .need li.ok{color:var(--good)}
+html.desk .simgrid{display:grid}
+html.desk .siml{order:-1}
+html.desk .simgrid>*+*{margin-top:0}
+html.desk .dash>*+*{margin-top:0}
