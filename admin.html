@@ -140,17 +140,17 @@ button,input,select{font:inherit;color:inherit}
 .poster .ft{margin-top:auto;font-size:3.6mm;color:#7C6371}
 @media print{@page{size:A4;margin:0}body{background:#fff}body::before,.toast,#app,#gate{display:none!important}#print{display:block}}
 </style>
-<link rel="stylesheet" href="type.css">
+<link rel="stylesheet" href="assets/css/type.css">
 </head>
 <body>
 <div class="toast" id="toast" role="status"></div>
 
 <section class="gate" id="gate">
   <div class="card" id="gcard">
-    <img class="s" src="img/seal.webp" alt="ตราจังหวัดหนองบัวลำภู">
+    <img class="s" src="assets/img/brand/seal.webp" alt="ตราจังหวัดหนองบัวลำภู">
     <h1>ผู้ดูแลระบบ</h1>
     <p class="muted" style="margin:0">12 Plus+ บัญชีฟาร์ม · สำนักงานสถิติจังหวัดหนองบัวลำภู</p>
-    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <input class="field" id="apin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="รหัสผู้ดูแลระบบ" placeholder="รหัสผู้ดูแลระบบ" style="text-align:center;letter-spacing:.5em;font-size:1.3rem">
     <div class="pad" id="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k="c" aria-label="ล้าง">⌫</button><button>0</button><button data-k="ok" style="background:var(--g1);color:#fff;border:0">✓</button></div>
     <p class="err" id="aerr"></p>
@@ -162,7 +162,7 @@ button,input,select{font:inherit;color:inherit}
 <div id="app" hidden>
 <div class="wrap">
   <header class="top">
-    <img src="img/seal.webp" alt="ตราจังหวัดหนองบัวลำภู">
+    <img src="assets/img/brand/seal.webp" alt="ตราจังหวัดหนองบัวลำภู">
     <div><b>ผู้ดูแลระบบ · 12 Plus<sup style="color:var(--gold)">+</sup></b><span class="muted" style="font-size:.85rem">แจก QR Code · รหัสกลุ่ม · ตรวจข้อมูลซ้ำ</span></div>
     <span class="sp"></span>
     <a class="btn sm" id="lnkHome" href="index.html">หน้าแรก</a>
@@ -176,19 +176,19 @@ button,input,select{font:inherit;color:inherit}
 </div>
 <div id="print"></div>
 
-<script src="core.js"></script>
-<script src="vendor/qrcode.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/vendor/qrcode.js"></script>
 <script>
 (function () {
 'use strict';
 var F = window.FB, esc = F.esc, $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-var ST = { tab: 'qr', pid: '', d: '', q: '', sel: {}, pins: {}, swap: {} }, LOGO = new Image(); LOGO.src = 'img/seal-s.webp';
+var ST = { tab: 'qr', pid: '', d: '', q: '', sel: {}, pins: {}, swap: {} }, LOGO = new Image(); LOGO.src = 'assets/img/brand/seal-s.webp';
 var LIVE = 'https://nsonongbualamphutc-debug.github.io/nongbualamphu_data-12plus_farmbook/';
 function base() { var h = location.href.split(/[?#]/)[0].replace(/[^/]*$/, ''); return /^https?:\/\/(localhost|127\.|192\.168\.)/.test(h) || location.protocol === 'file:' ? LIVE : h; }
 function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(function () { e.classList.remove('on'); }, 2800); }
 function ents() { return F.db().enterprises.slice().sort(function (a, b) { return (a.product_id > b.product_id ? 1 : a.product_id < b.product_id ? -1 : 0) || (a.district || '').localeCompare(b.district || '', 'th') || a.name.localeCompare(b.name, 'th'); }); }
 function hasPin(e) { return ST.pins[e.id] != null ? ST.pins[e.id] : !!e.has_pin; }
-function card(p) { return 'img/card-' + ('0' + p.n).slice(-2) + '.webp'; }
+function card(p) { return 'assets/img/products/card-' + ('0' + p.n).slice(-2) + '.webp'; }
 
 /* ---------- QR (ตราจังหวัดกลางภาพ, แก้ผิดได้ระดับ H) ---------- */
 function qrURL(text, px) {
@@ -230,7 +230,7 @@ function viewQR() {
 }
 function poster(app) {
   var u = base() + (app ? 'app.html' : 'index.html');
-  $('#print').innerHTML = '<div class="poster"><img class="sl" src="img/seal.webp" alt=""><div style="font-size:4.5mm;color:#B8326C;font-weight:700;letter-spacing:1mm;margin-top:3mm">จังหวัดหนองบัวลำภู × สำนักงานสถิติจังหวัดหนองบัวลำภู</div>'
+  $('#print').innerHTML = '<div class="poster"><img class="sl" src="assets/img/brand/seal.webp" alt=""><div style="font-size:4.5mm;color:#B8326C;font-weight:700;letter-spacing:1mm;margin-top:3mm">จังหวัดหนองบัวลำภู × สำนักงานสถิติจังหวัดหนองบัวลำภู</div>'
     + '<h1>' + (app ? 'สแกนกรอกข้อมูล<br><em>12 Plus+</em> บัญชีฟาร์ม' : 'แดชบอร์ด<br><em>12 Plus+</em> สินค้าอัตลักษณ์') + '</h1><p>' + (app ? 'บันทึกต้นทุน ผลผลิต และยอดขายรายเดือน รู้ต้นทุนต่อหน่วย จุดคุ้มทุน และกำไรทันที' : 'ต้นทุน–กำไร ของสินค้าอัตลักษณ์ 14 รายการ รายสินค้า รายกลุ่ม รายอำเภอ') + '</p>'
     + '<div class="q"><img src="' + qrURL(u, 1200) + '" alt=""></div>'
     + (app ? '<ol><li>เปิดกล้องมือถือ สแกน QR Code</li><li>เลือกสินค้า → เลือกชื่อกลุ่มของท่าน</li><li>กรอกข้อมูลทุกเดือน ภายในวันที่ 5 ของเดือนถัดไป</li></ol>' : '<p style="font-size:4mm">' + esc(u) + '</p>')
@@ -243,7 +243,7 @@ function printCards() {
   var go = function () {
     var pages = [];
     for (var i = 0; i < es.length; i += 8) pages.push(es.slice(i, i + 8));
-    $('#print').innerHTML = pages.map(function (pg) { return '<div class="sheet">' + pg.map(function (e) { var p = F.prod(e.product_id); return '<div class="qc"><div class="hd"><img src="img/seal-s.webp" alt=""><div><b>12 Plus+</b><br><span>บัญชีฟาร์มสินค้าอัตลักษณ์หนองบัวลำภู</span></div></div><span class="id">' + e.id + '</span>'
+    $('#print').innerHTML = pages.map(function (pg) { return '<div class="sheet">' + pg.map(function (e) { var p = F.prod(e.product_id); return '<div class="qc"><div class="hd"><img src="assets/img/brand/seal-s.webp" alt=""><div><b>12 Plus+</b><br><span>บัญชีฟาร์มสินค้าอัตลักษณ์หนองบัวลำภู</span></div></div><span class="id">' + e.id + '</span>'
       + '<div class="qr"><img src="' + qrURL(linkFor(e), 420) + '" alt=""><small>สแกนเพื่อกรอกข้อมูล</small></div>'
       + '<div class="tx"><div class="pn"><img src="' + card(p) + '" alt="">' + esc(p.name) + '</div><div class="gn">' + esc(e.name) + '</div><div class="ds">อ.' + esc(e.district || '-') + ' จ.หนองบัวลำภู</div>'
       + '<ol><li>สแกน QR ด้วยกล้องมือถือ</li><li>กรอกชื่อ–เบอร์โทร (ครั้งแรกครั้งเดียว)</li><li>กรอกข้อมูลทุกเดือน ก่อนวันที่ 5</li></ol>'
@@ -300,6 +300,10 @@ function viewDup() {
   $$('[data-md]').forEach(function (b) { b.onclick = function () { var k = b.dataset.md.split(':'), r = d.mdup[+k[0]][+k[1]]; if (!confirm('ลบรายงาน ' + r.line + ' เดือน' + F.MONTHS[r.month - 1] + ' ' + r.year + ' (ขาย ' + F.money(r._c.revenue) + ' บาท)?')) return; F.remove('monthly', r.id).then(function () { toast('ลบแล้ว'); viewDup(); paintDupN(); }).catch(function (er) { toast(er.message); }); }; });
 }
 function merge(x) {
+  /* กลุ่มที่จะถูกลบต้องเป็นกลุ่มที่ลงทะเบียนผ่านบัญชีฟาร์ม (กลุ่มเดิมของระบบ 12Plus+ ลบจากที่นี่ไม่ได้) */
+  var fb = function (e) { return /บัญชีฟาร์ม/.test(e.updated_by || ''); };
+  if (!fb(x.b) && fb(x.a)) x = { a: x.b, b: x.a };
+  if (!fb(x.b)) { toast('ทั้งสองกลุ่มเป็นกลุ่มของระบบ 12Plus+ รวมได้ที่ระบบนั้นเท่านั้น'); return; }
   if (!confirm('รวม "' + x.b.name + '" (' + x.b.id + ')\nเข้ากับ "' + x.a.name + '" (' + x.a.id + ')?\n\nข้อมูลทั้งหมดของ ' + x.b.id + ' จะย้ายไป ' + x.a.id + ' และ ' + x.b.id + ' จะถูกลบ · ย้อนกลับไม่ได้')) return;
   F.adminCall('merge', { from: x.b.id, to: x.a.id, admin_name: 'admin' }).then(function (r) {
     if (r.demo) { toast('โหมดสาธิต: ไม่ได้รวมจริง'); return; }
@@ -360,7 +364,7 @@ function viewChk() {
   var yrs = []; for (var k = F.THIS.y - 4; k <= F.THIS.y; k++) yrs.push(k);
   $('#view').innerHTML = '<div class="kcs">' + kc('📦', 'สินค้าอัตลักษณ์', '14 รายการ') + kc('👥', 'กลุ่มทั้งหมด', F.db().enterprises.length + ' กลุ่ม') + kc('🧾', 'รายงานปี ' + CK.y, all.length + ' รายการ')
     + kc('✅', 'ตรวจแล้ว', cnt(all, 'ok'), pct(cnt(all, 'ok'), all.length), 'g') + kc('⏳', 'รอตรวจสอบ', cnt(all, 'pend'), pct(cnt(all, 'pend'), all.length), 'y') + kc('⚠️', 'ไม่ครบ/ผิดปกติ', cnt(all, 'bad'), pct(cnt(all, 'bad'), all.length), 'r') + '</div>'
-    + '<div class="ckw"><aside class="ckp">' + F.PRODUCTS.map(function (p) { var L = all.filter(function (x) { return x.r.product_id === p.id; }), b = cnt(L, 'bad'); return '<button data-cp="' + p.id + '" aria-current="' + (p.id === CK.pid) + '"><img src="img/p3d-' + ('0' + p.n).slice(-2) + '.webp" onerror="this.onerror=null;this.src=\'' + card(p) + '\';this.classList.add(\'fb\')" alt=""><span>' + p.n + '. ' + esc(p.name) + '<small>' + L.length + ' รายงาน</small></span>' + (b ? '<em>' + b + '</em>' : '') + '</button>'; }).join('') + '</aside>'
+    + '<div class="ckw"><aside class="ckp">' + F.PRODUCTS.map(function (p) { var L = all.filter(function (x) { return x.r.product_id === p.id; }), b = cnt(L, 'bad'); return '<button data-cp="' + p.id + '" aria-current="' + (p.id === CK.pid) + '"><img class="fb" src="' + card(p) + '" alt=""><span>' + p.n + '. ' + esc(p.name) + '<small>' + L.length + ' รายงาน</small></span>' + (b ? '<em>' + b + '</em>' : '') + '</button>'; }).join('') + '</aside>'
     + '<section><div class="card"><div class="ckh"><img src="' + card(pr) + '" alt=""><div><h2>' + esc(pr.name) + '</h2><span class="muted">ปี ' + CK.y + '</span></div><div class="kcs sm">' + kc('👥', 'กลุ่ม', Object.keys(gIds).length) + kc('📦', 'ผลิตภัณฑ์', Object.keys(lines).length) + kc('✅', 'ตรวจแล้ว', cnt(pAll, 'ok'), '', 'g') + kc('⏳', 'รอตรวจ', cnt(pAll, 'pend'), '', 'y') + kc('⚠️', 'ผิดปกติ', cnt(pAll, 'bad'), '', 'r') + '</div></div>'
     + '<div class="flt" style="margin:14px 0 0"><select class="field" id="cy">' + yrs.map(function (k) { return '<option' + (k === CK.y ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select><select class="field" id="cd"><option value="">ทุกอำเภอ</option>' + F.DISTRICTS.map(function (d) { return '<option' + (CK.d === d ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select><select class="field" id="cg"><option value="">ทุกกลุ่ม (' + Object.keys(gIds).length + ')</option>' + Object.keys(gIds).map(function (id) { return '<option value="' + id + '"' + (CK.g === id ? ' selected' : '') + '>' + esc(gIds[id].name) + '</option>'; }).join('') + '</select><select class="field" id="cl"><option value="">ทุกผลิตภัณฑ์</option>' + Object.keys(lines).map(function (l) { return '<option' + (CK.line === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select><select class="field" id="cs"><option value="">ทุกสถานะ</option><option value="bad"' + (CK.st === 'bad' ? ' selected' : '') + '>⚠ ไม่ครบ/ผิดปกติ</option><option value="pend"' + (CK.st === 'pend' ? ' selected' : '') + '>⏳ รอตรวจ</option><option value="ok"' + (CK.st === 'ok' ? ' selected' : '') + '>✓ ตรวจแล้ว</option></select><input class="field" id="cq" placeholder="ค้นหา" value="' + esc(CK.q) + '"></div></div>'
     + '<div class="card" style="margin-top:14px;padding:0;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap"><b style="font-family:var(--fh)">รายการรายงาน ' + list.length + ' รายการ</b><span style="flex:1"></span><button class="btn sm pri" id="okAll"' + (cnt(list, 'pend') ? '' : ' disabled') + '>✓ ผ่านทั้งหมดที่ไม่มีปัญหา (' + cnt(list, 'pend') + ')</button><button class="btn sm" id="ckcsv">⬇ CSV</button></div>'
@@ -423,7 +427,7 @@ function tryLogin() {
   $('#aerr').textContent = 'กำลังตรวจสอบ…';
   F.adminLogin(pin).then(enter).catch(function (er) { pin = ''; dots(); $('#aerr').textContent = er.message; var c = $('#gcard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); });
 }
-$$('#pad button').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (k === 'c') pin = pin.slice(0, -1); else if (k === 'ok') return tryLogin(); else if (pin.length < 6) pin += b.textContent; dots(); if (pin.length === 4 && !k) setTimeout(tryLogin, 120); }; });
+$$('#pad button').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (k === 'c') pin = pin.slice(0, -1); else if (k === 'ok') return tryLogin(); else if (pin.length < 6) pin += b.textContent; dots(); if (pin.length === 6 && !k) setTimeout(tryLogin, 120); /* รหัส 6 หลักส่งเอง · 4–5 หลักกด ✓ */ }; });
 $('#apin').oninput = function () { pin = this.value.replace(/\D/g, '').slice(0, 6); dots(); };
 $('#apin').onkeydown = function (e) { if (e.key === 'Enter') tryLogin(); };
 $('#bOut').onclick = function () { F.setAdmin(''); location.reload(); };

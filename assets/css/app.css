@@ -345,7 +345,7 @@ textarea.field{min-height:96px;resize:vertical}
 .li .ic{width:46px;height:46px;border-radius:14px;background:var(--p1);color:var(--p7);display:grid;place-items:center;flex:none}
 .li b{display:block}
 .li small{color:var(--muted);font-size:.8rem}
-.li .r{margin-left:auto;text-align:right;font-family:var(--fh);font-weight:600;white-space:nowrap}
+.li .r{flex:none;margin-left:auto;text-align:right;font-family:var(--fh);font-weight:600;white-space:nowrap}
 .formula{font-family:var(--fh);background:#fff;border:1px dashed var(--p3);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:.92rem}
 details.card summary{font-family:var(--fh);font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}
 details.card summary::after{content:"＋";color:var(--p5)}

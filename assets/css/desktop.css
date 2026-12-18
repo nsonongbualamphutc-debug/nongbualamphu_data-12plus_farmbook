@@ -1,4 +1,4 @@
-/* บัญชีฟาร์ม 12Plus+ · desk.css — หน้าจอคอมพิวเตอร์ (ใช้คู่กับ app.css) */
+/* บัญชีฟาร์ม 12Plus+ · desktop.css — หน้าจอคอมพิวเตอร์ (ใช้คู่กับ app.css) */
 html.desk{font-size:calc(16px * var(--fs))}
 html.desk body{--side:264px}
 /* แถบเมนูซ้าย */
@@ -80,6 +80,8 @@ html.desk .pgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 .dmain .act .em{width:100%;height:110px}
 .dmain .act .ck{position:absolute;top:10px;right:10px;margin:0;background:#fff}
 .dmain .act{position:relative}
+.dmain .act[aria-pressed=true]{border-color:var(--p7);box-shadow:0 0 0 3px var(--p3),var(--sh)}
+.dmain .act[aria-pressed=true] .ck{background:var(--p7);border-color:var(--p7)}
 .dmain .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .dmain .bign input{font-size:1.5rem;min-height:60px}
 .dmain .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}

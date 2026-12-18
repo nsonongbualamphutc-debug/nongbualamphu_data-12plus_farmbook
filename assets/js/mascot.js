@@ -1,5 +1,5 @@
 /* =====================================================================
-   12 Plus+ บัญชีฟาร์ม · kabkaew.js — น้องกาบแก้ว ผู้ช่วยข้อมูล (แชทลอยมุมขวาล่าง)
+   12 Plus+ บัญชีฟาร์ม · mascot.js — น้องกาบแก้ว ผู้ช่วยข้อมูล (แชทลอยมุมขวาล่าง)
    ตอบจากข้อมูลในระบบ: ภาพรวม · รายสินค้า · รายกลุ่ม · รายอำเภอ · อันดับ · ขาดทุน · การส่งรายงาน · คาดการณ์ · วิธีคิด
    ประมวลผลในเบราว์เซอร์ทั้งหมด ไม่ส่งข้อมูลออกนอกเครื่อง
    ===================================================================== */
@@ -7,7 +7,7 @@
   'use strict';
   if (document.getElementById('kk') || !window.FB) return;
   var F = window.FB, esc = F.esc, fmt = F.fmt, short = F.short;
-  var IMG = 'img/mascot/', UA = navigator.userAgent, SAF = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(UA) || /iPad|iPhone|iPod/.test(UA);
+  var IMG = 'assets/img/mascot/', UA = navigator.userAgent, SAF = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(UA) || /iPad|iPhone|iPod/.test(UA);
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches, STS = ['hello', 'think', 'talk'];
 
   /* ---------- สไตล์ ---------- */

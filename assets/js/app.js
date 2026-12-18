@@ -50,6 +50,13 @@ var I = {
 };
 
 /* ---------- เครื่องมือ UI ---------- */
+/* ช่องตัวเลขทุกช่อง (.field.num): รับเฉพาะตัวเลข จุด และจุลภาค · กันพิมพ์ติดลบหรือตัวอักษรแล้วระบบกลายเป็น 0 เงียบ ๆ */
+document.addEventListener('input', function (e) {
+  var el = e.target; if (!el || !el.classList || !el.classList.contains('num') || el.tagName !== 'INPUT') return;
+  var v = el.value, c = v.replace(/[^0-9๐-๙.,]/g, ''), d = c.indexOf('.');
+  if (d >= 0) c = c.slice(0, d + 1) + c.slice(d + 1).replace(/\./g, '');
+  if (c !== v) { var p = Math.max(0, (el.selectionStart || c.length) - (v.length - c.length)); el.value = c; try { el.setSelectionRange(p, p); } catch (x) {} toast('ช่องนี้ใส่ได้เฉพาะตัวเลข'); }
+}, true);
 function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 2600); }
 function buzz() { try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
 function saveSet() { F.writeLS(F.LS.set, SET); document.documentElement.style.setProperty('--fs', SET.fs); }
@@ -194,8 +201,8 @@ function accountSheet() {
           if (a === 'farm') go('farm');
           if (a === 'sync') { closeSheet(); if (F.DEMO) toast('โหมดสาธิต: ข้อมูลอยู่ในเครื่องนี้'); else F.flushQueue().then(function (n) { var rj = F.rejected(); toast((n ? 'ส่งแล้ว ' + n + ' รายการ' : 'ไม่มีรายการค้างส่ง') + (rj.length ? ' · ส่งไม่ผ่าน ' + rj.length + ' รายการ: ' + rj[rj.length - 1].error : '')); paintTop(); }); }
           if (a === 'sum') location.href = 'summary.html' + (F.DEMO ? '?demo=1' : '') + '#p' + P().n;
-          if (a === 'switch') { closeSheet(); confirmBox('เปลี่ยนกลุ่ม?', 'ข้อมูลที่ส่งแล้วไม่หาย ชื่อผู้กรอกยังจำไว้', 'เปลี่ยนกลุ่ม', function () { F.setMe({ farm_id: '', guest: false }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.tab = 'home'; ST.stack = []; render(); }, false, 'img/kk-calc.webp'); }
-          if (a === 'out') { closeSheet(); confirmBox('ออกจากระบบ?', 'เครื่องนี้จะลืมกลุ่มและชื่อผู้กรอก ข้อมูลที่บันทึกแล้วยังอยู่ครบ', 'ออกจากระบบ', logout, true, 'img/kk-welcome.webp'); }
+          if (a === 'switch') { closeSheet(); confirmBox('เปลี่ยนกลุ่ม?', 'ข้อมูลที่ส่งแล้วไม่หาย ชื่อผู้กรอกยังจำไว้', 'เปลี่ยนกลุ่ม', function () { F.setMe({ farm_id: '', guest: false }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.tab = 'home'; ST.stack = []; render(); }, false, 'assets/img/mascot/kk-calc.webp'); }
+          if (a === 'out') { closeSheet(); confirmBox('ออกจากระบบ?', 'เครื่องนี้จะลืมกลุ่มและชื่อผู้กรอก ข้อมูลที่บันทึกแล้วยังอยู่ครบ', 'ออกจากระบบ', logout, true, 'assets/img/mascot/kk-welcome.webp'); }
         };
       });
     });
@@ -225,9 +232,9 @@ function renderOnboard() {
   var h = '';
   if (o.step === 0) {
     var ps = provinceStats();
-    h = '<section class="welcome"><img class="bg" src="img/summary-hero.webp" alt=""><div class="in">'
-      + '<span class="brandpill"><img src="img/seal-s.webp" alt="ตราจังหวัดหนองบัวลำภู"><span>จังหวัดหนองบัวลำภู<small>Nong Bua Lam Phu Province</small></span></span>'
-      + '<img class="mas" src="img/kk-welcome.webp" alt="น้องกาบแก้ว">'
+    h = '<section class="welcome"><img class="bg" src="assets/img/scenes/summary-hero.webp" alt=""><div class="in">'
+      + '<span class="brandpill"><img src="assets/img/brand/seal-s.webp" alt="ตราจังหวัดหนองบัวลำภู"><span>จังหวัดหนองบัวลำภู<small>Nong Bua Lam Phu Province</small></span></span>'
+      + '<img class="mas" src="assets/img/mascot/kk-welcome.webp" alt="น้องกาบแก้ว">'
       + '<div class="wbrand"><i>12 Plus</i><sup>+</sup><span>Farm Ledger · บัญชีฟาร์ม</span></div><h1>เปลี่ยนตัวเลขฟาร์ม<br><em>ให้เป็นกำไรที่มองเห็น</em></h1>'
       + '<p class="lead">ระบบกรอกข้อมูลการผลิตรายเดือนของผู้ผลิตสินค้าอัตลักษณ์ 14 รายการ ระบบคิดต้นทุนต่อหน่วย จุดคุ้มทุน และกำไรให้ทันที พร้อมเทียบกับทั้งจังหวัด</p>'
       + '<div class="wstats"><div><b class="num" data-count="14">14</b><span>สินค้าอัตลักษณ์</span></div><div><b class="num" data-count="' + ps.groups + '">' + ps.groups + '</b><span>กลุ่ม/ฟาร์ม</span></div><div><b class="num" data-count="' + ps.rev + '" data-short="1">' + F.short(ps.rev) + '</b><span>ยอดขายรวม (บาท)</span></div></div>'
@@ -237,12 +244,12 @@ function renderOnboard() {
   } else if (o.step === 1) {
     var counts = {}; F.PRODUCTS.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
     var list = F.PRODUCTS.filter(function (p) { return (o.cat === 'all' || p.cat === o.cat) && (!o.q || p.name.indexOf(o.q) >= 0); });
-    h = head(1) + '<div class="obwrap"><div class="speech"><img src="img/kk-welcome.webp" alt=""><div class="bub"><h1>เลือกสินค้าของท่าน</h1><p>แตะภาพสินค้าที่กลุ่มของท่านผลิต</p></div></div>'
+    h = head(1) + '<div class="obwrap"><div class="speech"><img src="assets/img/mascot/kk-welcome.webp" alt=""><div class="bub"><h1>เลือกสินค้าของท่าน</h1><p>แตะภาพสินค้าที่กลุ่มของท่านผลิต</p></div></div>'
       + '<div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="field" id="pq" placeholder="ค้นหาสินค้า เช่น ข้าว กาแฟ ผ้า" value="' + esc(o.q || '') + '"></div>'
       + '<div class="hscroll" style="margin-top:12px">' + CATS.map(function (c) { return '<button class="chip" data-cat="' + c[0] + '" aria-pressed="' + (o.cat === c[0]) + '">' + c[1] + ' <span class="n">' + (c[0] === 'all' ? 14 : counts[c[0]] || 0) + '</span></button>'; }).join('') + '</div>'
       + '<div class="pgrid in">' + list.map(function (p, i) {
         var s = productStats(p.id);
-        return '<button class="pcard" data-pid="' + p.id + '" style="--i:' + i + '"><img class="ph" src="img/card-' + ('0' + p.n).slice(-2) + '.webp" data-kv="' + p.kv + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.kv;this.parentNode.classList.add(\'nocard\')"><img class="cut" src="' + p.cut + '" alt="" loading="lazy">' + (p.gi ? '<span class="tag gi">GI</span>' : '') + '<span class="no">' + ('0' + p.n).slice(-2) + '</span>'
+        return '<button class="pcard" data-pid="' + p.id + '" style="--i:' + i + '"><img class="ph" src="assets/img/products/card-' + ('0' + p.n).slice(-2) + '.webp" data-kv="' + p.kv + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.kv;this.parentNode.classList.add(\'nocard\')"><img class="cut" src="' + p.cut + '" alt="" loading="lazy">' + (p.gi ? '<span class="tag gi">GI</span>' : '') + '<span class="no">' + ('0' + p.n).slice(-2) + '</span>'
           + '<span class="tx"><b>' + esc(p.short) + '</b><small><span>' + s.groups + ' กลุ่ม</span>' + (s.price ? '<span>฿' + fmt(s.price, 0) + '/' + esc(p.unit) + '</span>' : '') + '</small></span></button>';
       }).join('') + '</div>' + (list.length ? '' : '<p class="muted" style="text-align:center;margin-top:30px">ไม่พบสินค้าที่ค้นหา</p>') + '</div>';
   } else if (o.step === 2) {
@@ -259,7 +266,7 @@ function renderOnboard() {
       }).join('') + '</div>' + (shown.length ? '' : '<p class="muted" style="text-align:center">ไม่พบชื่อที่ค้นหา</p>') + '</div>';
   } else if (o.step === 3) {
     var pp = F.prod(o.pid), ng = o.ng = o.ng || { type: '', d: '' };
-    h = head(2) + '<div class="obwrap"><div class="speech"><img src="img/kk-calc.webp" alt=""><div class="bub"><h1>ลงทะเบียนกลุ่ม/ฟาร์มใหม่</h1><p>' + esc(pp.name) + ' · เจ้าหน้าที่จะตรวจสอบภายหลัง</p></div></div><div class="card">'
+    h = head(2) + '<div class="obwrap"><div class="speech"><img src="assets/img/mascot/kk-calc.webp" alt=""><div class="bub"><h1>ลงทะเบียนกลุ่ม/ฟาร์มใหม่</h1><p>' + esc(pp.name) + ' · เจ้าหน้าที่จะตรวจสอบภายหลัง</p></div></div><div class="card">'
       + '<label class="lbl" for="ngn">ชื่อกลุ่ม / ชื่อฟาร์ม / ชื่อเกษตรกร<span class="req">*</span></label><input class="field" id="ngn" autocomplete="organization" value="' + esc(ng.name || '') + '">'
       + '<label class="lbl">ประเภท<span class="req">*</span></label><div class="chips" id="ngt">' + F.ORG_TYPES.map(function (d) { return '<button class="chip" data-t="' + d + '" aria-pressed="' + (ng.type === d) + '">' + d + '</button>'; }).join('') + '</div>'
       + '<label class="lbl">อำเภอ<span class="req">*</span></label><div class="chips" id="ngd">' + F.DISTRICTS.map(function (d) { return '<button class="chip" data-dd="' + d + '" aria-pressed="' + (ng.d === d) + '">' + d + '</button>'; }).join('') + '</div>'
@@ -271,7 +278,7 @@ function renderOnboard() {
   } else {
     var e2 = ent(o.gid) || {}, p2 = F.prod(e2.product_id || o.pid), m0 = me();
     h = head(3) + '<div class="obwrap"><div class="gban" style="min-height:120px"><img class="ph" src="' + p2.kv + '" alt=""><img class="cut" src="' + p2.cut + '" alt=""><div><div style="opacity:.9;font-size:.84rem">กลุ่มที่เลือก</div><h1 style="font-size:1.2rem">' + esc(e2.name || '') + '</h1><div style="opacity:.9;font-size:.84rem">' + esc(p2.name) + ' · อ.' + esc(e2.district || '-') + '</div></div></div>'
-      + '<div class="speech" style="margin-top:14px"><img src="img/kk-calc.webp" alt=""><div class="bub"><h1>' + (o.viaQR ? 'สแกนสำเร็จ! ' : '') + 'ผู้กรอกข้อมูล</h1><p>' + (o.viaQR ? 'ระบบเลือกกลุ่มให้แล้ว กรอกชื่อและเบอร์ครั้งเดียว' : 'เครื่องจะจำไว้ ครั้งหน้าไม่ต้องกรอกอีก') + '</p></div></div><div class="card">'
+      + '<div class="speech" style="margin-top:14px"><img src="assets/img/mascot/kk-calc.webp" alt=""><div class="bub"><h1>' + (o.viaQR ? 'สแกนสำเร็จ! ' : '') + 'ผู้กรอกข้อมูล</h1><p>' + (o.viaQR ? 'ระบบเลือกกลุ่มให้แล้ว กรอกชื่อและเบอร์ครั้งเดียว' : 'เครื่องจะจำไว้ ครั้งหน้าไม่ต้องกรอกอีก') + '</p></div></div><div class="card">'
       + '<label class="lbl" for="obn">ชื่อ–นามสกุล<span class="req">*</span></label><input class="field" id="obn" autocomplete="name" value="' + esc(m0.reporter || '') + '">'
       + '<label class="lbl" for="obp">เบอร์โทรศัพท์<span class="req">*</span> <small>ให้เจ้าหน้าที่ติดต่อกลับ</small></label><input class="field" id="obp" inputmode="tel" autocomplete="tel" value="' + esc(m0.phone || '') + '">'
       + (e2.has_pin ? '<label class="lbl" for="obk">รหัสกลุ่ม<span class="req">*</span> <small>ขอได้จากเจ้าหน้าที่</small></label><input class="field" id="obk" inputmode="numeric" maxlength="6" type="password" autocomplete="off">' : '')
@@ -319,9 +326,10 @@ function renderOnboard() {
   if (o.step === 4) {
     $('[data-fin]', app).onclick = function () {
       var n = $('#obn').value.trim(), ph = $('#obp').value.replace(/[^\d]/g, ''), k = $('#obk') ? $('#obk').value.trim() : '';
-      if (!n) { $('#oberr').textContent = 'กรุณากรอกชื่อผู้กรอกข้อมูล'; $('#obn').classList.add('err'); buzz(); return; }
-      if (ph.length < 9) { $('#oberr').textContent = 'เบอร์โทรศัพท์ไม่ครบ (9–10 หลัก)'; $('#obp').classList.add('err'); buzz(); return; }
-      if ($('#obk') && !k && !F.adminPin()) { $('#oberr').textContent = 'กรอกรหัสกลุ่ม (ขอได้จากเจ้าหน้าที่)'; buzz(); return; }
+      $('#obn').classList.remove('err'); $('#obp').classList.remove('err');
+      if (!n) { $('#oberr').textContent = 'กรุณากรอกชื่อ–นามสกุลผู้กรอกข้อมูล (ช่องแรก)'; $('#obn').classList.add('err'); $('#obn').focus(); buzz(); return; }
+      if (ph.length < 9) { $('#oberr').textContent = 'เบอร์โทรศัพท์ไม่ครบ (9–10 หลัก)'; $('#obp').classList.add('err'); $('#obp').focus(); buzz(); return; }
+      if ($('#obk') && !k && !F.adminPin()) { $('#oberr').textContent = 'กรอกรหัสกลุ่ม (ขอได้จากเจ้าหน้าที่)'; $('#obk').focus(); buzz(); return; }
       F.setMe({ farm_id: o.gid, guest: false, reporter: n, phone: $('#obp').value.trim(), pin: k });
       var p0 = profile(); if (!p0.contact || !p0.phone) F.save('farm_profile', Object.assign(p0, { farm_id: o.gid, contact: p0.contact || n, phone: p0.phone || $('#obp').value.trim(), standards: p0.standards || [], channels: p0.channels || [] }));
       ST.ob = null; ST.tab = 'home'; ST.stack = []; ST.mode = 'real'; confetti(); toast('ยินดีต้อนรับ ' + n); render(); scrollTo(0, 0);
@@ -374,8 +382,8 @@ function renderHome() {
   var h = '<div class="modes"><button data-mode="real" aria-pressed="' + (ST.mode === 'real') + '">' + I.chart + ' ข้อมูลจริง</button><button data-mode="sim" aria-pressed="' + (ST.mode === 'sim') + '">' + I.flask + ' จำลอง ถ้า…</button></div>';
   if (ST.mode === 'sim') { app.innerHTML = '<div class="stack in">' + h + simHTML(rs, sample) + '</div>'; bindModes(); bindSim(rs); return; }
   var lm = lastMonth();
-  if (!sample && !recsOf(lm.y, lm.m).length && !guest()) h += '<div class="ghostcard" style="position:static;border-color:#F0D49A;background:linear-gradient(120deg,#fff,var(--goldS))"><img src="img/kk-calc.webp" alt=""><div style="flex:1"><b>ยังไม่ได้กรอกเดือน' + F.MONTHS[lm.m - 1] + '</b><span class="muted" style="font-size:.86rem">ใช้เวลาไม่ถึง 3 นาที</span></div><button class="btn pri sm" data-fill>กรอกเลย</button></div>';
-  if (sample) h += '<div class="ghostcard"><img src="img/kk-empty.webp" alt=""><div style="flex:1"><b>นี่คือตัวอย่างแดชบอร์ดของท่าน</b><span class="muted" style="font-size:.86rem">เมื่อกรอกข้อมูลจริง ตัวเลขจางๆ ด้านล่างจะกลายเป็นของท่าน</span><div style="margin-top:8px"><button class="btn pri sm" data-fill>' + I.plus + ' กรอกเดือนแรก</button></div></div></div>';
+  if (!sample && !recsOf(lm.y, lm.m).length && !guest()) h += '<div class="ghostcard" style="position:static;border-color:#F0D49A;background:linear-gradient(120deg,#fff,var(--goldS))"><img src="assets/img/mascot/kk-calc.webp" alt=""><div style="flex:1"><b>ยังไม่ได้กรอกเดือน' + F.MONTHS[lm.m - 1] + '</b><span class="muted" style="font-size:.86rem">ใช้เวลาไม่ถึง 3 นาที</span></div><button class="btn pri sm" data-fill>กรอกเลย</button></div>';
+  if (sample) h += '<div class="ghostcard"><img src="assets/img/mascot/kk-empty.webp" alt=""><div style="flex:1"><b>นี่คือตัวอย่างแดชบอร์ดของท่าน</b><span class="muted" style="font-size:.86rem">เมื่อกรอกข้อมูลจริง ตัวเลขจางๆ ด้านล่างจะกลายเป็นของท่าน</span><div style="margin-top:8px"><button class="btn pri sm" data-fill>' + I.plus + ' กรอกเดือนแรก</button></div></div></div>';
   h += '<div class="dash' + (sample ? ' ghost' : '') + '">' + dashBody(rs, sample) + '</div>';
   h += '<div class="sec">ภาพรวมทั้งจังหวัด</div><a class="linkcard" href="summary.html' + (F.DEMO ? '?demo=1' : '') + '#p' + P().n + '"><img src="' + P().kv + '" alt=""><div style="flex:1"><b style="font-family:var(--fh)">แดชบอร์ดสรุปผล 12Plus+</b><div class="muted" style="font-size:.86rem">14 สินค้า · ทุกกลุ่มในจังหวัด</div></div>' + I.right + '</a>';
   app.innerHTML = '<div class="stack in">' + h + '</div>';
@@ -396,7 +404,7 @@ function dashBody(rs, sample) {
   // hero
   var spark = ms.map(function (m) { return a.months[m].profit; }), smax = Math.max.apply(null, spark.concat([1])), smin = Math.min.apply(null, spark.concat([0]));
   var sp = spark.map(function (v, i) { return (spark.length > 1 ? i / (spark.length - 1) * 300 : 150) + ',' + (42 - (v - smin) / (smax - smin || 1) * 38); }).join(' ');
-  h += '<div class="hero"><img class="cut cc" src="img/card-' + ('0' + p.n).slice(-2) + '.webp" alt="" onerror="this.src=\'' + p.cut + '\';this.classList.remove(\'cc\')"><div class="k">กำไรสุทธิสะสม ปี ' + y + (sample ? ' · ตัวอย่าง' : '') + '</div>'
+  h += '<div class="hero"><img class="cut cc" src="assets/img/products/card-' + ('0' + p.n).slice(-2) + '.webp" alt="" onerror="this.src=\'' + p.cut + '\';this.classList.remove(\'cc\')"><div class="k">กำไรสุทธิสะสม ปี ' + y + (sample ? ' · ตัวอย่าง' : '') + '</div>'
     + '<div class="big num"><span data-count="' + Math.round(a.profit) + '">' + money(a.profit) + '</span> <small>บาท</small></div>'
     + '<div class="k">จากรายได้ ' + F.short(a.rev) + ' บาท · ' + Object.keys(a.months).length + ' เดือน</div>'
     + (spark.length > 1 ? '<svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><polyline points="' + sp + '" fill="none" stroke="#FFE29A" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' : '')
@@ -425,7 +433,7 @@ function dashBody(rs, sample) {
     var all = []; if (bm.margin) all = bm.margin.list.concat(my.margin != null ? [my.margin] : []);
     var better = my.margin != null && bm.margin ? bm.margin.list.filter(function (x) { return x < my.margin; }).length : 0, pct = bm.margin ? Math.round(better / bm.margin.list.length * 100) : null;
     h += '<div class="sec">เทียบกับกลุ่มอื่นในจังหวัด<small>' + esc(p.name) + ' · ' + bm.n + ' กลุ่ม</small></div><div class="card bench">'
-      + (pct != null ? '<div class="rankbox"><img src="img/kk-calc.webp" alt="" style="width:56px"><div><b class="big num">' + pct + '%</b><div style="font-weight:600;font-size:.9rem">' + (pct >= 50 ? 'อัตรากำไรของท่าน ดีกว่า ' + pct + '% ของกลุ่มที่ผลิต' + esc(p.short) : 'อัตรากำไรยังต่ำกว่าค่าเฉลี่ย ดูคำแนะนำด้านล่าง') + '</div></div></div>' : '')
+      + (pct != null ? '<div class="rankbox"><img src="assets/img/mascot/kk-calc.webp" alt="" style="width:56px"><div><b class="big num">' + pct + '%</b><div style="font-weight:600;font-size:.9rem">' + (pct >= 50 ? 'อัตรากำไรของท่าน ดีกว่า ' + pct + '% ของกลุ่มที่ผลิต' + esc(p.short) : 'อัตรากำไรยังต่ำกว่าค่าเฉลี่ย ดูคำแนะนำด้านล่าง') + '</div></div></div>' : '')
       + benchRow('ต้นทุนต่อหน่วย (บ./' + u + ')', my.unit, bm.unit, true) + benchRow('ราคาขายต่อหน่วย (บ./' + u + ')', my.price, bm.price, false) + benchRow('อัตรากำไร (%)', my.margin != null ? my.margin * 100 : null, bm.margin ? { avg: bm.margin.avg * 100, min: bm.margin.min * 100, max: bm.margin.max * 100 } : null, false)
       + '<div class="lg"><span>● ท่าน</span><span>| ค่าเฉลี่ยจังหวัด</span></div></div>';
   }
@@ -443,7 +451,7 @@ function dashBody(rs, sample) {
     var lc = latest._c, pr = lc.price || num(latest.price);
     h += '<div class="sec">จุดคุ้มทุน · ' + esc(latest.line) + '<small>' + F.MON[latest.month - 1] + ' ' + latest.year + '</small></div><div class="card">'
       + '<div class="eq"><div class="b"><small>ต้นทุนคงที่</small><b class="num">' + money(lc.cycle_fixed) + '</b></div><span class="o">÷</span><div class="b"><small>กำไรต่อหน่วย*</small><b class="num">' + (pr ? fmt(pr - lc.var_unit, 2) : '–') + '</b></div><span class="o">=</span><div class="b res"><small>คุ้มทุนที่</small><b class="num">' + (lc.bep != null ? fmt(lc.bep, 1) : '–') + '</b></div></div>'
-      + '<p class="muted" style="font-size:.8rem;margin:8px 2px 0">* ราคาขาย ' + fmt(pr, 2) + ' − ต้นทุนผันแปรต่อหน่วย ' + fmt(lc.var_unit, 2) + ' · ' + (lc.bep != null ? 'ขายแค่ ' + fmt(lc.bep, 1) + ' ' + esc(latest.unit) + ' ก็คืนทุนเครื่องมือของรอบนี้' : 'ราคาต่ำกว่าต้นทุนผันแปร ขายเท่าไรก็ไม่คืนทุน') + '</p>'
+      + '<p class="muted" style="font-size:.8rem;margin:8px 2px 0">* ราคาขาย ' + fmt(pr, 2) + ' − ต้นทุนผันแปรต่อหน่วย ' + fmt(lc.var_unit, 2) + ' · ' + (lc.bep != null ? 'ขายแค่ ' + fmt(Math.ceil(lc.bep - 1e-9)) + ' ' + esc(latest.unit) + ' ก็คืนทุนเครื่องมือของรอบนี้' : 'ราคาต่ำกว่าต้นทุนผันแปร ขายเท่าไรก็ไม่คืนทุน') + '</p>'
       + '<label class="lbl" for="tgt">ถ้าอยากได้กำไร <span id="tgtv" class="num" style="color:var(--p7)"></span> บาท ต้องขายเท่าไร</label><input type="range" class="slider" id="tgt" min="0" max="' + Math.max(100000, Math.round(Math.abs(lc.profit) * 3 / 10000) * 10000) + '" step="1000" value="' + (num(me().goal) || 50000) + '"><div class="eq" style="margin-top:6px"><div class="b"><small>ต้องขาย</small><b id="tgq" class="num">–</b></div><span class="o">→</span><div class="b"><small>เป็นเงิน</small><b id="tgm" class="num">–</b></div><span class="o"></span><div class="b"><small>ราคา/' + esc(latest.unit) + '</small><b class="num">' + fmt(pr, 2) + '</b></div></div></div>';
   }
   // badges
@@ -492,7 +500,7 @@ function bindDash(rs, sample) {
   var a = yearAgg(rs, ST.year);
   drawTrend($('#chTrend'), a); drawUnit($('#chUnit'), a);
   var g = $('[data-goal]', app); if (g) g.onclick = function () {
-    openSheet('<div class="sh-h"><h2 id="sheetTitle">ตั้งเป้ากำไรต่อเดือน</h2><button class="ib" data-close>✕</button></div><div class="help"><img src="img/kk-calc.webp" alt=""><span>ตั้งเป้าที่ท้าทายแต่ทำได้ ระบบจะบอกว่าต้องขายเพิ่มเท่าไร</span></div>' + numIn('goalin', num(me().goal) || '', 'บาท/เดือน') + '<div class="chips" style="margin-top:10px">' + [10000, 30000, 50000, 100000].map(function (v) { return '<button class="chip" data-gv="' + v + '">' + F.short(v) + '</button>'; }).join('') + '</div><button class="btn pri wide" data-sv style="margin-top:16px">บันทึกเป้าหมาย</button>', function (r) {
+    openSheet('<div class="sh-h"><h2 id="sheetTitle">ตั้งเป้ากำไรต่อเดือน</h2><button class="ib" data-close>✕</button></div><div class="help"><img src="assets/img/mascot/kk-calc.webp" alt=""><span>ตั้งเป้าที่ท้าทายแต่ทำได้ ระบบจะบอกว่าต้องขายเพิ่มเท่าไร</span></div>' + numIn('goalin', num(me().goal) || '', 'บาท/เดือน') + '<div class="chips" style="margin-top:10px">' + [10000, 30000, 50000, 100000].map(function (v) { return '<button class="chip" data-gv="' + v + '">' + F.short(v) + '</button>'; }).join('') + '</div><button class="btn pri wide" data-sv style="margin-top:16px">บันทึกเป้าหมาย</button>', function (r) {
       $('[data-close]', r).onclick = closeSheet; $$('[data-gv]', r).forEach(function (b) { b.onclick = function () { $('#goalin').value = fmt(+b.dataset.gv); }; });
       $('[data-sv]', r).onclick = function () { F.setMe({ goal: num($('#goalin').value) }); closeSheet(); toast('ตั้งเป้าแล้ว สู้ๆ!'); renderHome(); countUp(app); };
     });
@@ -524,9 +532,9 @@ function simCalc(b, s) {
 var PRESETS = [['ราคาดีขึ้น 10%', { price: 10, vol: 0, raw: 0, labor: 0, tool: 0 }], ['วัตถุดิบแพงขึ้น 20%', { price: 0, vol: 0, raw: 20, labor: 0, tool: 0 }], ['ขยายการผลิต 2 เท่า', { price: 0, vol: 100, raw: 0, labor: 0, tool: 0 }], ['ขายออนไลน์ (+15% ราคา)', { price: 15, vol: 10, raw: 0, labor: 5, tool: 0 }], ['ซื้อเครื่องจักรใหม่', { price: 5, vol: 30, raw: 0, labor: -20, tool: 60000 }], ['แล้งหนัก ผลผลิตลด 30%', { price: 10, vol: -30, raw: 10, labor: 0, tool: 0 }]];
 function simHTML(rs, sample) {
   var b = simBase(rs);
-  if (!b) return '<div class="card" style="text-align:center"><img src="img/kk-empty.webp" alt="" style="width:140px"><h2>ยังไม่มีเดือนที่ทั้งผลิตและขาย</h2><p class="muted">กรอกข้อมูลเดือนที่มีผลผลิตและยอดขายก่อน แล้วค่อยมาจำลองสถานการณ์</p></div>';
+  if (!b) return '<div class="card" style="text-align:center"><img src="assets/img/mascot/kk-empty.webp" alt="" style="width:140px"><h2>ยังไม่มีเดือนที่ทั้งผลิตและขาย</h2><p class="muted">กรอกข้อมูลเดือนที่มีผลผลิตและยอดขายก่อน แล้วค่อยมาจำลองสถานการณ์</p></div>';
   var s = ST.sim, sl = function (k, label, min, max, step, sub) { return '<div class="sl"><div class="h"><label for="s_' + k + '">' + label + '</label><output id="o_' + k + '"></output></div><input type="range" class="slider" id="s_' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + s[k] + '"><small>' + sub + '</small></div>'; };
-  return '<div class="help" style="margin-top:0"><img src="img/kk-calc.webp" alt=""><span><b>ถ้า…แล้วจะเป็นยังไง?</b> ลองขยับตัวเลข ดูว่ากำไรเปลี่ยนแค่ไหน ก่อนตัดสินใจจริง · ตั้งต้นจาก ' + esc(b.rec.line) + ' เดือน' + F.MONTHS[b.rec.month - 1] + (sample ? ' (ตัวอย่าง)' : '') + '</span></div>'
+  return '<div class="help" style="margin-top:0"><img src="assets/img/mascot/kk-calc.webp" alt=""><span><b>ถ้า…แล้วจะเป็นยังไง?</b> ลองขยับตัวเลข ดูว่ากำไรเปลี่ยนแค่ไหน ก่อนตัดสินใจจริง · ตั้งต้นจาก ' + esc(b.rec.line) + ' เดือน' + F.MONTHS[b.rec.month - 1] + (sample ? ' (ตัวอย่าง)' : '') + '</span></div>'
     + '<div class="hscroll">' + PRESETS.map(function (p, i) { return '<button class="chip" data-pre="' + i + '">' + p[0] + '</button>'; }).join('') + '<button class="chip" data-pre="-1">↺ ค่าเดิม</button></div>'
     + '<div class="simgrid"><div class="simr stack"><div class="vs" id="vs"></div>'
     + '<div class="card"><h3 style="font-size:1rem;margin-bottom:6px">อะไรทำให้กำไรเปลี่ยน</h3><div class="wf" id="wf"></div></div>' + '<div class="card" id="simsay" style="display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#fff,var(--p1))"></div></div><div class="siml">'
@@ -549,7 +557,7 @@ function bindSim(rs) {
     var mx = Math.max.apply(null, parts.map(function (x) { return Math.abs(x[1]); }).concat([1]));
     $('#wf').innerHTML = parts.map(function (x) { var w = Math.abs(x[1]) / mx * 50; return '<div class="r"><span>' + x[0] + '</span><span class="t"><i style="' + (x[1] >= 0 ? 'left:50%;background:linear-gradient(90deg,#9FE3BC,#1A8F55)' : 'right:50%;background:linear-gradient(90deg,#D03A2C,#F7B2A9)') + ';width:' + w + '%"></i></span><b class="num ' + (x[1] > 0 ? 'up' : x[1] < 0 ? 'down' : 'muted') + '">' + (x[1] > 0 ? '+' : '') + F.short(x[1]) + '</b></div>'; }).join('');
     var say = d > 0 ? 'กำไรเพิ่มขึ้น ' + money(d) + ' บาทต่อรอบ ถ้าทำได้ทั้งปีจะได้เพิ่มราว ' + F.short(d * 12) + ' บาท' : d < 0 ? 'ระวัง! กำไรลดลง ' + money(-d) + ' บาทต่อรอบ ควรเตรียมแผนรับมือ เช่น ปรับราคา หรือหาวัตถุดิบที่ถูกลง' : 'ขยับแถบด้านล่าง หรือแตะสถานการณ์สำเร็จรูปด้านบน';
-    $('#simsay').innerHTML = '<img src="' + (d >= 0 ? 'img/ok-celebrate.webp' : 'img/kk-calc.webp') + '" alt="" style="width:70px;flex:none"><p style="margin:0;font-weight:600">' + esc(say) + (n.bep == null ? ' · ราคาต่ำกว่าต้นทุนผันแปร จะไม่มีจุดคุ้มทุน' : '') + '</p>';
+    $('#simsay').innerHTML = '<img src="' + (d >= 0 ? 'assets/img/mascot/ok-celebrate.webp' : 'assets/img/mascot/kk-calc.webp') + '" alt="" style="width:70px;flex:none"><p style="margin:0;font-weight:600">' + esc(say) + (n.bep == null ? ' · ราคาต่ำกว่าต้นทุนผันแปร จะไม่มีจุดคุ้มทุน' : '') + '</p>';
   };
   keys.forEach(function (k) { $('#s_' + k).oninput = function () { ST.sim[k] = +this.value; paint(); }; });
   $$('[data-pre]', app).forEach(function (c) { c.onclick = function () { var i = +c.dataset.pre; ST.sim = Object.assign({}, i < 0 ? { price: 0, vol: 0, raw: 0, labor: 0, tool: 0 } : PRESETS[i][1]); $$('[data-pre]', app).forEach(function (x) { x.setAttribute('aria-pressed', x === c && i >= 0); }); paint(); buzz(); }; });
@@ -631,7 +639,7 @@ function renderWizard() {
   var head = '<div class="wz-head"><div class="dots">' + S.map(function (_, i) { return '<i class="' + (i <= W.step ? 'on' : '') + (i === W.step ? ' cur' : '') + '"></i>'; }).join('') + '</div><span class="stepno">ข้อ ' + (W.step + 1) + '/' + S.length + '</span></div>'
     + (W.edit ? '<div class="pill y" style="margin-bottom:10px">' + I.edit + ' กำลังแก้ไขข้อมูลเดือน' + F.MONTHS[rec.month - 1] + ' ' + rec.year + '</div>' : '')
     + (W.restored && W.step === 0 ? '<div class="pill" style="margin-bottom:10px">กรอกค้างไว้ครั้งก่อน ทำต่อได้เลย · <button class="mini" data-discard style="min-height:30px">เริ่มใหม่</button></div>' : '');
-  function Q(title, help) { return '<div class="q"><h1>' + title + '</h1><button type="button" class="ib" data-say aria-label="อ่านคำถาม">' + I.speak + '</button></div>' + (help ? '<div class="help"><img src="img/kk-calc.webp" alt=""><span>' + help + '</span></div>' : ''); }
+  function Q(title, help) { return '<div class="q"><h1>' + title + '</h1><button type="button" class="ib" data-say aria-label="อ่านคำถาม">' + I.speak + '</button></div>' + (help ? '<div class="help"><img src="assets/img/mascot/kk-calc.webp" alt=""><span>' + help + '</span></div>' : ''); }
   var b = '';
   if (key === 'period') {
     var yrs = [F.THIS.y - 4, F.THIS.y - 3, F.THIS.y - 2, F.THIS.y - 1, F.THIS.y];
@@ -642,7 +650,7 @@ function renderWizard() {
   } else if (key === 'activity') {
     var A = [['cost', I.seed, 'มีค่าใช้จ่ายในการผลิต', 'ซื้อวัตถุดิบ จ้างแรงงาน ค่าน้ำ ค่าไฟ'], ['output', I.box, 'ได้ผลผลิต/ผลิตเสร็จ', 'เก็บเกี่ยว แปรรูปเสร็จ พร้อมขาย'], ['sale', I.cart, 'ขายสินค้าได้', 'มีรายได้จากการขาย'], ['none', I.pause, 'ไม่มีการผลิตและไม่ได้ขาย', 'พักแปลง รอฤดูกาล']];
     b = Q('เดือน' + F.MONTHS[rec.month - 1] + ' มีอะไรเกิดขึ้นบ้าง', 'เลือกได้มากกว่า 1 ข้อ · สินค้าที่ผลิตหลายเดือน เดือนที่ยังไม่ได้ผลผลิต เลือกแค่ "มีค่าใช้จ่าย" ระบบจะยกต้นทุนไปรวมเดือนที่ได้ผลผลิตให้เอง')
-      + '<div class="acts2 in" style="margin-top:12px">' + A.map(function (x, i) { return '<button type="button" class="act" style="--i:' + i + '" data-act="' + x[0] + '" aria-pressed="' + (rec.activity.indexOf(x[0]) >= 0) + '"><span class="em">' + x[1] + '<img src="img/act-' + x[0] + '.webp" alt="" onerror="this.remove()"></span><span style="flex:1"><b>' + x[2] + '</b><span class="s">' + x[3] + '</span></span><span class="ck">' + I.check + '</span></button>'; }).join('') + '</div>'
+      + '<div class="acts2 in" style="margin-top:12px">' + A.map(function (x, i) { return '<button type="button" class="act" style="--i:' + i + '" data-act="' + x[0] + '" aria-pressed="' + (rec.activity.indexOf(x[0]) >= 0) + '"><span class="em">' + x[1] + '<img src="assets/img/scenes/act-' + x[0] + '.webp" alt="" onerror="this.remove()"></span><span style="flex:1"><b>' + x[2] + '</b><span class="s">' + x[3] + '</span></span><span class="ck">' + I.check + '</span></button>'; }).join('') + '</div>'
       + '<p class="muted" style="font-size:.85rem;margin-top:12px">' + esc(P().name) + ': ' + esc(P().cycle) + '</p>';
   } else if (key === 'output') {
     b = Q('ผลผลิตที่ได้ในเดือนนี้', 'รอบการผลิต = ผลิตตั้งแต่เริ่มจนได้สินค้าพร้อมขาย 1 ครั้ง เดือนไหนผลิตหลายครั้งให้กด + เพิ่ม')
@@ -691,7 +699,7 @@ function renderWizard() {
 }
 function reviewHTML(rec) {
   var c = F.previewCalc(rec, DBx().monthly), u = rec.unit, warns = reviewWarnings(rec, c), none = (rec.activity || []).indexOf('none') >= 0;
-  var h = '<div class="q"><h1>ตรวจทานก่อนบันทึก</h1><button type="button" class="ib" data-say>' + I.speak + '</button></div><div class="help"><img src="img/kk-calc.webp" alt=""><span>ตรวจตัวเลขอีกครั้ง ถ้าผิดแตะ "แก้" ที่หัวข้อนั้นได้เลย</span></div>';
+  var h = '<div class="q"><h1>ตรวจทานก่อนบันทึก</h1><button type="button" class="ib" data-say>' + I.speak + '</button></div><div class="help"><img src="assets/img/mascot/kk-calc.webp" alt=""><span>ตรวจตัวเลขอีกครั้ง ถ้าผิดแตะ "แก้" ที่หัวข้อนั้นได้เลย</span></div>';
   h += '<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center"><img src="' + P().icon + '" alt="" style="width:58px;height:58px;border-radius:16px"><div style="flex:1"><b style="font-family:var(--fh);font-size:1.15rem">' + esc(rec.line) + '</b><div class="muted">เดือน' + monthName(+rec.year, +rec.month) + '</div></div><button class="mini" data-jump="period">แก้</button></div>';
   if (none) h += '<div class="card" style="margin-top:12px">เดือนนี้ไม่มีการผลิตและการขาย</div>';
   else {
@@ -703,7 +711,7 @@ function reviewHTML(rec) {
     if (rec.activity.indexOf('output') >= 0) h += '<div class="rv"><span>ต้นทุนคงที่ (ค่าเสื่อม) <button class="mini" data-jump="fixed">แก้</button></span><b>' + money(c.fixed) + ' บ.</b></div>';
     if (c.output) h += '<div class="rv tot"><span>ต้นทุนรวมของรอบ</span><b>' + money(c.cycle_total) + ' บ.</b></div><div class="rv"><span>ต้นทุนต่อหน่วย</span><b>' + fmt(c.unit_cost, 2) + ' บ./' + esc(u) + '</b></div><div class="rv"><span>ต้นทุนผันแปรต่อหน่วย</span><b>' + fmt(c.var_unit, 2) + ' บ./' + esc(u) + '</b></div>';
     if (rec.activity.indexOf('sale') >= 0) h += '<div class="rv"><span>ขายได้ <button class="mini" data-jump="sale">แก้</button></span><b>' + fmt(c.sold) + ' ' + esc(u) + ' × ' + fmt(c.price, 2) + '</b></div><div class="rv tot"><span>รายได้</span><b>' + money(c.revenue) + ' บ.</b></div>';
-    if (c.bep != null && c.output) h += '<div class="rv"><span>จุดคุ้มทุน</span><b>' + fmt(c.bep, 2) + ' ' + esc(u) + '</b></div>';
+    if (c.bep != null && c.output) h += '<div class="rv"><span>จุดคุ้มทุน</span><b>' + fmt(Math.ceil(c.bep - 1e-9)) + ' ' + esc(u) + '</b></div>';
     if (!c.output && c.pending) h += '<div class="rv"><span>ต้นทุนสะสม รอรวมกับเดือนที่ได้ผลผลิต</span><b>' + money(c.pending) + ' บ.</b></div>';
     h += '</div>';
   }
@@ -829,14 +837,15 @@ function bindWizard(key) {
     if (guest()) { var c = F.previewCalc(out, DBx().monthly); clearDraft(); ST.wz = null; out._c = c; successScreen(out, false, true); return; }
     var btn = $('[data-next]', app); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
     F.setMe({ reporter: out.reporter });
-    F.save('monthly', out, { isEdit: W.edit }).then(function (res) { clearDraft(); ST.wz = null; ST.lastSaved = res.record.id; confetti(); successScreen(res.record, res.queued); })
+    F.save('monthly', out, { isEdit: W.edit }).then(function (res) { clearDraft(); ST.wz = null; ST.lastSaved = res.record.id; confetti(); successScreen(res.record, res.queued, false, res.mirror); })
       .catch(function (e) { btn.disabled = false; btn.innerHTML = I.check + ' ยืนยัน บันทึกข้อมูล'; err(/PIN|รหัส/.test(e.message) ? 'รหัสกลุ่มไม่ถูกต้อง แก้ได้ที่เมนูตั้งค่า' : e.message); });
   }
 }
-function successScreen(r, queued, trial) {
+function successScreen(r, queued, trial, mirror) {
   var c = r._c || {};
+  $('#toast').classList.remove('on'); // ป้ายเตือนจากตอนกรอกไม่ต้องค้างมาหน้านี้
   document.body.classList.remove('wz');
-  app.innerHTML = '<div class="okscreen stack in"><img src="img/ok-celebrate.webp" alt=""><h1 style="color:var(--p7);font-size:1.9rem">' + (trial ? 'นี่คือผลถ้าบันทึกจริง' : 'บันทึกเรียบร้อย!') + '</h1><p class="muted">' + esc(r.line) + ' · เดือน' + monthName(+r.year, +r.month) + (queued ? '<br><b style="color:var(--gold)">ตอนนี้ไม่มีอินเทอร์เน็ต เก็บไว้ในเครื่องแล้ว จะส่งให้อัตโนมัติ</b>' : '') + (trial ? '<br>โหมดทดลอง ข้อมูลนี้ไม่ได้บันทึก' : '') + '</p>'
+  app.innerHTML = '<div class="okscreen stack in"><img src="assets/img/mascot/ok-celebrate.webp" alt=""><h1 style="color:var(--p7);font-size:1.9rem">' + (trial ? 'นี่คือผลถ้าบันทึกจริง' : 'บันทึกเรียบร้อย!') + '</h1><p class="muted">' + esc(r.line) + ' · เดือน' + monthName(+r.year, +r.month) + (queued ? '<br><b style="color:var(--gold)">ตอนนี้ไม่มีอินเทอร์เน็ต เก็บไว้ในเครื่องแล้ว จะส่งให้อัตโนมัติ</b>' : '') + (trial ? '<br>โหมดทดลอง ข้อมูลนี้ไม่ได้บันทึก' : '') + (mirror === 'staff' ? '<br><b style="color:var(--p7)">เดือนนี้เจ้าหน้าที่บันทึกยอดขายในระบบ 12Plus+ ไว้แล้ว ยอดในบัญชีฟาร์มเก็บไว้ แต่ไม่ส่งไปทับของเจ้าหน้าที่</b>' : '') + '</p>'
     + (c.sold ? '<div class="eq"><div class="b"><small>รายได้</small><b class="num">' + F.short(c.revenue) + '</b></div><span class="o">−</span><div class="b"><small>ต้นทุน</small><b class="num">' + F.short(c.cogs) + '</b></div><span class="o">=</span><div class="b res"><small>กำไร</small><b class="num">' + F.short(c.profit) + '</b></div></div>' : '')
     + (trial ? '<button class="btn gold wide" data-reg2>' + I.star + ' ลงทะเบียนกลุ่มของฉัน</button>' : '<button class="btn pri wide" data-h>' + I.chart + ' ดูแดชบอร์ดของฉัน</button>') + '<div class="grid2"><button class="btn" data-again>' + I.plus + ' กรอกสินค้าอื่น</button><button class="btn" data-his>ดูประวัติ</button></div></div>';
   var h = $('[data-h]', app); if (h) h.onclick = function () { ST.year = +r.year; ST.mode = 'real'; go('home'); };
@@ -855,7 +864,7 @@ function renderHistory() {
     + '<div class="ystrip"><div><span>รายได้</span><b class="num">' + F.short(a.rev) + '</b></div><div><span>กำไร</span><b class="num ' + (a.profit < 0 ? 'down' : 'up') + '">' + F.short(a.profit) + '</b></div><div><span>กรอกแล้ว</span><b class="num">' + Object.keys(a.months).length + '/12 เดือน</b></div></div><div class="cal">'
     + F.MON.map(function (mn, i) { var m = i + 1, r = rs.filter(function (x) { return +x.month === m; }), fut = y * 100 + m > F.THIS.y * 100 + F.THIS.m, zero = r.length && r.every(function (x) { return (x.activity || []).indexOf('none') >= 0; }); return '<button class="' + (fut ? 'fut' : r.length ? (zero ? 'zero' : 'ok') : 'miss') + '" data-cm="' + m + '"' + (fut ? ' disabled' : '') + '>' + mn + '<i>' + (r.length ? (zero ? 'พักผลิต' : '✓ ' + r.length + ' รายการ') : fut ? '' : '+ กรอก') + '</i></button>'; }).join('')
     + '</div><button class="btn soft wide" data-bf style="margin-top:12px">' + I.cal + ' กรอกข้อมูลย้อนหลังแบบตาราง (ทั้งปี)</button></div><div class="sec">รายการที่กรอกแล้ว<small>' + rs.length + ' รายการ · แตะเพื่อดู/แก้ไข</small></div>';
-  h += rs.length ? '<div class="in hist">' + rs.map(function (r, i) { return recCard(r, i); }).join('') + '</div>' : '<div class="card" style="text-align:center"><img src="img/kk-empty.webp" alt="" style="width:150px"><h2>ปี ' + y + ' ยังไม่มีข้อมูล</h2><p class="muted">แตะเดือนในปฏิทินด้านบนเพื่อเริ่มกรอก</p></div>';
+  h += rs.length ? '<div class="in hist">' + rs.map(function (r, i) { return recCard(r, i); }).join('') + '</div>' : '<div class="card" style="text-align:center"><img src="assets/img/mascot/kk-empty.webp" alt="" style="width:150px"><h2>ปี ' + y + ' ยังไม่มีข้อมูล</h2><p class="muted">แตะเดือนในปฏิทินด้านบนเพื่อเริ่มกรอก</p></div>';
   app.innerHTML = '<div class="stack">' + h + '</div>';
   $$('[data-hy]', app).forEach(function (b) { b.onclick = function () { ST.hYear += +b.dataset.hy; renderHistory(); }; });
   $('[data-bf]', app).onclick = function () { BF.y = ST.hYear; go('backfill'); };
@@ -876,7 +885,7 @@ function recDetail(r) {
   if (c.sold) h += '<div class="eq" style="margin:6px 0 14px"><div class="b"><small>รายได้</small><b class="num">' + money(c.revenue) + '</b></div><span class="o">−</span><div class="b"><small>ต้นทุนของที่ขาย</small><b class="num">' + money(c.cogs) + '</b></div><span class="o">=</span><div class="b res"><small>กำไร (ขาดทุน)</small><b class="num">' + money(c.profit) + '</b></div></div>';
   h += '<div class="card"><h3 style="font-size:1rem;margin-bottom:6px">ต้นทุนผันแปร</h3>' + (costRows || '<p class="muted">ไม่มี</p>') + (c.carry_in && c.output ? '<div class="rv"><span>ยกมาจากเดือนก่อน</span><b>' + money(c.carry_in) + '</b></div>' : '') + '<h3 style="font-size:1rem;margin:12px 0 6px">ต้นทุนคงที่</h3>' + (fx || '<p class="muted">ไม่มี</p>') + '</div>';
   h += '<div class="card" style="margin-top:12px">' + (c.output ? '<div class="rv"><span>ผลผลิต (' + r.rounds + ' รอบ)</span><b>' + fmt(c.output) + ' ' + esc(u) + '</b></div><div class="rv tot"><span>ต้นทุนรวมของรอบ</span><b>' + money(c.cycle_total) + ' บ.</b></div><div class="rv"><span>ต้นทุนต่อหน่วย</span><b>' + fmt(c.unit_cost, 2) + ' บ./' + esc(u) + '</b></div><div class="rv"><span>ต้นทุนผันแปรต่อหน่วย</span><b>' + fmt(c.var_unit, 2) + '</b></div>' : '')
-    + (c.sold ? '<div class="rv"><span>ขายได้</span><b>' + fmt(c.sold) + ' ' + esc(u) + ' × ' + fmt(c.price, 2) + ' บ.</b></div>' : '') + (c.bep != null && c.output ? '<div class="rv"><span>จุดคุ้มทุน</span><b>' + fmt(c.bep, 2) + ' ' + esc(u) + '</b></div>' : '') + (c.pending ? '<div class="rv"><span>ต้นทุนสะสม (รอผลผลิต)</span><b>' + money(c.pending) + ' บ.</b></div>' : '')
+    + (c.sold ? '<div class="rv"><span>ขายได้</span><b>' + fmt(c.sold) + ' ' + esc(u) + ' × ' + fmt(c.price, 2) + ' บ.</b></div>' : '') + (c.bep != null && c.output ? '<div class="rv"><span>จุดคุ้มทุน</span><b>' + fmt(Math.ceil(c.bep - 1e-9)) + ' ' + esc(u) + '</b></div>' : '') + (c.pending ? '<div class="rv"><span>ต้นทุนสะสม (รอผลผลิต)</span><b>' + money(c.pending) + ' บ.</b></div>' : '')
     + '<div class="rv"><span>คาดการณ์เดือนหน้า</span><b>' + fmt(num(r.forecast_qty)) + ' ' + esc(u) + '</b></div>' + ((r.channels || []).length ? '<div class="rv"><span>ช่องทางขาย</span><b>' + esc(r.channels.join(', ')) + '</b></div>' : '') + ((r.problems || []).length ? '<div class="rv"><span>ปัญหา</span><b>' + esc(r.problems.join(', ')) + '</b></div>' : '') + (r.note ? '<div class="rv"><span>หมายเหตุ</span><b>' + esc(r.note) + '</b></div>' : '') + '</div>';
   h += '<p class="muted" style="font-size:.8rem;margin:10px 4px">กรอกโดย ' + esc(r.reporter || '-') + ' · แก้ไขล่าสุด ' + (r.updated_at ? new Date(r.updated_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : '-') + (r.edits ? ' · แก้ไขแล้ว ' + r.edits + ' ครั้ง' : '') + '</p>';
   h += guest() ? '<div class="ribbon p" style="margin:0">' + I.flask + '<span>โหมดทดลอง แก้ไข/ลบไม่ได้</span></div>' : '<button class="btn pri wide" data-ed>' + I.edit + ' แก้ไขข้อมูลเดือนนี้</button><div class="grid2" style="margin-top:10px"><button class="btn" data-dup>' + I.copy + ' ใช้เป็นแบบเดือนถัดไป</button><button class="btn danger" data-del>' + I.trash + ' ลบ</button></div>';
@@ -973,7 +982,7 @@ function editLine(l, after) {
 function editAsset(a, after) {
   var isNew = !a; a = Object.assign({ farm_id: me().farm_id, name: '', price: '', life_years: '', rounds_per_year: '' }, a || {});
   openSheet('<div class="sh-h"><h2 id="sheetTitle">' + (isNew ? 'เพิ่มเครื่องมือ/สิ่งปลูกสร้าง' : 'แก้ไขเครื่องมือ') + '</h2><button class="ib" data-close>✕</button></div>'
-    + '<div class="help"><img src="img/kk-calc.webp" alt=""><span>ของที่ซื้อครั้งเดียวใช้ได้หลายปี เช่น โรงสี เครื่องชั่ง กี่ทอผ้า โรงเรือน ระบบน้ำ</span></div>'
+    + '<div class="help"><img src="assets/img/mascot/kk-calc.webp" alt=""><span>ของที่ซื้อครั้งเดียวใช้ได้หลายปี เช่น โรงสี เครื่องชั่ง กี่ทอผ้า โรงเรือน ระบบน้ำ</span></div>'
     + '<div class="chips" style="margin-top:8px">' + ['โรงสีข้าว', 'เครื่องชั่ง', 'เครื่องซีลถุง', 'โรงเรือน', 'กี่ทอผ้า', 'เครื่องคั่ว', 'ระบบน้ำ/ปั๊ม', 'ตู้แช่'].map(function (s) { return '<button class="chip" data-sg="' + s + '">' + s + '</button>'; }).join('') + '</div>'
     + '<label class="lbl" for="an">ชื่อเครื่องมือ<span class="req">*</span></label><input class="field" id="an" value="' + esc(a.name) + '">'
     + '<label class="lbl" for="ap">ราคาที่ซื้อ (บาท)<span class="req">*</span></label><input class="field num" id="ap" inputmode="decimal" value="' + (a.price ? esc(fmt(a.price)) : '') + '">'
@@ -1012,14 +1021,14 @@ function renderMore() {
     + '<div class="sec">บัญชี</div><button class="btn wide" data-sw>' + I.swap + ' เปลี่ยนกลุ่ม/ฟาร์ม</button>'
     + (F.DEMO ? '<button class="btn wide soft" data-rs style="margin-top:10px">ล้างข้อมูลสาธิตกลับค่าเริ่มต้น</button>' : '')
     + '<button class="btn danger wide" data-out style="margin-top:10px">' + I.logout + ' ออกจากระบบ</button>'
-    + '<p class="muted" style="text-align:center;font-size:.8rem;margin-top:22px"><img src="img/kk-welcome.webp" alt="" style="width:70px;display:block;margin:0 auto 4px">จัดทำโดย สำนักงานสถิติจังหวัดหนองบัวลำภู<br>ร่วมกับหน่วยงานเจ้าของข้อมูล 14 สินค้า</p>';
+    + '<p class="muted" style="text-align:center;font-size:.8rem;margin-top:22px"><img src="assets/img/mascot/kk-welcome.webp" alt="" style="width:70px;display:block;margin:0 auto 4px">จัดทำโดย สำนักงานสถิติจังหวัดหนองบัวลำภู<br>ร่วมกับหน่วยงานเจ้าของข้อมูล 14 สินค้า</p>';
   app.innerHTML = '<div class="stack in">' + h + '</div>';
   $$('[data-fs]', app).forEach(function (b) { b.onclick = function () { SET.fs = +b.dataset.fs; saveSet(); renderMore(); }; });
   $('[data-view]', app).onclick = function () { try { localStorage.setItem('fb12-view', DESK ? 'm' : 'd'); } catch (e) {} location.href = (DESK ? 'app.html' : 'desktop.html') + location.search; };
   $('#ar').onchange = function () { SET.autoRead = this.checked; saveSet(); if (this.checked) speak('เปิดการอ่านออกเสียงแล้ว'); };
   $('[data-pin]', app).onclick = function () { F.setMe({ pin: $('#pin').value.trim() }); toast('บันทึกรหัสแล้ว'); };
-  $('[data-sw]', app).onclick = function () { confirmBox('เปลี่ยนกลุ่ม?', 'ข้อมูลที่ส่งแล้วไม่หาย', 'เปลี่ยนกลุ่ม', function () { F.setMe({ farm_id: '', guest: false }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.stack = []; render(); }, false, 'img/kk-calc.webp'); };
-  $('[data-out]', app).onclick = function () { confirmBox('ออกจากระบบ?', 'เครื่องนี้จะลืมกลุ่มและชื่อผู้กรอก ข้อมูลที่บันทึกแล้วยังอยู่ครบ', 'ออกจากระบบ', logout, true, 'img/kk-welcome.webp'); };
+  $('[data-sw]', app).onclick = function () { confirmBox('เปลี่ยนกลุ่ม?', 'ข้อมูลที่ส่งแล้วไม่หาย', 'เปลี่ยนกลุ่ม', function () { F.setMe({ farm_id: '', guest: false }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.stack = []; render(); }, false, 'assets/img/mascot/kk-calc.webp'); };
+  $('[data-out]', app).onclick = function () { confirmBox('ออกจากระบบ?', 'เครื่องนี้จะลืมกลุ่มและชื่อผู้กรอก ข้อมูลที่บันทึกแล้วยังอยู่ครบ', 'ออกจากระบบ', logout, true, 'assets/img/mascot/kk-welcome.webp'); };
   var rs = $('[data-rs]', app); if (rs) rs.onclick = function () { confirmBox('ล้างข้อมูลสาธิต?', 'ทุกอย่างที่ทดลองกรอกจะหายไป', 'ล้าง', function () { F.resetDemo(); clearDraft(); F.load().then(function () { toast('ล้างแล้ว'); ST.stack = []; go('home'); }); }, true); };
 }
 
@@ -1073,7 +1082,7 @@ function renderEntryDesk() {
     + '<label class="lbl">ผลิตภัณฑ์<span class="req">*</span></label><div class="chips">' + lineNames().map(function (l) { return '<button class="chip" data-line="' + esc(l) + '" aria-pressed="' + (rec.line === l) + '">' + esc(l) + '</button>'; }).join('') + '<button class="chip" data-addline>' + I.plus + ' อื่น ๆ</button></div>'
     + (existing(rec) ? '<div class="warn">' + I.alert + '<span>เดือนนี้กรอก ' + esc(rec.line) + ' ไว้แล้ว <button class="mini" data-editex="' + existing(rec).id + '">แก้ไขของเดิม</button></span></div>' : ''));
   var A = [['cost', I.seed, 'มีค่าใช้จ่าย'], ['output', I.box, 'ได้ผลผลิต'], ['sale', I.cart, 'ขายได้'], ['none', I.pause, 'ไม่มีการผลิต']];
-  m += sec('เดือนนี้มีอะไรเกิดขึ้น', 'เลือกได้หลายข้อ', '<div class="acts2">' + A.map(function (x) { return '<button type="button" class="act" data-act="' + x[0] + '" aria-pressed="' + has(x[0]) + '"><span class="em">' + x[1] + '<img src="img/act-' + x[0] + '.webp" alt="" onerror="this.remove()"></span><b>' + x[2] + '</b><span class="ck">' + I.check + '</span></button>'; }).join('') + '</div><p class="muted" style="font-size:.85rem;margin:10px 0 0">' + esc(P().cycle) + ' · เดือนที่ยังไม่ได้ผลผลิต เลือกแค่ "มีค่าใช้จ่าย" ระบบยกต้นทุนไปรวมให้</p>');
+  m += sec('เดือนนี้มีอะไรเกิดขึ้น', 'เลือกได้หลายข้อ', '<div class="acts2">' + A.map(function (x) { return '<button type="button" class="act" data-act="' + x[0] + '" aria-pressed="' + has(x[0]) + '"><span class="em">' + x[1] + '<img src="assets/img/scenes/act-' + x[0] + '.webp" alt="" onerror="this.remove()"></span><b>' + x[2] + '</b><span class="ck">' + I.check + '</span></button>'; }).join('') + '</div><p class="muted" style="font-size:.85rem;margin:10px 0 0">' + esc(P().cycle) + ' · เดือนที่ยังไม่ได้ผลผลิต เลือกแค่ "มีค่าใช้จ่าย" ระบบยกต้นทุนไปรวมให้</p>');
   if (has('output')) m += sec('ผลผลิต', '', '<div class="row3"><div><label class="lbl">จำนวนรอบที่ผลิตเสร็จ<span class="req">*</span></label><div class="stepper"><button type="button" data-rd="-1">−</button><output id="rounds" class="num">' + (rec.rounds || 1) + '</output><button type="button" data-rd="1">+</button></div></div><div><label class="lbl" for="out">ผลผลิตรวม<span class="req">*</span></label>' + numIn('out', rec.output_qty, unit) + '</div><div><label class="lbl" for="area">พื้นที่ (ไร่)</label><input class="field num" id="area" inputmode="decimal" value="' + esc(rec.area_rai || '') + '"></div></div><label class="lbl">หน่วยนับ</label><div class="chips">' + Array.from(new Set([unit].concat(F.UNITS.slice(0, 10)))).map(function (u) { return '<button class="chip" data-unit="' + esc(u) + '" aria-pressed="' + (u === unit) + '">' + esc(u) + '</button>'; }).join('') + '</div>');
   if (has('cost')) m += sec('ต้นทุนผันแปร', 'รวม <b id="ctot" class="num">0</b> บาท', (prev ? '<button class="btn soft sm" data-copyprev style="margin-bottom:12px">' + I.copy + ' ใช้ตัวเลขเหมือนเดือน' + F.MONTHS[prev.month - 1] + '</button>' : '') + '<div class="cgrid">' + items.map(function (it) { var v = rec.costs[it.k], none = rec.none[it.k]; return '<div class="citem' + (it.main ? ' main' : '') + '" data-ci="' + it.k + '"><div class="h"><div><b>' + esc(it.t) + (it.main ? '<span class="req">*</span>' : '') + '</b><small>' + esc(it.h || '') + '</small></div>' + (it.main ? '<button class="mini" data-none="' + it.k + '" style="' + (none ? 'background:var(--p7);color:#fff' : '') + '">ไม่มี</button>' : '') + '</div><div class="in2"><input class="field num" id="c_' + it.k + '" inputmode="decimal" placeholder="0" value="' + (v ? esc(fmt(v)) : '') + '"' + (none ? ' disabled' : '') + '><span>บาท</span>' + (it.calc ? '<button class="mini" data-calc="' + it.k + '" data-kind="' + it.calc + '">' + I.calc + '</button>' : '') + '</div>' + (rec.cost_notes[it.k] ? '<small class="muted">คิดจาก ' + esc(rec.cost_notes[it.k]) + '</small>' : '') + '<div data-cbox="' + it.k + '"></div></div>'; }).join('') + '</div><div id="others"></div><button class="btn soft sm" data-addother>' + I.plus + ' เพิ่มค่าใช้จ่ายอื่น</button>');
   if (has('output')) m += sec('ต้นทุนคงที่ (ค่าเสื่อมเครื่องมือ)', 'ติ๊กที่ใช้เดือนนี้', (as.length ? '<div class="cgrid">' + as.map(function (x) { return '<button type="button" class="act" data-fx="' + x.id + '" aria-pressed="' + !!sel[x.id] + '" style="flex-direction:row;text-align:left;margin-bottom:10px"><span class="em" style="width:52px;height:52px">' + I.tool + '</span><span style="flex:1"><b>' + esc(x.name) + '</b><span class="s">' + money(F.deprPerRound(x)) + ' บ./รอบ</span></span><span class="ck" style="position:static">' + I.check + '</span></button>'; }).join('') + '</div>' : '<p class="muted">ยังไม่มีเครื่องมือในระบบ</p>') + '<button class="btn soft sm" data-addasset>' + I.plus + ' เพิ่มเครื่องมือ</button>');
@@ -1096,7 +1105,7 @@ function renderEntryDesk() {
     need.push(['คาดการณ์เดือนหน้า', rec.forecast_qty !== '' && rec.forecast_qty != null]);
     $('#dside').innerHTML = '<div class="hero"><div class="k">' + esc(rec.line || '-') + ' · ' + monthName(+rec.year, +rec.month) + '</div><div class="k" style="margin-top:6px">กำไร (ขาดทุน)</div><div class="big num">' + (c.sold ? (c.profit < 0 ? '−' : '') + money(Math.abs(c.profit)) : '–') + ' <small>บาท</small></div><div class="k">รายได้ ' + money(c.revenue) + ' · ทุนของที่ขาย ' + money(c.cogs) + '</div></div>'
       + '<div class="card"><div class="rv"><span>ต้นทุนผันแปรเดือนนี้</span><b>' + money(c.var_month) + '</b></div>' + (c.carry_in && c.output ? '<div class="rv"><span>ยกมาจากเดือนก่อน</span><b>' + money(c.carry_in) + '</b></div>' : '') + '<div class="rv"><span>ต้นทุนคงที่</span><b>' + money(c.fixed) + '</b></div>'
-      + (c.output ? '<div class="rv tot"><span>ต้นทุนต่อหน่วย</span><b>' + fmt(c.unit_cost, 2) + ' บ./' + esc(u) + '</b></div><div class="rv"><span>ผันแปรต่อหน่วย</span><b>' + fmt(c.var_unit, 2) + '</b></div>' : '') + (c.bep != null && c.output ? '<div class="rv"><span>จุดคุ้มทุน</span><b>' + fmt(c.bep, 2) + ' ' + esc(u) + '</b></div>' : '') + (!c.output && c.pending ? '<div class="rv"><span>ต้นทุนสะสมรอผลผลิต</span><b>' + money(c.pending) + '</b></div>' : '') + '</div>'
+      + (c.output ? '<div class="rv tot"><span>ต้นทุนต่อหน่วย</span><b>' + fmt(c.unit_cost, 2) + ' บ./' + esc(u) + '</b></div><div class="rv"><span>ผันแปรต่อหน่วย</span><b>' + fmt(c.var_unit, 2) + '</b></div>' : '') + (c.bep != null && c.output ? '<div class="rv"><span>จุดคุ้มทุน</span><b>' + fmt(Math.ceil(c.bep - 1e-9)) + ' ' + esc(u) + '</b></div>' : '') + (!c.output && c.pending ? '<div class="rv"><span>ต้นทุนสะสมรอผลผลิต</span><b>' + money(c.pending) + '</b></div>' : '') + '</div>'
       + '<div class="card"><b style="font-family:var(--fh)">ความครบถ้วน</b><ul class="need">' + need.map(function (x) { return '<li class="' + (x[1] ? 'ok' : '') + '">' + (x[1] ? '✓ ' : '○ ') + x[0] + '</li>'; }).join('') + '</ul></div>'
       + w.map(function (x) { return '<div class="warn' + (x[0] ? ' r' : '') + '">' + I.alert + '<span>' + esc(x[1]) + '</span></div>'; }).join('')
       + '<button class="btn pri" data-save' + (v ? ' title="' + esc(v[0]) + '"' : '') + '>' + I.check + (guest() ? ' ดูผล (โหมดทดลอง)' : W.edit ? ' บันทึกการแก้ไข' : ' บันทึกข้อมูล') + '</button><p class="errmsg" id="wzerr"></p>';
@@ -1115,7 +1124,7 @@ function renderEntryDesk() {
     delete out.none; delete out._fixedInit; out.phone = me().phone || ''; out.via = 'farmbook-desktop';
     if (guest()) { out._c = F.previewCalc(out, DBx().monthly); clearDraft(); ST.wz = null; successScreen(out, false, true); return; }
     var b = $('[data-save]', app); b.disabled = true; b.textContent = 'กำลังบันทึก…'; F.setMe({ reporter: out.reporter });
-    F.save('monthly', out, { isEdit: W.edit }).then(function (res) { clearDraft(); ST.wz = null; ST.lastSaved = res.record.id; confetti(); successScreen(res.record, res.queued); })
+    F.save('monthly', out, { isEdit: W.edit }).then(function (res) { clearDraft(); ST.wz = null; ST.lastSaved = res.record.id; confetti(); successScreen(res.record, res.queued, false, res.mirror); })
       .catch(function (e) { b.disabled = false; b.textContent = 'บันทึกข้อมูล'; $('#wzerr').textContent = e.message; });
   }
   // ผูกเหตุการณ์
@@ -1251,5 +1260,5 @@ F.load().then(function () {
   if (['home', 'history', 'entry', 'farm', 'more'].indexOf(t) >= 0) ST.tab = t;
   if (ST.tab === 'entry') startWizard();
   render();
-}).catch(function (e) { app.innerHTML = '<div class="card" style="text-align:center;margin:30px 16px"><img src="img/kk-empty.webp" alt="" style="width:150px"><h2>เชื่อมต่อไม่ได้</h2><p class="muted">' + esc(e.message) + '</p><button class="btn pri" onclick="location.reload()">ลองใหม่</button></div>'; });
+}).catch(function (e) { app.innerHTML = '<div class="card" style="text-align:center;margin:30px 16px"><img src="assets/img/mascot/kk-empty.webp" alt="" style="width:150px"><h2>เชื่อมต่อไม่ได้</h2><p class="muted">' + esc(e.message) + '</p><button class="btn pri" onclick="location.reload()">ลองใหม่</button></div>'; });
 }

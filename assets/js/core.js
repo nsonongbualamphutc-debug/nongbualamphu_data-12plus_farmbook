@@ -9,7 +9,7 @@
 
   /* ---------- ตั้งค่า ---------- */
   // ใส่ URL Web App (ลงท้าย /exec) ที่ได้จากการ Deploy gas/Code.gs · ว่างไว้ = โหมดสาธิต
-  var GAS_URL = 'https://script.google.com/macros/s/AKfycbwLNU1kwMAgIf7yFka7fk8UE3ZS06uowqh7esaj-mFX4_aQ26NQeaZyE5VF8Nyf3rap/exec';
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzkZWdVylJm3Ff_sBhq90-Ufibb9D5bLwefptDi3xg6mHcXpmAC7jLQO4FTklwSCzrh/exec';
   var qs = new URLSearchParams(location.search);
   var DEMO = !GAS_URL || qs.get('demo') === '1';
   var LS = { db: 'fb12-demo-db-v1', queue: 'fb12-queue-v1', me: 'fb12-me-v1', set: 'fb12-set-v1', draft: 'fb12-draft-v1', cache: 'fb12-cache-v1', rejected: 'fb12-rejected-v1' };
@@ -66,7 +66,7 @@
       costs: [{ k: 's1', t: 'ค่าเส้นด้าย/เส้นไหม', h: 'กก. × ราคา', calc: 'qty', main: 1 }, { k: 's2', t: 'ค่าสีย้อม มัดหมี่', h: '' }, { k: 's3', t: 'ค่าจ้างทอ/ตัดเย็บ', h: 'ผืน × ค่าจ้าง', calc: 'qty' }] }
   ];
   var CAT = { P01: 'plant', P02: 'plant', P03: 'animal', P04: 'animal', P05: 'animal', P06: 'fish', P07: 'plant', P08: 'plant', P09: 'plant', P10: 'craft', P11: 'plant', P12: 'plant', P13: 'craft', P14: 'craft' };
-  PRODUCTS.forEach(function (p, i) { p.cat = CAT[p.id]; p.gi = /^GI /.test(p.name); p.short = p.name.replace(/^GI /, ''); p.cut = 'img/cut-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.n = i + 1; p.icon = 'img/icon-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.kv = 'img/kv-' + ('0' + (i + 1)).slice(-2) + '.webp'; });
+  PRODUCTS.forEach(function (p, i) { p.cat = CAT[p.id]; p.gi = /^GI /.test(p.name); p.short = p.name.replace(/^GI /, ''); p.cut = 'assets/img/products/cut-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.n = i + 1; p.icon = 'assets/img/products/icon-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.kv = 'assets/img/products/kv-' + ('0' + (i + 1)).slice(-2) + '.webp'; });
 
   /* ---------- เครื่องมือ ---------- */
   function num(v) { if (v === '' || v == null) return 0; var n = +String(v).replace(/[,\s]/g, '').replace(/[๐-๙]/g, function (d) { return '๐๑๒๓๔๕๖๗๘๙'.indexOf(d); }); return isFinite(n) ? n : 0; }
@@ -204,7 +204,7 @@
     upsertLocal(table, rec);
     if (DEMO) { persistDemo(); return Promise.resolve({ ok: true, record: rec, demo: true }); }
     var body = { action: 'save', table: table, record: stripCalc(rec), pin: getMe().pin || '', admin: adminPin() };
-    return gasPost(body).then(function (b) { return { ok: true, record: rec }; })
+    return gasPost(body).then(function (b) { return { ok: true, record: rec, mirror: b.mirror || '' }; })
       .catch(function (e) { if (e.server) throw e; enqueue(body); rec._pending = true; return { ok: true, record: rec, queued: true }; });
   }
   function remove(table, id) {
