@@ -67,7 +67,9 @@ a{color:inherit}
 .pl s{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ac,#E0598F),#F5B8CF);opacity:.75;transform-origin:left;animation:gr 1s both}
 .pl button[aria-current=true]{background:linear-gradient(100deg,#fff,color-mix(in srgb,var(--ac) 10%,#fff))}
 .pl button[aria-current=true] i{color:var(--ac)}
-.k .ki{position:absolute;right:12px;top:12px;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(110,26,63,.25))}
+.k:has(.ki)>span{display:block;padding-right:52px;min-height:46px}
+.k:has(.ki) b{white-space:nowrap;font-size:clamp(22px,2.1vw,32px)}
+.k .ki{position:absolute;right:10px;top:10px;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(110,26,63,.25))}
 .pl b{display:block;font-family:var(--fh);font-weight:500;font-size:.9rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl small{font-size:.7rem;color:var(--muted)}
 .pl .d{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--goodS)}
@@ -165,6 +167,7 @@ a{color:inherit}
 .rk .r:hover{background:var(--card2)}
 .rk .r i{font-family:var(--fl);font-style:italic;color:var(--p7);font-size:1.1rem}
 .rk .r img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 30%}
+.rk .r img.pi:not(.fb){border-radius:0;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(110,26,63,.25))}
 .rk .t{position:relative;height:24px;border-radius:9px;background:var(--p1);overflow:hidden}
 .rk .t s{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,#F5B8CF,#E0598F);transform-origin:left;animation:gr 1s cubic-bezier(.2,.8,.2,1) both}
 .rk .t u{position:absolute;left:0;top:7px;bottom:7px;border-radius:5px;background:var(--good);transform-origin:left;animation:gr 1.2s .15s cubic-bezier(.2,.8,.2,1) both}
@@ -375,7 +378,8 @@ a{color:inherit}
 .stage .btn.gl{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
 .stage .prod{position:relative;z-index:1;justify-self:center;width:min(100%,470px);aspect-ratio:4/5}
 .stage .prod .halo{position:absolute;inset:6% 4% 18%;border-radius:50%;background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--ac) 70%,#fff),transparent 30%,#F4CF6E,transparent 60%,var(--ac),transparent);filter:blur(38px);opacity:.55;animation:spin 14s linear infinite}
-.stage .prod img{position:relative;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:30px;-webkit-mask-image:radial-gradient(120% 92% at 50% 34%,#000 58%,transparent 80%);mask-image:radial-gradient(120% 92% at 50% 34%,#000 58%,transparent 80%);animation:bob 6s ease-in-out infinite;transform-origin:50% 80%}
+.stage .prod img.cm{position:relative;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:30px;-webkit-mask-image:radial-gradient(120% 92% at 50% 34%,#000 58%,transparent 80%);mask-image:radial-gradient(120% 92% at 50% 34%,#000 58%,transparent 80%);animation:bob 6s ease-in-out infinite;transform-origin:50% 80%}
+.stage .prod img.p3{position:relative;width:100%;height:100%;object-fit:contain;object-position:50% 45%;padding:6% 4% 14%;filter:drop-shadow(0 30px 40px rgba(20,0,10,.55)) drop-shadow(0 0 30px rgba(255,200,225,.25));animation:bob 6s ease-in-out infinite;transform-origin:50% 80%}
 .stage .prod .sh{position:absolute;left:18%;right:18%;bottom:5%;height:24px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(14px);animation:shd 6s ease-in-out infinite}
 .orb{position:absolute;z-index:3;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 18px 30px -18px rgba(0,0,0,.7);line-height:1.2;animation:orb 7s ease-in-out infinite;white-space:nowrap}
 .orb small{display:block;font-size:.7rem;opacity:.85}
@@ -477,6 +481,19 @@ body.play .side,body.play .tb{opacity:.15;transition:opacity .4s}body.play .side
 @media(max-width:600px){#live{display:none}}
 </style>
 
+<!-- พื้นการ์ดภาพ (assets/img/scenes/cbg-*.webp) · ถ้ายังไม่มีไฟล์ จะเป็นพื้นขาว/ไล่สีเดิมอัตโนมัติ -->
+<style>
+.kp .k{background:#fff url(assets/img/scenes/cbg-kpi-1.webp) center/cover no-repeat}
+.kp .k:nth-child(4n+2){background-image:url(assets/img/scenes/cbg-kpi-2.webp)}
+.kp .k:nth-child(4n+3){background-image:url(assets/img/scenes/cbg-kpi-3.webp)}
+.kp .k:nth-child(4n+4){background-image:url(assets/img/scenes/cbg-kpi-4.webp)}
+.view .card:not(.const):not(.anat){background:#fff url(assets/img/scenes/cbg-card.webp) center/cover no-repeat}
+.view .anat{background:#fff url(assets/img/scenes/cbg-anat.webp) center/cover no-repeat}
+.gc{background:#fff url(assets/img/scenes/cbg-group.webp) center/cover no-repeat}
+.spot{background:linear-gradient(120deg,rgba(42,7,24,.82),rgba(110,26,63,.7) 55%,rgba(156,44,90,.6)),url(assets/img/scenes/cbg-dark.webp) center/cover,linear-gradient(120deg,#2A0718,#6E1A3F 55%,#9C2C5A)}
+.view .const{background:linear-gradient(rgba(28,4,16,.55),rgba(28,4,16,.7)),url(assets/img/scenes/cbg-night.webp) center/cover,radial-gradient(120% 100% at 50% 0%,#3A0C22,#1C0410)!important}
+</style>
+
 <script src="assets/js/core.js"></script>
 <script src="assets/js/effects.js"></script>
 <script src="assets/js/vendor/qrcode.js"></script>
@@ -490,9 +507,9 @@ const PER = { all: [1, 12], q1: [1, 3], q2: [4, 6], q3: [7, 9], q4: [10, 12] };
 const EN = { P01: ['Emerald Fragrant Rice', 'ข้าวกล้องสีเขียวอัตลักษณ์ จากนาลุ่มภู', 'ข้าวและพืชเศรษฐกิจ'], P02: ['Lum Phu Sugarcane', 'หวานธรรมชาติ แปรรูปครบวงจร', 'ข้าวและพืชเศรษฐกิจ'], P03: ['Beauty Buffalo', 'ควายงามระดับประกวด และน้ำเชื้อพันธุ์ดี', 'ปศุสัตว์'], P04: ['Premium Beef Cattle', 'โคขุนคุณภาพ เนื้อนุ่มมาตรฐาน', 'ปศุสัตว์'], P05: ['Pradu Hang Dam Chicken', 'ไก่ประดู่หางดำเลี้ยงปล่อย เนื้อแน่น', 'ปศุสัตว์'], P06: ['Freshwater Fish Delicacies', 'ปลาส้ม ปลาแห้ง ภูมิปัญญาลุ่มน้ำ', 'ประมง'], P07: ['Lum Phu Mushrooms', 'เห็ดสดและแปรรูป ปลอดภัย', 'พืชผัก'], P08: ['Wild Sweet Leaf', 'ผักหวานป่า ชา และมัทฉะจากภูเขา', 'พืชผัก'], P09: ['Lum Phu Banana', 'กล้วยหอมหวาน และขนมแปรรูป', 'ผลไม้'], P10: ['Chanuan Lum Phu Textile', 'ผ้าทอฉนวนลวดลายเฉพาะถิ่น', 'หัตถกรรมผ้าทอ'], P11: ['Usa Lamphu Curcuma', 'ว่านดอกงามประจำจังหวัด', 'ไม้ดอกสมุนไพร'], P12: ['Phu Sang Coffee', 'กาแฟจากแนวเขาภูซาง', 'เครื่องดื่ม'], P13: ['Si Bun Rueang Kla Craft', 'จักสานต้นคล้า สินค้าสิ่งบ่งชี้ทางภูมิศาสตร์', 'หัตถกรรม GI'], P14: ['Khit Salap Mi Textile', 'ผ้าขิดสลับหมี่ สินค้า GI ของจังหวัด', 'หัตถกรรม GI'] };
 const PAL = ['#B8326C', '#E0598F', '#F5B8CF', '#B8862B', '#EBD39C', '#6E1A3F', '#C98BA6', '#8C6F7D', '#D9A441', '#F7D5E2', '#5C3A49'];
 const card = p => 'assets/img/products/card-' + String(p.n).padStart(2, '0') + '.webp';
-/* ไอคอนประจำสินค้า: ยังไม่มีไฟล์ไอคอน 3 มิติ (p3d-XX / k3d-*) ใน repo จึงใช้ภาพการ์ดตัดวงกลมตรง ๆ ไม่ต้องโหลดไฟล์ที่ไม่มี (เดิมขึ้น 404 ทุกครั้งที่เปิดหน้า) */
-const pic = (p, cls) => `<img class="pi fb ${cls || ''}" src="${card(p)}" alt="" loading="lazy">`;
-const kic = k => '';
+/* ไอคอน 3 มิติประจำสินค้า (assets/img/products/p3d-XX.webp) · ถ้าโหลดไม่ได้ ใช้ภาพการ์ดตัดวงกลมแทน */
+const pic = (p, cls) => `<img class="pi ${cls || ''}" src="assets/img/products/p3d-${String(p.n).padStart(2, '0')}.webp" alt="" loading="lazy" onerror="this.onerror=null;this.src='${card(p)}';this.classList.add('fb')">`;
+const kic = k => `<img class="ki" src="assets/img/scenes/k3d-${k}.webp" alt="" onerror="this.remove()">`;
 const FB2 = "this.onerror=null;this.src=this.dataset.kv";
 const css = v => { const d = document.createElement('i'); d.style.color = 'var(' + v + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
 let ENT = {};
@@ -546,7 +563,7 @@ function overview() {
   h += `<div class="kp">${[['รายได้จากการขาย', A.rev, 'บาท', d(A.rev, B.rev)], ['ต้นทุนของสินค้าที่ขาย', A.cogs, 'บาท', d(A.cogs, B.cogs)], ['กำไรสุทธิ', A.profit, 'บาท', `<em>อัตรากำไร ${A.margin != null ? fmt(A.margin * 100, 1) : '–'}%</em>`], ['กลุ่มที่ส่งรายงาน', A.n, 'จาก ' + tot, `<em class="y">${fmt(A.n / tot * 100, 0)}% ของทำเนียบ</em>`], ['สินค้าพร้อมขายเดือนหน้า', fcVal, 'บาท', `<em>คาดการณ์จากเดือน${lastM ? F.MONTHS[lastM - 1] : '-'}</em>`]].map((k, i) => `<div class="k rv" style="--i:${i}">${kic(['rev','cost','profit','groups','forecast'][i])}<span>${k[0]}</span><b class="num"><span data-count="${k[1]}" data-short="1">${F.short(k[1])}</span> <small>${k[2]}</small></b>${k[3]}</div>`).join('')}</div>`;
   const feed = all.slice().sort((x, y) => String(y.updated_at || '').localeCompare(String(x.updated_at || '')) || F.ym(y) - F.ym(x)).slice(0, 12);
   if (feed.length) h += `<div class="feed rv"><span class="fl">● ล่าสุด</span><div class="fm"><div class="ft">${[0, 1].map(() => feed.map(r => { const e = ENT[r.farm_id] || { name: r.farm_id }, p = F.prod(r.product_id); return `<button data-go="g/${r.farm_id}"><img src="${card(p)}" alt="">${esc(e.name)} · ${esc(p.short)} ${F.MON[r.month - 1]} <b>${F.short(r._c.revenue)} บ.</b></button>`; }).join('')).join('')}</div></div></div>`;
-  h += `<div class="sec rv"><h2>สินค้าไหนทำเงินมากที่สุด <em>Top earners</em></h2><small>เรียงตามรายได้ · แถบเขียว = กำไร · แตะเพื่อเจาะดู</small></div><div class="g2"><div class="card rk rv">${ranked.map((a, i) => `<div class="r" data-go="p${a.p.n}"><i>${i + 1}</i><img src="${card(a.p)}" data-kv="${a.p.icon}" onerror="${FB2}" alt=""><b style="font-family:var(--fh);font-weight:500">${esc(a.p.name)}</b><span class="t"><s style="width:${(a.rev / mx * 100).toFixed(1)}%"></s><u style="width:${(Math.max(0, a.profit) / mx * 100).toFixed(1)}%"></u></span><span class="v num">${F.short(a.rev)}<small>กำไร ${fmt(a.margin * 100, 0)}%</small></span></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูล</p>'}</div><div class="card rv" style="--i:1"><h3 style="font-size:1.1rem">รายได้และกำไรรวมจังหวัด รายเดือน</h3><div class="ch" style="height:420px;margin-top:10px"><canvas id="cProv"></canvas></div></div></div>`;
+  h += `<div class="sec rv"><h2>สินค้าไหนทำเงินมากที่สุด <em>Top earners</em></h2><small>เรียงตามรายได้ · แถบเขียว = กำไร · แตะเพื่อเจาะดู</small></div><div class="g2"><div class="card rk rv">${ranked.map((a, i) => `<div class="r" data-go="p${a.p.n}"><i>${i + 1}</i>${pic(a.p)}<b style="font-family:var(--fh);font-weight:500">${esc(a.p.name)}</b><span class="t"><s style="width:${(a.rev / mx * 100).toFixed(1)}%"></s><u style="width:${(Math.max(0, a.profit) / mx * 100).toFixed(1)}%"></u></span><span class="v num">${F.short(a.rev)}<small>กำไร ${fmt(a.margin * 100, 0)}%</small></span></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูล</p>'}</div><div class="card rv" style="--i:1"><h3 style="font-size:1.1rem">รายได้และกำไรรวมจังหวัด รายเดือน</h3><div class="ch" style="height:420px;margin-top:10px"><canvas id="cProv"></canvas></div></div></div>`;
   h += `<div class="sec rv"><h2>14 สินค้าอัตลักษณ์ <em>Showcase</em></h2><small>แตะการ์ดเพื่อดูรายสินค้าและรายกลุ่ม</small></div><div class="pg">${P.map((a, i) => `<button class="pc rv${a.rev ? '' : ' empty'}" style="--i:${i % 6}" data-tilt data-go="p${a.p.n}"><img src="${card(a.p)}" data-kv="${a.p.kv}" onerror="${FB2}" alt="" loading="lazy"><span class="n">${String(a.p.n).padStart(2, '0')}</span>${a.p.gi ? '<span class="gi">GI</span>' : ''}<span class="t"><b>${esc(a.p.short)}</b>${a.rev ? `<span class="m"><span>รายได้<b>${F.short(a.rev)}</b></span><span>กำไร<b>${fmt(a.margin * 100, 0)}%</b></span><span>ทุน/${esc(a.p.unit)}<b>${fmt(a.unit, 0)}</b></span><span>ขาย/${esc(a.p.unit)}<b>${fmt(a.price, 0)}</b></span></span>` : '<span class="m"><span style="grid-column:1/-1">รอผู้ผลิตส่งรายงาน</span></span>'}</span></button>`).join('')}</div>`;
   $('#view').innerHTML = h; $('#ttl').textContent = 'ภาพรวม 14 สินค้า';
   const p = PER[ST.per], ms = []; for (let m = p[0]; m <= p[1]; m++) ms.push(m);
@@ -618,7 +635,7 @@ function report() {
 }
 
 /* ---------- ดูตามกลุ่มผู้ผลิต ---------- */
-const PCOL = { P01: '#3E8E5A', P02: '#7BA23F', P03: '#5B4636', P04: '#A0522D', P05: '#C8682B', P06: '#2C7DA0', P07: '#8D6E63', P08: '#4E9F3D', P09: '#D4A017', P10: '#6A4C93', P11: '#C2386F', P12: '#6F4E37', P13: '#2E8B57', P14: '#9C2C5A' };
+const PCOL = { P01: '#3E8E5A', P02: '#7BA23F', P03: '#5B4636', P04: '#A0522D', P05: '#C8682B', P06: '#2C7DA0', P07: '#8D6E63', P08: '#4E9F3D', P09: '#D4A017', P10: '#6E6E78', P11: '#C2386F', P12: '#6F4E37', P13: '#2E8B57', P14: '#9C2C5A' };
 const GS = { pid: '', d: '', q: '', sort: 'profit', layout: 'card', n: 24 };
 const dueMonths = () => { const p = PER[ST.per], last = ST.y < F.THIS.y ? 12 : ST.y > F.THIS.y ? 0 : F.THIS.m - 1; let n = 0; for (let m = p[0]; m <= Math.min(p[1], last); m++) n++; return n; };
 function groupsAgg() {
@@ -786,7 +803,7 @@ document.addEventListener('scroll', tipOff, { passive: true });
 
 /* ---------- อนุภาคประจำสินค้า ---------- */
 const IDFX = { P01: ['grain', ['#B5D98A', '#9CC46B', '#E8F3C9']], P02: ['cube', ['#C68A3E', '#E2B467', '#9BC46B']], P03: ['spark', ['#F4CF6E', '#FFE6A8', '#fff']], P04: ['crystal', ['#fff', '#F3E6E6', '#3A2A2A']], P05: ['feather', ['#1B1B1F', '#2E3B2E', '#7A3B1A']], P06: ['leaf', ['#5FA35A', '#E34B3A', '#F1D9B5']],
-  P07: ['spore', ['#F4E9D8', '#D9C3A3', '#fff']], P08: ['leaf', ['#6CBF4A', '#9DD86B', '#3F8F3A']], P09: ['chip', ['#F4CF4E', '#E9B23A', '#FFE58A']], P10: ['thread', ['#3D4C9C', '#7A6BC9', '#C9C2EC']], P11: ['petal', ['#E0438F', '#F59AC0', '#fff']], P12: ['bean', ['#5A3420', '#7A4A2C', '#C0392B']], P13: ['thread', ['#D9A441', '#8A5A1F', '#F4D08A']], P14: ['diamond', ['#E0438F', '#fff', '#F4CF6E']] };
+  P07: ['spore', ['#F4E9D8', '#D9C3A3', '#fff']], P08: ['leaf', ['#6CBF4A', '#9DD86B', '#3F8F3A']], P09: ['chip', ['#F4CF4E', '#E9B23A', '#FFE58A']], P10: ['thread', ['#5E5E66', '#9A9AA3', '#D6D6DC']], P11: ['petal', ['#E0438F', '#F59AC0', '#fff']], P12: ['bean', ['#5A3420', '#7A4A2C', '#C0392B']], P13: ['thread', ['#D9A441', '#8A5A1F', '#F4D08A']], P14: ['diamond', ['#E0438F', '#fff', '#F4CF6E']] };
 let fxStop = null;
 function idFX(cv, pid) {
   if (fxStop) fxStop(); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -817,7 +834,7 @@ function stageHTML(pr, en, A, G) {
       <h1>${esc(pr.short)}</h1><div class="en">${esc(en[0])}</div><div class="tl">${esc(en[1])}</div><p>${esc(pr.cycle)}</p>
       <div class="lines">${pr.lines.slice(0, 5).map(l => `<span>${esc(l)}</span>`).join('')}</div>
       <div class="btns"><button class="btn w" data-jump="g">ดูตามกลุ่มผู้ผลิต →</button><button class="btn gl" data-go="p${pr.n === 1 ? 14 : pr.n - 1}">←</button><button class="btn gl" data-go="p${pr.n === 14 ? 1 : pr.n + 1}">สินค้าถัดไป →</button></div></div>
-    <div class="prod"><span class="halo"></span><span class="sh"></span><img src="${card(pr)}" data-kv="${pr.kv}" onerror="${FB2}" alt="${esc(pr.name)}">
+    <div class="prod"><span class="halo"></span><span class="sh"></span><img class="p3" src="assets/img/products/p3d-${String(pr.n).padStart(2, '0')}-l.webp" alt="${esc(pr.name)}" onerror="this.onerror=null;this.className='cm';this.src='${card(pr)}'">
       <span class="orb o1"><small>รายได้ ${esc(perLabel())}</small><b>${F.short(A.rev)}</b> บ.</span>
       <span class="orb o2"><small>กำไรต่อ ${esc(pr.unit)}</small><b>${A.price != null && A.unit != null ? fmt(A.price - A.unit, 0) : '–'}</b> บ.</span>
       <span class="orb o3"><small>อัตรากำไร</small><b>${A.margin != null ? fmt(A.margin * 100, 0) + '%' : '–'}</b></span>
