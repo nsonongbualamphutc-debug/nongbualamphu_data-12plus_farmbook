@@ -9,6 +9,8 @@
 
   /* ---------- ตั้งค่า ---------- */
   // ใส่ URL Web App (ลงท้าย /exec) ที่ได้จากการ Deploy gas/Code.gs · ว่างไว้ = โหมดสาธิต
+  // ระบบ 12Plus+ เดิม: ใช้อัปโหลดรูปกลุ่มไปโฟลเดอร์ Google Drive เดียวกัน (ไม่ต้องใช้ PIN)
+  var MAIN_GAS_URL = 'https://script.google.com/macros/s/AKfycbxjRr8tBoEA1FoNot--w6RJvjOyU5ZKQdW0nRDQP8EnX6He7s7EkZg2m90udo8ArDeO/exec';
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbzkZWdVylJm3Ff_sBhq90-Ufibb9D5bLwefptDi3xg6mHcXpmAC7jLQO4FTklwSCzrh/exec';
   var qs = new URLSearchParams(location.search);
   var DEMO = !GAS_URL || qs.get('demo') === '1';
@@ -65,6 +67,15 @@
     { id: 'P14', name: 'GI ผ้าขิดสลับหมี่', c: '#9C2C5A', unit: 'ผืน', lines: ['ผ้าทอผืน', 'ผ้าพันคอ/ผ้าคลุมไหล่', 'เสื้อผ้าสำเร็จรูป', 'กระเป๋า'], cycle: 'ทอผ้า 1 ผืน 7–20 วัน',
       costs: [{ k: 's1', t: 'ค่าเส้นด้าย/เส้นไหม', h: 'กก. × ราคา', calc: 'qty', main: 1 }, { k: 's2', t: 'ค่าสีย้อม มัดหมี่', h: '' }, { k: 's3', t: 'ค่าจ้างทอ/ตัดเย็บ', h: 'ผืน × ค่าจ้าง', calc: 'qty' }] }
   ];
+  /* v1.6 แยกต้นทุนเป็น 3 กลุ่ม (แสดงผลเท่านั้น สูตรคำนวณไม่เปลี่ยน)
+     grow = ต้นทุนการผลิต (ปลูก เลี้ยง หรือซื้อวัตถุดิบ) · proc = ต้นทุนการแปรรูป · both = ใช้ร่วมกันทั้งสองขั้น
+     ลำดับใน STG ตรงกับ costs[0..2] ของแต่ละสินค้าด้านบน */
+  var STAGES = [['grow', 'ต้นทุนการผลิต', 'ปลูก เลี้ยง หรือซื้อวัตถุดิบ'], ['proc', 'ต้นทุนการแปรรูป', 'แปรรูป บรรจุ ทำให้เป็นสินค้าพร้อมขาย'], ['both', 'ค่าใช้จ่ายที่ใช้ร่วมกัน', 'แรงงาน น้ำ ไฟ ขนส่ง และรายการอื่น']];
+  var STG = { P01: ['grow', 'proc', 'grow'], P02: ['grow', 'proc', 'grow'], P03: ['grow', 'grow', 'grow'], P04: ['grow', 'grow', 'proc'], P05: ['grow', 'grow', 'grow'], P06: ['grow', 'proc', 'proc'], P07: ['grow', 'proc', 'grow'],
+    P08: ['grow', 'grow', 'proc'], P09: ['grow', 'proc', 'proc'], P10: ['grow', 'proc', 'proc'], P11: ['grow', 'grow', 'grow'], P12: ['grow', 'proc', 'grow'], P13: ['grow', 'proc', 'proc'], P14: ['grow', 'proc', 'proc'] };
+  var COMMON_STG = { labor: 'both', own: 'both', pack: 'proc', label: 'proc', water: 'both', elec: 'both', fuel: 'both' };
+  PRODUCTS.forEach(function (p) { p.costs.forEach(function (c, i) { c.st = (STG[p.id] || [])[i] || 'both'; }); });
+  COMMON_COSTS.forEach(function (c) { c.st = COMMON_STG[c.k] || 'both'; });
   var CAT = { P01: 'plant', P02: 'plant', P03: 'animal', P04: 'animal', P05: 'animal', P06: 'fish', P07: 'plant', P08: 'plant', P09: 'plant', P10: 'craft', P11: 'plant', P12: 'plant', P13: 'craft', P14: 'craft' };
   PRODUCTS.forEach(function (p, i) { p.cat = CAT[p.id]; p.gi = /^GI /.test(p.name); p.short = p.name.replace(/^GI /, ''); p.cut = 'assets/img/products/cut-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.n = i + 1; p.icon = 'assets/img/products/icon-' + ('0' + (i + 1)).slice(-2) + '.webp'; p.kv = 'assets/img/products/kv-' + ('0' + (i + 1)).slice(-2) + '.webp'; });
 
@@ -78,6 +89,13 @@
   function ym(r) { return (+r.year) * 100 + (+r.month); }
   function uid(p) { return p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 6); }
   function costItems(pid) { return prod(pid).costs.concat(COMMON_COSTS); }
+  /** ค่าใช้จ่ายผันแปรของรายการหนึ่ง แยกตามกลุ่ม { grow, proc, both } (รายการ "อื่น ๆ" นับเป็น both) */
+  function stageTotals(r) {
+    var t = { grow: 0, proc: 0, both: 0 }, items = costItems(r.product_id), c = r.costs || {};
+    Object.keys(c).forEach(function (k) { var it = items.filter(function (x) { return x.k === k; })[0]; t[it ? it.st : 'both'] += num(c[k]); });
+    (r.other_costs || []).forEach(function (o) { t.both += num(o.amount); });
+    return t;
+  }
   function readLS(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function writeLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
   var now = new Date();
@@ -231,6 +249,36 @@
   function rejected() { return readLS(LS.rejected, []); }
   function clearRejected() { writeLS(LS.rejected, []); }
   /* ผู้ดูแลระบบ: เก็บรหัสในแท็บนี้เท่านั้น (ปิดแท็บ = ออก) */
+  /* รูปกลุ่ม: ย่อด้านยาวไม่เกิน 1280px แล้วส่งไปเก็บใน Drive ผ่านระบบ 12Plus+ → คืน URL รูป */
+  function shrinkPhoto(file) {
+    return new Promise(function (ok, bad) {
+      var r = new FileReader(); r.onerror = function () { bad(new Error('อ่านไฟล์รูปไม่ได้')); };
+      r.onload = function () { var img = new Image(); img.onerror = function () { bad(new Error('ไฟล์นี้ไม่ใช่รูป')); };
+        img.onload = function () { var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.82).split(',')[1]); };
+        img.src = r.result; };
+      r.readAsDataURL(file);
+    });
+  }
+  function uploadPhoto(file, name) {
+    if (DEMO) return shrinkPhoto(file).then(function (b64) { return 'data:image/jpeg;base64,' + b64; });
+    return shrinkPhoto(file).then(function (b64) {
+      return fetch(MAIN_GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'uploadPhoto', data: b64, mime: 'image/jpeg', name: name || 'group' }) })
+        .then(function (r) { return r.json(); }).then(function (b) { if (!b.ok) throw new Error(b.error || 'อัปโหลดรูปไม่สำเร็จ'); return b.url; });
+    });
+  }
+  /* พิกัด: "17.2, 102.4" หรือลิงก์ Google Maps → ลิงก์เปิดแผนที่ */
+  function mapHref(v) {
+    var s = String(v || '').trim(); if (!s) return '';
+    if (/^https?:\/\//.test(s)) return s;
+    var m = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(s);
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m ? m[1] + ',' + m[2] : s);
+  }
+  /* ประวัติการแก้ไขของกลุ่ม (ใคร แก้ช่องไหน จากอะไรเป็นอะไร เมื่อไร) */
+  function history(farmId) {
+    if (DEMO || !farmId) return Promise.resolve([]);
+    return fetch(GAS_URL + '?action=history&farm=' + encodeURIComponent(farmId) + '&t=' + Date.now()).then(function (r) { return r.json(); })
+      .then(function (b) { if (!b.ok) throw new Error(b.error || 'โหลดประวัติไม่สำเร็จ'); return b.history || []; });
+  }
   function adminPin() { try { return sessionStorage.getItem('fb12-admin') || ''; } catch (e) { return ''; } }
   function setAdmin(pin) { try { if (pin) sessionStorage.setItem('fb12-admin', pin); else sessionStorage.removeItem('fb12-admin'); } catch (e) {} }
   function adminCall(action, payload) {
@@ -333,10 +381,10 @@
 
   W.FB = {
     GAS_URL: GAS_URL, DEMO: DEMO, LS: LS, MONTHS: MONTHS, MON: MON, DISTRICTS: DISTRICTS, CHANNELS: CHANNELS, PROBLEMS: PROBLEMS, STANDARDS: STANDARDS, UNITS: UNITS,
-    PRODUCTS: PRODUCTS, ORG_TYPES: ORG_TYPES, COMMON_COSTS: COMMON_COSTS, THIS: THIS,
+    PRODUCTS: PRODUCTS, STAGES: STAGES, stageTotals: stageTotals, ORG_TYPES: ORG_TYPES, COMMON_COSTS: COMMON_COSTS, THIS: THIS,
     num: num, fmt: fmt, money: money, short: short, esc: esc, prod: prod, ym: ym, uid: uid, costItems: costItems, readLS: readLS, writeLS: writeLS,
     deprPerRound: deprPerRound, varTotal: varTotal, fixedTotal: fixedTotal, computeSeries: computeSeries, computeAll: computeAll, previewCalc: previewCalc, bepTarget: bepTarget,
-    load: load, save: save, remove: remove, flushQueue: flushQueue, rejected: rejected, clearRejected: clearRejected, adminPin: adminPin, setAdmin: setAdmin, adminCall: adminCall, adminLogin: adminLogin, nameKey: nameKey, similar: similar, findSimilar: findSimilar, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
+    load: load, save: save, uploadPhoto: uploadPhoto, history: history, mapHref: mapHref, remove: remove, flushQueue: flushQueue, rejected: rejected, clearRejected: clearRejected, adminPin: adminPin, setAdmin: setAdmin, adminCall: adminCall, adminLogin: adminLogin, nameKey: nameKey, similar: similar, findSimilar: findSimilar, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
     db: function () { return DB; }, makeSample: makeSample, SAMPLE: SAMPLE
   };
 })(window);

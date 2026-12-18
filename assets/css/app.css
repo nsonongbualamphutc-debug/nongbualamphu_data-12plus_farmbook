@@ -388,3 +388,30 @@ details.card[open] summary::after{content:"－"}
 
 .bfbar{position:sticky;bottom:12px;z-index:5;box-shadow:0 -10px 30px -18px rgba(110,26,63,.5)}
 @media(max-width:700px){.bfbar{bottom:104px}}
+
+/* v1.6 รูปกลุ่มในฟอร์มข้อมูลฟาร์ม */
+.gphoto{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gphoto img{width:96px;height:96px;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+.gphoto label.btn{cursor:pointer}
+
+/* v1.6 ต้นทุนแยกกลุ่ม: การผลิต / แปรรูป / ใช้ร่วมกัน */
+.cstage{margin:4px 0 12px}
+.cst-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:6px 2px 8px;margin-bottom:8px;border-bottom:2px solid var(--p2)}
+.cst-h b{display:block;font-family:var(--fh);font-weight:600;color:var(--p8)}
+.cst-h small{color:var(--muted);font-size:.8rem}
+.cst-h .num{font-weight:700;color:var(--p7);white-space:nowrap}
+.rv.sub{padding-left:14px;font-size:.88rem;opacity:.85}
+.cst-div{border-top:1px dashed var(--line);margin:6px 0}
+
+/* v1.6 ประวัติการแก้ไข */
+.hist{padding:8px 0;border-top:1px dashed var(--line)}
+.hist:first-child{border-top:0;padding-top:0}
+.hist .hh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.88rem}
+.hist .hh span{color:var(--muted)}
+.hist ul{margin:6px 0 0;padding-left:18px;font-size:.88rem}
+.hist li span{color:var(--muted)}
+
+/* v1.6 ขาดทุนแสดงชัด */
+.big.loss{color:#FFD0CA}
+.b.res.loss{background:linear-gradient(135deg,#C0392B,#E06A5A)!important;color:#fff}
+.lossn{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:rgba(192,57,43,.85);color:#fff!important;font-weight:600}

@@ -27,8 +27,11 @@ var DEFAULT_SHEET_ID = '1uaAq9XjyxwgLZvltwfbiY9nZUbbtwiUAjnYrAQPnbjk';
 
 var TABLES = {
   enterprises: ['id', 'product_id', 'district', 'name', 'address', 'phone', 'processed_products', 'processing_type', 'price', 'price_unit', 'raw_source', 'highlights', 'method', 'monthly_capacity', 'certified_products', 'standards', 'sales_place', 'online_channel', 'online_link', 'problems', 'updated_by', 'updated_at'],
-  farm_profile: ['id', 'farm_id', 'org_type', 'contact', 'phone', 'address', 'members', 'area_rai', 'raw_source', 'monthly_capacity', 'capacity_unit', 'method', 'standards', 'channels', 'highlights', 'online_link', 'updated_by', 'created_at', 'updated_at'],
-  product_lines: ['id', 'farm_id', 'name', 'processing', 'unit', 'pack_size', 'price', 'standards', 'created_at', 'updated_at'],
+  farm_profile: ['id', 'farm_id', 'org_type', 'contact', 'phone', 'address', 'members', 'area_rai', 'raw_source', 'monthly_capacity', 'capacity_unit', 'method', 'standards', 'channels', 'highlights', 'online_link', 'updated_by', 'created_at', 'updated_at',
+    // v1.6: พิกัด รูปกลุ่ม และค่าที่ส่งเข้าชีต enterprises ล่าสุด (JSON) ใช้ดูว่าเจ้าหน้าที่แก้ช่องไหนไปแล้ว
+    'map_link', 'photo_url', 'synced'],
+  product_lines: ['id', 'farm_id', 'name', 'processing', 'unit', 'pack_size', 'price', 'standards', 'created_at', 'updated_at',
+    'item_id', 'synced'], // v1.6: แถวที่ผูกในชีต items ของระบบ 12Plus+
   assets: ['id', 'farm_id', 'name', 'price', 'life_years', 'rounds_per_year', 'created_at', 'updated_at'],
   monthly: ['id', 'farm_id', 'product_id', 'line', 'year', 'month', 'activity', 'rounds', 'rounds_detail', 'output_qty', 'unit', 'area_rai',
     'costs', 'cost_notes', 'other_costs', 'fixed_items', 'sold_qty', 'price', 'revenue', 'rev_manual', 'channels', 'forecast_qty', 'problems', 'note',
@@ -37,7 +40,7 @@ var TABLES = {
   audit_log: ['time', 'action', 'table', 'id', 'farm_id', 'reporter', 'detail']
 };
 var REPORTS_COLS = ['id', 'enterprise_id', 'product_id', 'period', 'year', 'month', 'item', 'quantity', 'unit', 'revenue', 'forecast_next', 'note', 'reporter', 'updated_at', 'source', 'edited_by'];
-var SHARED = ['enterprises', 'reports']; // ชีตของระบบ 12Plus+ เดิม: ห้ามจัดรูปแบบหรือเรียงคอลัมน์ใหม่
+var SHARED = ['enterprises', 'reports', 'items']; // ชีตของระบบ 12Plus+ เดิม: ห้ามจัดรูปแบบหรือเรียงคอลัมน์ใหม่
 var PUBLIC = ['enterprises', 'farm_profile', 'product_lines', 'assets', 'monthly'];
 var WRITABLE = ['enterprises', 'farm_profile', 'product_lines', 'assets', 'monthly'];
 
@@ -99,6 +102,8 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 
 function doGet(e) {
   try {
+    // ประวัติการแก้ไขของกลุ่มเดียว (แยกจาก bootstrap เพราะ audit_log โตไม่หยุด)
+    if (e && e.parameter && e.parameter.action === 'history') return json_({ ok: true, history: history_(String(e.parameter.farm || '')) });
     var data = { products: read_('products') };
     PUBLIC.forEach(function (t) { data[t] = read_(t); });
     var pinned = {}; read_('farm_pins').forEach(function (p) { if (p.pin_hash) pinned[p.farm_id] = 1; });
@@ -133,13 +138,17 @@ function doPost(e) {
       validate_(t, rec);
       if (t === 'enterprises' && !rec.id) rec.id = nextEnterpriseId_();
       if (t === 'monthly') { // สถานะตรวจสอบ: แอดมินเท่านั้นที่ตั้งได้ · กลุ่มแก้ข้อมูลเมื่อไร กลับเป็น "รอตรวจ"
-        if (!(b.admin && isAdmin_(b.admin))) { rec.review = ''; rec.review_by = ''; rec.review_at = ''; }
+        if (!adminOk_(b.admin)) { rec.review = ''; rec.review_by = ''; rec.review_at = ''; }
         else if (rec.review) { rec.review_at = new Date().toISOString(); rec.review_by = rec.review_by || 'admin'; }
       }
       if (t === 'farm_profile') { var fp = read_('farm_profile').filter(function (x) { return x.farm_id === rec.farm_id; })[0]; if (fp) rec.id = fp.id; } // 1 กลุ่ม = 1 โปรไฟล์
+      if (t === 'farm_profile') syncEnterprise_(rec);
+      if (t === 'product_lines') syncItem_(rec);
+      var before = t === 'monthly' && rec.id ? find_('monthly', rec.id) : null;
       var saved = upsert_(t, rec);
       var mirror = t === 'monthly' ? mirrorReport_(rec) : '';
-      log_('save', t, saved.id, farmId, rec.reporter || rec.updated_by || '', t === 'monthly' ? rec.year + '-' + rec.month + ' ' + rec.line : '');
+      var who = adminOk_(b.admin) ? 'ผู้ดูแลระบบ' : (rec.reporter || rec.updated_by || '');
+      log_(before ? 'edit' : 'save', t, saved.id, farmId, who, t === 'monthly' ? JSON.stringify({ sum: rec.year + '-' + rec.month + ' ' + rec.line, ch: before ? diff_(before, saved) : null }) : '');
       return json_({ ok: true, record: saved, mirror: mirror });
     }
     if (b.action === 'delete') {
@@ -189,6 +198,53 @@ function upsert_(table, rec) {
   return writeObj_(sh, head, obj, rowOf_(sh, rec.id));
 }
 function find_(table, id) { return read_(table).filter(function (r) { return String(r.id) === String(id); })[0]; }
+/* ---------- ส่งข้อมูลกลุ่ม/ผลิตภัณฑ์เข้าชีตของระบบ 12Plus+ ----------
+ * เขียนช่องหนึ่งเมื่อ (ก) ช่องนั้นว่าง หรือ (ข) ยังเป็นค่าที่บัญชีฟาร์มเคยเขียนไว้ครั้งก่อน (เก็บใน synced)
+ * ถ้าค่าในชีตไม่ใช่ทั้งสองแบบ แปลว่าเจ้าหน้าที่แก้ในระบบ 12Plus+ แล้ว → ไม่ทับ
+ * ไม่แตะ: ช่องสรุป (processed_products, standards, certified_products), ผู้กรอก/ผู้แก้ (reporter_*, edited_by),
+ *         ต้นทุน items.cost_* (ระบบ 12Plus+ คิดต่อรอบการผลิต บัญชีฟาร์มคิดรายเดือน คนละแบบกัน), ช่องทางขาย/มาตรฐาน (รายการตัวเลือกไม่ตรงกัน) */
+var ENT_SYNC = ['address', 'phone', 'raw_source', 'highlights', 'method', 'monthly_capacity', 'online_link', 'map_link', 'photo_url'];
+function parseJSON_(v, d) { if (v && typeof v === 'object') return v; try { return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+/** วาง vals ลงแถว row ของชีต table ตามกติกาด้านบน · คืน synced ใหม่ */
+function syncRow_(table, row, vals, synced) {
+  var sh = ss_().getSheetByName(table), head = head_(sh), cur = sh.getRange(row, 1, 1, head.length).getValues()[0], obj = {}, n = 0, out = Object.assign({}, synced);
+  Object.keys(vals).forEach(function (c) {
+    var i = head.indexOf(c), v = String(vals[c] == null ? '' : vals[c]).trim();
+    if (i < 0 || v === '') return; // ไม่ลบค่าในชีต
+    var now = String(cur[i] == null ? '' : cur[i]).trim();
+    if (now === '' || (c in synced && now === String(synced[c]))) { if (now !== v) { obj[c] = v; n++; } out[c] = v; }
+  });
+  if (n) { if (head.indexOf('updated_at') >= 0) obj.updated_at = new Date().toISOString(); writeObj_(sh, head, obj, row); }
+  return out;
+}
+function syncEnterprise_(rec) {
+  var sh = ss_().getSheetByName('enterprises'); if (!sh) return;
+  var row = rowOf_(sh, rec.farm_id); if (!row) return;
+  var old = read_('farm_profile').filter(function (x) { return x.farm_id === rec.farm_id; })[0] || {};
+  var vals = {}; ENT_SYNC.forEach(function (c) { if (c in rec) vals[c] = rec[c]; });
+  rec.synced = JSON.stringify(syncRow_('enterprises', row, vals, parseJSON_(old.synced, {})));
+}
+function syncItem_(rec) {
+  var sh = ss_().getSheetByName('items'); if (!sh) return;
+  var old = find_('product_lines', rec.id) || {};
+  if (!rec.item_id) rec.item_id = old.item_id || '';
+  var synced = parseJSON_(rec.synced || old.synced, {});
+  var vals = { name: rec.name, price: rec.price, price_unit: rec.unit ? 'บาท/' + rec.unit : '' };
+  var row = rec.item_id ? rowOf_(sh, rec.item_id) : 0;
+  if (!row) { // ยังไม่ผูก: ใช้แถวชื่อเดียวกันของกลุ่มนี้ถ้ามี ไม่อย่างนั้นสร้างแถวใหม่
+    var mine = read_('items').filter(function (x) { return x.enterprise_id === rec.farm_id; });
+    var same = mine.filter(function (x) { return String(x.name).trim() === String(rec.name).trim(); })[0];
+    if (same) { rec.item_id = same.id; row = rowOf_(sh, same.id); }
+    else {
+      rec.item_id = 'I' + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+      var head = head_(sh), o = { id: rec.item_id, enterprise_id: rec.farm_id, sort: String(mine.length + 1), updated_at: new Date().toISOString() };
+      Object.keys(vals).forEach(function (c) { if (String(vals[c] || '') !== '') o[c] = vals[c]; });
+      writeObj_(sh, head, o, 0);
+      rec.synced = JSON.stringify(vals); return;
+    }
+  }
+  rec.synced = JSON.stringify(syncRow_('items', row, vals, synced));
+}
 function exists_(table, id) { return !!id && !!find_(table, id); }
 function remove_(table, id) {
   var sh = ss_().getSheetByName(table); if (!sh) return;
@@ -218,7 +274,8 @@ function mirrorReport_(r) {
   var o = { id: id, enterprise_id: r.farm_id, product_id: r.product_id, period: 'monthly', year: String(r.year), month: String(r.month), item: r.line, quantity: qty, unit: r.unit,
     revenue: +r.revenue || 0, forecast_next: r.forecast_qty, note: [r.note, (r.problems || []).join(', ')].filter(String).join(' · '), reporter: r.reporter,
     updated_at: new Date().toISOString(), source: 'farmbook', edited_by: '' };
-  var key = function (x) { return [x.enterprise_id, x.product_id, +x.year, +x.month, String(x.item || '').trim()].join('|'); }, k = key(o);
+  o.item = canonItem_(r.product_id, r.line);
+  var key = function (x) { return [x.enterprise_id, x.product_id, +x.year, +x.month, canonItem_(x.product_id, x.item)].join('|'); }, k = key(o);
   var all = read_('reports'), mine = all.filter(function (x) { return x.id === id; })[0];
   if (mine && mine.source && mine.source !== 'farmbook') return 'staff'; // เจ้าหน้าที่เปิดแก้แถวนี้ในระบบ 12Plus+ แล้ว: ไม่ทับ
   var same = all.filter(function (x) { return x.period === 'monthly' && x.id !== id && key(x) === k; });
@@ -227,6 +284,38 @@ function mirrorReport_(r) {
   var obj = {}; REPORTS_COLS.forEach(function (c) { if (head.indexOf(c) >= 0) obj[c] = o[c]; });
   writeObj_(sh, head, obj, rowOf_(sh, id));
   return 'ok';
+}
+
+/* ---------- ชื่อผลิตภัณฑ์ย่อย ----------
+ * บัญชีฟาร์มกับระบบ 12Plus+ สะกดชื่อผลิตภัณฑ์ย่อยต่างกัน (เช่น "กล้วยผลสด" กับ "ผลสด", "ผ้าพันคอ/ผ้าคลุมไหล่" กับ "ผ้าพันคอ/ ผ้าคลุมไหล่")
+ * ถ้าไม่จับคู่ ยอดเดือนเดียวกันจากเว็บแจ้งยอดขายกับบัญชีฟาร์มจะไม่ถูกมองว่าเป็นรายการเดียวกัน แล้วแดชบอร์ดนับยอด/ประมาณการซ้ำ
+ * canonItem_ คืนชื่อตามคอลัมน์ items ของชีต products ที่ใกล้ที่สุด ถ้าไม่ใกล้พอ คืนชื่อเดิม */
+var ITEM_CACHE_ = null;
+function squash_(s) { return String(s || '').toLowerCase().replace(/[\s\u200b.,\-–_/()"'“”]+/g, ''); }
+function splitItems_(v) { // แยกด้วยจุลภาค ยกเว้นที่อยู่ในวงเล็บ
+  var out = [], cur = '', d = 0; String(v || '').split('').forEach(function (ch) { if (ch === '(') d++; if (ch === ')') d = Math.max(0, d - 1); if (ch === ',' && !d) { out.push(cur); cur = ''; } else cur += ch; });
+  out.push(cur); return out.map(function (x) { return x.trim(); }).filter(String);
+}
+function itemList_(pid) {
+  if (!ITEM_CACHE_) { ITEM_CACHE_ = {}; read_('products').forEach(function (p) { ITEM_CACHE_[p.id] = splitItems_(p.items); }); }
+  return ITEM_CACHE_[pid] || [];
+}
+// ชื่อที่ต่างกันมากเกินกว่าจะเดาได้: ชี้ไปที่ต้นชื่อในชีต products
+var ITEM_ALIAS_ = { P07: { 'เห็ดแปรรูป': 'แปรรูป' }, P10: { 'เสื้อผ้าสำเร็จรูป': 'เสื้อผ้าและเครื่องแต่งกาย' }, P14: { 'เสื้อผ้าสำเร็จรูป': 'เสื้อผ้าและเครื่องแต่งกาย' },
+  P11: { 'ต้นว่าน (ไม้กระถาง)': 'ต้นว่านอุษาลำภู', 'ดอกว่าน (ตัดดอก)': 'ดอกว่านอุษาลำภู' }, P12: { 'เครื่องสำอางจากกาแฟ': 'ผลิตภัณฑ์เครื่องสำอาง' } };
+function canonItem_(pid, name) {
+  var n = String(name || '').trim(), a = squash_(n); if (!a) return n;
+  var al = (ITEM_ALIAS_[pid] || {})[n]; if (al) { var hit = itemList_(pid).filter(function (it) { return squash_(it).indexOf(squash_(al)) === 0; })[0]; if (hit) return hit; }
+  var best = '', score = 0;
+  itemList_(pid).forEach(function (it) {
+    var b = squash_(it), sc;
+    if (a === b) sc = 2;
+    else if (Math.min(a.length, b.length) >= 4 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) sc = 1.5 - Math.abs(a.length - b.length) / 100;
+    else { var g = function (s) { var o = {}; for (var i = 0; i < s.length - 1; i++) o[s.substr(i, 2)] = 1; return o; }, x = g(a), y = g(b), m = 0, t = 0;
+      Object.keys(x).forEach(function (k) { t++; if (y[k]) m++; }); Object.keys(y).forEach(function (k) { if (!x[k]) t++; }); sc = t ? m / t : 0; }
+    if (sc > score) { score = sc; best = it; }
+  });
+  return score >= 0.5 ? best : n;
 }
 
 /* รหัสกลุ่ม: เก็บเฉพาะค่า SHA-256 (มี pepper ใน Script properties) */
@@ -245,10 +334,13 @@ function isAdmin_(pin) {
   if (a.length >= 4 && String(pin).trim() === a) return true;
   fail_('admin'); return false;
 }
+/* ตรวจรหัสแอดมินครั้งเดียวต่อคำขอ (กันนับรหัสผิดซ้ำหลายครั้งในคำขอเดียว) */
+var ADMIN_OK_ = {};
+function adminOk_(pin) { if (!pin) return false; if (!(pin in ADMIN_OK_)) ADMIN_OK_[pin] = isAdmin_(pin); return ADMIN_OK_[pin]; }
 function requireAdmin_(pin) { if (!isAdmin_(pin)) throw new Error('รหัสผู้ดูแลระบบไม่ถูกต้อง'); }
 function checkPin_(farmId, pin, admin) {
   if (!farmId) return;
-  if (admin && isAdmin_(admin)) return;
+  if (adminOk_(admin)) return;
   var p = read_('farm_pins').filter(function (x) { return x.farm_id === farmId; })[0];
   if (!p || !p.pin_hash) return;
   guard_('pin:' + farmId);
@@ -305,6 +397,26 @@ function adminSetPin() {
   if (!FARM_ID) throw new Error('ใส่ FARM_ID ก่อนกด Run');
   if (PIN && !/^\d{4,6}$/.test(PIN)) throw new Error('PIN ต้องเป็นตัวเลข 4–6 หลัก');
   writePin_(FARM_ID, PIN);
+}
+/* ช่องที่เปลี่ยน: { field: [เดิม, ใหม่] } · costs แยกรายช่องเป็น "costs.s1" · ไม่เก็บเบอร์โทรและช่องที่ระบบคำนวณเอง */
+var DIFF_SKIP = ['id', 'phone', 'calc', 'edits', 'created_at', 'updated_at', 'review', 'review_by', 'review_at', 'review_note', 'via', 'rev_manual', 'cost_notes', 'rounds_detail'];
+function diff_(a, b) {
+  var out = {}, norm = function (v) { if (v == null) return ''; if (typeof v === 'object') return JSON.stringify(v); return String(v).trim(); };
+  Object.keys(b).forEach(function (k) {
+    if (DIFF_SKIP.indexOf(k) >= 0) return;
+    if (k === 'costs') {
+      var x = parseJSON_(a[k], {}), y = parseJSON_(b[k], {});
+      Object.keys(Object.assign({}, x, y)).forEach(function (c) { if (norm(x[c]) !== norm(y[c])) out['costs.' + c] = [norm(x[c]), norm(y[c])]; });
+      return;
+    }
+    if (norm(a[k]) !== norm(b[k])) out[k] = [norm(a[k]), norm(b[k])];
+  });
+  return out;
+}
+function history_(farm) {
+  if (!farm) return [];
+  return read_('audit_log').filter(function (r) { return String(r.farm_id) === farm && r.table === 'monthly'; })
+    .slice(-300).map(function (r) { return { time: r.time, action: r.action, id: r.id, who: r.reporter, detail: parseJSON_(r.detail, { sum: r.detail }) }; });
 }
 function log_(action, table, id, farm, who, detail) {
   var sh = ss_().getSheetByName('audit_log'); if (sh) sh.appendRow([new Date().toISOString(), action, table, id, farm || '', who || '', detail || '']);

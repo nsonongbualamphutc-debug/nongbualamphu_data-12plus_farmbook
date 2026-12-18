@@ -587,6 +587,8 @@ const PAL = ['#B8326C', '#E0598F', '#F5B8CF', '#B8862B', '#EBD39C', '#6E1A3F', '
 const card = p => 'assets/img/products/card-' + String(p.n).padStart(2, '0') + '.webp';
 /* ไอคอน 3 มิติประจำสินค้า (assets/img/products/p3d-XX.webp) · ถ้ายังไม่มีไฟล์ ใช้ภาพการ์ดตัดวงกลมแทน */
 const pic = (p, cls) => `<img class="pi ${cls || ''}" src="assets/img/products/p3d-${String(p.n).padStart(2, '0')}.webp" alt="" loading="lazy" onerror="this.onerror=null;this.src='${card(p)}';this.classList.add('fb')">`;
+/* ประมาณการเดือนหน้าของเดือนล่าสุด รวมแยกตามหน่วย (ผลิตภัณฑ์ย่อยอาจใช้คนละหน่วย เช่น กก. กับ ถุง ห้ามบวกรวมกัน) */
+const fcByUnit = (rs, def) => { const last = Math.max(0, ...rs.map(x => +x.month)), u = {}; rs.filter(r => +r.month === last).forEach(r => { const k = r.unit || def; u[k] = (u[k] || 0) + num(r.forecast_qty); }); const t = Object.entries(u).filter(x => x[1]); return t.length ? t.map(([k, v]) => fmt(v) + ' ' + esc(k)).join(' · ') : '0 ' + esc(def); };
 const kic = k => `<img class="ki" src="assets/img/scenes/k3d-${k}.webp" alt="" onerror="this.remove()">`;
 const FB2 = "this.onerror=null;this.src=this.dataset.kv";
 const css = v => { const d = document.createElement('i'); d.style.color = 'var(' + v + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
@@ -737,7 +739,7 @@ function deepHTML(pr, a, rs) {
     <div class="card rv dcard" style="--i:1"><h3>รายได้แยกตามผลิตภัณฑ์</h3><p class="muted">แปรรูปแบบไหนทำเงินมากที่สุด</p><div class="ch" style="height:200px"><canvas id="cLines"></canvas></div>
       <div class="lrow">${L.slice(0, 4).map((x, i) => `<span><i style="background:${[T.a, T.b, hexA(T.a, .55), hexA(T.b, .55)][i]}"></i>${esc(x[0])}<b>${fmt(x[1] / Lt * 100, 0)}%</b></span>`).join('') || '<span class="muted">ยังไม่มีข้อมูลการขาย</span>'}</div></div>
     <div class="card rv dcard" style="--i:2"><h3>เสียงจากผู้ผลิต</h3><p class="muted">ปัญหาที่กลุ่มแจ้งเข้ามา · ยิ่งใหญ่ยิ่งพบบ่อย</p><div class="cloud">${pb.length ? pb.map(([k, v], i) => `<span style="--s:${(.85 + v / pmx * .9).toFixed(2)};--d:${i * 60}ms" data-tip="<div class='t'>${esc(k)}</div><div class='r'><span>แจ้งเข้ามา</span><b>${v} ครั้ง</b></span></div>">${esc(k)} <b>${v}</b></span>`).join('') : '<div class="ok">✓ ยังไม่มีกลุ่มแจ้งปัญหา</div>'}</div>
-      <div class="fc"><span>พร้อมขายเดือนหน้า</span><b>${fmt(rs.filter(r => +r.month === Math.max(0, ...rs.map(x => +x.month))).reduce((s, r) => s + num(r.forecast_qty), 0))} ${esc(pr.unit)}</b></div></div></div>`;
+      <div class="fc"><span>พร้อมขายเดือนหน้า</span><b>${fcByUnit(rs, pr.unit)}</b></div></div></div>`;
 }
 function deepCharts(pr, a, rs) {
   const T = PTH[pr.id], mo = F.MON.map((_, i) => a.months[i + 1] ? a.months[i + 1].out : 0), mx = Math.max(...mo, 1);
