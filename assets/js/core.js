@@ -209,7 +209,14 @@
     if (i >= 0) arr[i] = rec; else arr.push(rec);
     if (table === 'monthly') computeAll(DB.monthly);
   }
-  function removeLocal(table, id) { DB[table] = DB[table].filter(function (x) { return x.id !== id; }); if (table === 'monthly') computeAll(DB.monthly); }
+  function removeLocal(table, id) {
+    DB[table] = DB[table].filter(function (x) { return x.id !== id; });
+    if (table === 'enterprises') { // ลบกลุ่ม → ข้อมูลทุกอย่างของกลุ่มหายไปด้วย และไม่เติมกลับจากทำเนียบเดิม
+      ['monthly', 'farm_profile', 'product_lines', 'assets'].forEach(function (t) { DB[t] = DB[t].filter(function (x) { return x.farm_id !== id; }); });
+      DB.hidden = DB.hidden || {}; DB.hidden[id] = '-';
+    }
+    if (table === 'monthly' || table === 'enterprises') computeAll(DB.monthly);
+  }
 
   /* บันทึก: action = save|delete, table, record/id, pin */
   function save(table, rec, opt) {

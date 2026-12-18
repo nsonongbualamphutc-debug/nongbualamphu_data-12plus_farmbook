@@ -959,13 +959,25 @@ function renderFarm() {
   var asum = assets().reduce(function (s, a) { return s + F.deprPerRound(a); }, 0);
   h += '<div class="sec">เครื่องมือ & สิ่งปลูกสร้าง<small>ใช้คิดค่าเสื่อม</small></div>' + assets().map(function (a) { return '<button class="li" data-a="' + a.id + '"><span class="ic">' + I.tool + '</span><span><b>' + esc(a.name) + '</b><small>' + money(a.price) + ' บ. · ใช้ได้ ' + fmt(a.life_years) + ' ปี · ' + fmt(a.rounds_per_year) + ' รอบ/ปี</small></span><span class="r">' + money(F.deprPerRound(a)) + '<br><small class="muted" style="font-weight:400;font-family:var(--fb)">บ./รอบ</small></span></button>'; }).join('') + (assets().length ? '<p class="muted" style="font-size:.86rem;margin:4px">ค่าเสื่อมรวม ' + money(asum) + ' บาท ต่อรอบการผลิต</p>' : '') + '<button class="btn soft wide sm" data-aa>' + I.plus + ' เพิ่มเครื่องมือ</button>';
   h += '</div></div>';
+  var ownG = /บัญชีฟาร์ม/.test(f.updated_by || '');
+  h += '<div class="sec">ลบกลุ่ม</div><div class="card">' + (ownG
+    ? '<p class="muted" style="margin:0 0 12px">ลบกลุ่มนี้พร้อมข้อมูลทั้งหมด: ยอดรายเดือน ผลิตภัณฑ์ เครื่องมือ และข้อมูลฟาร์ม รวมถึงยอดที่ส่งเข้าระบบ 12Plus+ ลบแล้วกู้คืนไม่ได้</p><button class="btn danger wide" data-delg>' + I.trash + ' ลบกลุ่มนี้</button>'
+    : '<p class="muted" style="margin:0">กลุ่มนี้อยู่ในทำเนียบเดิมของระบบ 12Plus+ ลบได้ที่ระบบ 12Plus+ เท่านั้น</p>') + '</div>';
   app.innerHTML = '<div class="stack in">' + h + '</div>';
   var lock = function (fn) { return function () { if (guest()) return toast('โหมดทดลอง แก้ไขไม่ได้'); fn.apply(this, arguments); }; };
+  if (ownG) $('[data-delg]', app).onclick = lock(function () { deleteGroup(f, function () { F.setMe({ farm_id: '', guest: false, pin: '' }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.tab = 'home'; ST.stack = []; render(); }); });
   $('[data-ep]', app).onclick = lock(editProfile);
   $('[data-al]', app).onclick = lock(function () { editLine(null, renderFarm); });
   $('[data-aa]', app).onclick = lock(function () { editAsset(null, renderFarm); });
   $$('[data-l]', app).forEach(function (b) { b.onclick = lock(function () { editLine(lines().filter(function (x) { return x.id === b.dataset.l; })[0], renderFarm); }); });
   $$('[data-a]', app).forEach(function (b) { b.onclick = lock(function () { editAsset(assets().filter(function (x) { return x.id === b.dataset.a; })[0], renderFarm); }); });
+}
+function deleteGroup(f, done) {
+  var n = F.db().monthly.filter(function (r) { return r.farm_id === f.id; }).length;
+  confirmBox('ลบกลุ่ม "' + f.name + '"?', 'รหัส ' + f.id + (n ? ' · มียอดรายเดือน ' + n + ' รายการ' : '') + ' ข้อมูลทั้งหมดของกลุ่มจะถูกลบจากชีต ลบแล้วกู้คืนไม่ได้', 'ลบถาวร', function () {
+    F.remove('enterprises', f.id).then(function (r) { toast(r && r.queued ? 'ยังไม่มีเน็ต จะลบเมื่อออนไลน์' : 'ลบกลุ่มแล้ว'); done && done(); })
+      .catch(function (er) { toast('ลบไม่สำเร็จ: ' + (er.message || er)); F.load().then(function () { done && done(); }); });
+  }, true);
 }
 function chipsSel(name, opts, sel, single) { return '<div class="chips" data-cs="' + name + '"' + (single ? ' data-single="1"' : '') + '>' + opts.map(function (o) { return '<button type="button" class="chip" data-v="' + esc(o) + '" aria-pressed="' + ((sel || []).indexOf(o) >= 0) + '">' + esc(o) + '</button>'; }).join('') + '</div>'; }
 function bindChipsSel(root) { $$('[data-cs]', root).forEach(function (g) { $$('.chip', g).forEach(function (c) { c.onclick = function () { if (g.dataset.single) $$('.chip', g).forEach(function (x) { x.setAttribute('aria-pressed', x === c); }); else c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); }; }); }); }

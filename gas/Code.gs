@@ -40,6 +40,8 @@ var TABLES = {
   audit_log: ['time', 'action', 'table', 'id', 'farm_id', 'reporter', 'detail']
 };
 var REPORTS_COLS = ['id', 'enterprise_id', 'product_id', 'period', 'year', 'month', 'item', 'quantity', 'unit', 'revenue', 'forecast_next', 'note', 'reporter', 'updated_at', 'source', 'edited_by'];
+/** ช่วงทดลอง/นำเสนอ: ลบกลุ่ม (ที่ลงทะเบียนผ่านบัญชีฟาร์ม) ได้โดยไม่ต้องใส่รหัสใด ๆ · ใช้งานจริงให้เปลี่ยนเป็น false (ต้องเป็นผู้ดูแลระบบจึงลบได้) */
+var OPEN_GROUP_DELETE = true;
 var SHARED = ['enterprises', 'reports', 'items']; // ชีตของระบบ 12Plus+ เดิม: ห้ามจัดรูปแบบหรือเรียงคอลัมน์ใหม่
 var PUBLIC = ['enterprises', 'farm_profile', 'product_lines', 'assets', 'monthly'];
 var WRITABLE = ['enterprises', 'farm_profile', 'product_lines', 'assets', 'monthly'];
@@ -153,12 +155,13 @@ function doPost(e) {
     }
     if (b.action === 'delete') {
       var row = find_(t, b.id); if (!row) return json_({ ok: true });
-      if (t === 'enterprises') { requireAdmin_(b.admin); ownGroup_(b.id); } // ลบกลุ่มได้เฉพาะแอดมิน และเฉพาะกลุ่มที่ลงทะเบียนผ่านบัญชีฟาร์ม
+      if (t === 'enterprises') { if (!OPEN_GROUP_DELETE) requireAdmin_(b.admin); ownGroup_(b.id); } // ลบกลุ่มได้เฉพาะแอดมิน และเฉพาะกลุ่มที่ลงทะเบียนผ่านบัญชีฟาร์ม
       else checkPin_(row.farm_id, b.pin, b.admin);
       remove_(t, b.id);
-      if (t === 'enterprises') { writePin_(b.id, ''); hide_(b.id, '-'); }
+      var purged = '';
+      if (t === 'enterprises') { purged = purgeGroup_(b.id); writePin_(b.id, ''); hide_(b.id, '-'); }
       if (t === 'monthly') { var own = find_('reports', 'R-' + b.id); if (own && own.source === 'farmbook') remove_('reports', own.id); } // เจ้าหน้าที่แก้แล้ว (staff) เก็บไว้
-      log_('delete', t, b.id, row.farm_id || b.id, '', '');
+      log_('delete', t, b.id, row.farm_id || b.id, adminOk_(b.admin) ? 'ผู้ดูแลระบบ' : '', purged);
       return json_({ ok: true });
     }
     throw new Error('ไม่รู้จักคำสั่ง ' + b.action);
@@ -256,8 +259,24 @@ function ownGroup_(id) {
   var e = find_('enterprises', id);
   if (e && String(e.updated_by || '').indexOf('บัญชีฟาร์ม') < 0) throw new Error('กลุ่ม ' + id + ' เป็นกลุ่มของระบบ 12Plus+ ลบหรือรวมได้ที่ระบบนั้นเท่านั้น');
 }
+/** ลบกลุ่มแล้วล้างข้อมูลทั้งหมดของกลุ่มนั้น ไม่ให้แถวค้างในชีต · คืนค่าสรุปจำนวนแถวที่ลบ */
+function purgeGroup_(id) {
+  id = String(id); var out = [];
+  [['monthly', 'farm_id'], ['farm_profile', 'farm_id'], ['product_lines', 'farm_id'], ['assets', 'farm_id'],
+   ['reports', 'enterprise_id'], ['items', 'enterprise_id'], ['certs', 'enterprise_id']].forEach(function (p) {
+    var n = deleteWhere_(p[0], p[1], id); if (n) out.push(p[0] + ' ' + n);
+  });
+  return out.join(', ');
+}
+function deleteWhere_(table, col, val) {
+  var sh = ss_().getSheetByName(table); if (!sh || sh.getLastRow() < 2) return 0;
+  var v = sh.getDataRange().getValues(), ci = v[0].indexOf(col), n = 0; if (ci < 0) return 0;
+  for (var i = v.length - 1; i >= 1; i--) if (String(v[i][ci]) === val) { sh.deleteRow(i + 1); n++; } // ลบจากล่างขึ้นบน แถวจะไม่เลื่อนทับกัน
+  return n;
+}
 function nextEnterpriseId_() {
-  var n = read_('enterprises').filter(function (e) { return /^E\d{4}$/.test(e.id); }).map(function (e) { return +String(e.id).slice(1); }).reduce(function (a, b) { return Math.max(a, b); }, 40) + 1; // E0001–E0040 = ทำเนียบเดิม
+  var n = read_('enterprises').map(function (e) { return e.id; }).concat(Object.keys(hidden_())) // ไม่ใช้รหัสของกลุ่มที่ลบ/รวมไปแล้วซ้ำ
+    .filter(function (id) { return /^E\d{4}$/.test(id); }).map(function (id) { return +String(id).slice(1); }).reduce(function (a, b) { return Math.max(a, b); }, 40) + 1; // E0001–E0040 = ทำเนียบเดิม
   return 'E' + ('000' + n).slice(-4);
 }
 
