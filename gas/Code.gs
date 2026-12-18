@@ -1,5 +1,5 @@
 /**
- * บัญชีฟาร์ม 12Plus+ — Google Apps Script backend
+ * บัญชีข้อมูลผู้ประกอบการ 12Plus+ — Google Apps Script backend
  * ใช้ Google Sheet ตัวเดียวกับระบบ 12Plus+ เดิม (อ่าน products / enterprises, เขียน reports ให้ระบบติดตามผลเห็นยอดด้วย)
  *
  * ติดตั้ง (ดูรายละเอียดใน README.md หัวข้อ "เชื่อมกับ Google Sheet 12Plus+")
@@ -19,7 +19,7 @@
  * - ยอดรายเดือนส่งเข้า reports พร้อม source = farmbook · ถ้าเดือนนั้นเจ้าหน้าที่บันทึกไว้แล้ว (source = staff) จะไม่ทับ
  *   ถ้าเป็นยอดจากเว็บแจ้งยอดขาย/เพิ่มแบบไม่ล็อกอิน (easy/open) ของกลุ่ม+สินค้า+เดือนเดียวกัน จะแทนที่ เพื่อไม่ให้นับซ้ำ
  *
- * กันซ้ำ: ชื่อกลุ่มซ้ำในสินค้าเดียวกัน · รายงานเดือนซ้ำ (กลุ่ม+ผลิตภัณฑ์+ปี+เดือน) · โปรไฟล์ฟาร์ม 1 แถวต่อกลุ่ม
+ * กันซ้ำ: ชื่อกลุ่มซ้ำในสินค้าเดียวกัน · รายงานเดือนซ้ำ (กลุ่ม+ผลิตภัณฑ์+ปี+เดือน) · โปรไฟล์ผู้ประกอบการ 1 แถวต่อกลุ่ม
  * กันเดารหัส: ผิด 5 ครั้ง ล็อก 15 นาที
  */
 
@@ -40,7 +40,7 @@ var TABLES = {
   audit_log: ['time', 'action', 'table', 'id', 'farm_id', 'reporter', 'detail']
 };
 var REPORTS_COLS = ['id', 'enterprise_id', 'product_id', 'period', 'year', 'month', 'item', 'quantity', 'unit', 'revenue', 'forecast_next', 'note', 'reporter', 'updated_at', 'source', 'edited_by'];
-/** ช่วงทดลอง/นำเสนอ: ลบกลุ่ม (ที่ลงทะเบียนผ่านบัญชีฟาร์ม) ได้โดยไม่ต้องใส่รหัสใด ๆ · ใช้งานจริงให้เปลี่ยนเป็น false (ต้องเป็นผู้ดูแลระบบจึงลบได้) */
+/** ช่วงทดลอง/นำเสนอ: ลบกลุ่ม (ที่ลงทะเบียนผ่านบัญชีข้อมูลผู้ประกอบการ) ได้โดยไม่ต้องใส่รหัสใด ๆ · ใช้งานจริงให้เปลี่ยนเป็น false (ต้องเป็นผู้ดูแลระบบจึงลบได้) */
 var OPEN_GROUP_DELETE = true;
 var SHARED = ['enterprises', 'reports', 'items']; // ชีตของระบบ 12Plus+ เดิม: ห้ามจัดรูปแบบหรือเรียงคอลัมน์ใหม่
 var PUBLIC = ['enterprises', 'farm_profile', 'product_lines', 'assets', 'monthly'];
@@ -133,7 +133,7 @@ function doPost(e) {
     if (b.action === 'save') {
       var rec = b.record || {};
       var farmId = t === 'enterprises' ? rec.id : rec.farm_id;
-      // กลุ่มเดิมในชีต enterprises เป็นของระบบ 12Plus+ (แก้ด้วย PIN ที่นั่น) · บัญชีฟาร์มเพิ่มกลุ่มใหม่ได้อย่างเดียว
+      // กลุ่มเดิมในชีต enterprises เป็นของระบบ 12Plus+ (แก้ด้วย PIN ที่นั่น) · บัญชีข้อมูลผู้ประกอบการเพิ่มกลุ่มใหม่ได้อย่างเดียว
       if (t === 'enterprises' && exists_('enterprises', rec.id)) throw new Error('แก้ข้อมูลกลุ่มเดิมได้ที่ระบบ 12Plus+ เท่านั้น');
       if (t !== 'enterprises') checkPin_(farmId, b.pin, b.admin);
       if (t !== 'enterprises' && !exists_('enterprises', farmId)) throw new Error('ไม่พบกลุ่มนี้ในระบบ 12Plus+ (อาจถูกรวมหรือลบไปแล้ว)');
@@ -155,7 +155,7 @@ function doPost(e) {
     }
     if (b.action === 'delete') {
       var row = find_(t, b.id); if (!row) return json_({ ok: true });
-      if (t === 'enterprises') { if (!OPEN_GROUP_DELETE) requireAdmin_(b.admin); ownGroup_(b.id); } // ลบกลุ่มได้เฉพาะแอดมิน และเฉพาะกลุ่มที่ลงทะเบียนผ่านบัญชีฟาร์ม
+      if (t === 'enterprises') { if (!OPEN_GROUP_DELETE) requireAdmin_(b.admin); ownGroup_(b.id); } // ลบกลุ่มได้เฉพาะแอดมิน และเฉพาะกลุ่มที่ลงทะเบียนผ่านบัญชีข้อมูลผู้ประกอบการ
       else checkPin_(row.farm_id, b.pin, b.admin);
       remove_(t, b.id);
       var purged = '';
@@ -202,10 +202,10 @@ function upsert_(table, rec) {
 }
 function find_(table, id) { return read_(table).filter(function (r) { return String(r.id) === String(id); })[0]; }
 /* ---------- ส่งข้อมูลกลุ่ม/ผลิตภัณฑ์เข้าชีตของระบบ 12Plus+ ----------
- * เขียนช่องหนึ่งเมื่อ (ก) ช่องนั้นว่าง หรือ (ข) ยังเป็นค่าที่บัญชีฟาร์มเคยเขียนไว้ครั้งก่อน (เก็บใน synced)
+ * เขียนช่องหนึ่งเมื่อ (ก) ช่องนั้นว่าง หรือ (ข) ยังเป็นค่าที่บัญชีข้อมูลผู้ประกอบการเคยเขียนไว้ครั้งก่อน (เก็บใน synced)
  * ถ้าค่าในชีตไม่ใช่ทั้งสองแบบ แปลว่าเจ้าหน้าที่แก้ในระบบ 12Plus+ แล้ว → ไม่ทับ
  * ไม่แตะ: ช่องสรุป (processed_products, standards, certified_products), ผู้กรอก/ผู้แก้ (reporter_*, edited_by),
- *         ต้นทุน items.cost_* (ระบบ 12Plus+ คิดต่อรอบการผลิต บัญชีฟาร์มคิดรายเดือน คนละแบบกัน), ช่องทางขาย/มาตรฐาน (รายการตัวเลือกไม่ตรงกัน) */
+ *         ต้นทุน items.cost_* (ระบบ 12Plus+ คิดต่อรอบการผลิต บัญชีข้อมูลผู้ประกอบการคิดรายเดือน คนละแบบกัน), ช่องทางขาย/มาตรฐาน (รายการตัวเลือกไม่ตรงกัน) */
 var ENT_SYNC = ['address', 'phone', 'raw_source', 'highlights', 'method', 'monthly_capacity', 'online_link', 'map_link', 'photo_url'];
 function parseJSON_(v, d) { if (v && typeof v === 'object') return v; try { return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 /** วาง vals ลงแถว row ของชีต table ตามกติกาด้านบน · คืน synced ใหม่ */
@@ -254,10 +254,10 @@ function remove_(table, id) {
   var ids = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues().map(function (r) { return String(r[0]); });
   var row = ids.indexOf(String(id)) + 1; if (row > 1) sh.deleteRow(row);
 }
-/** ลบ/รวมได้เฉพาะกลุ่มที่ลงทะเบียนผ่านบัญชีฟาร์ม · กลุ่มของระบบ 12Plus+ มีผลิตภัณฑ์/การรับรองผูกอยู่ ต้องจัดการที่ระบบนั้น */
+/** ลบ/รวมได้เฉพาะกลุ่มที่ลงทะเบียนผ่านบัญชีข้อมูลผู้ประกอบการ · กลุ่มของระบบ 12Plus+ มีผลิตภัณฑ์/การรับรองผูกอยู่ ต้องจัดการที่ระบบนั้น */
 function ownGroup_(id) {
   var e = find_('enterprises', id);
-  if (e && String(e.updated_by || '').indexOf('บัญชีฟาร์ม') < 0) throw new Error('กลุ่ม ' + id + ' เป็นกลุ่มของระบบ 12Plus+ ลบหรือรวมได้ที่ระบบนั้นเท่านั้น');
+  if (e && !/บัญชีฟาร์ม|บัญชีข้อมูลผู้ประกอบการ/.test(String(e.updated_by || ''))) throw new Error('กลุ่ม ' + id + ' เป็นกลุ่มของระบบ 12Plus+ ลบหรือรวมได้ที่ระบบนั้นเท่านั้น');
 }
 /** ลบกลุ่มแล้วล้างข้อมูลทั้งหมดของกลุ่มนั้น ไม่ให้แถวค้างในชีต · คืนค่าสรุปจำนวนแถวที่ลบ */
 function purgeGroup_(id) {
@@ -282,9 +282,9 @@ function nextEnterpriseId_() {
 
 /* ส่งยอดเข้าตาราง reports ของระบบ 12Plus+ เดิม (ระบบติดตามผล/Dashboard NBLP เห็นอัตโนมัติ) */
 /* กติกากันนับซ้ำ (กลุ่ม + ผลิตภัณฑ์ + ปี + เดือน เดียวกัน):
- *  - แถวของบัญชีฟาร์มเอง (id = R-<monthly id>) → อัปเดต
+ *  - แถวของบัญชีข้อมูลผู้ประกอบการเอง (id = R-<monthly id>) → อัปเดต
  *  - แถวที่เจ้าหน้าที่บันทึก (source = staff หรือว่าง = ข้อมูลเก่าก่อนมีระบบ PIN) → ไม่ทับ ไม่เพิ่มแถว (คืน 'staff')
- *  - แถวจากเว็บแจ้งยอดขาย / เพิ่มแบบไม่ล็อกอิน / บัญชีฟาร์มรายการอื่น (easy, open, farmbook) → ลบแถวนั้น แล้วเขียนของบัญชีฟาร์มแทน
+ *  - แถวจากเว็บแจ้งยอดขาย / เพิ่มแบบไม่ล็อกอิน / บัญชีข้อมูลผู้ประกอบการรายการอื่น (easy, open, farmbook) → ลบแถวนั้น แล้วเขียนของบัญชีข้อมูลผู้ประกอบการแทน
  * คืน 'ok' | 'staff' */
 function mirrorReport_(r) {
   var sh = ss_().getSheetByName('reports'); if (!sh) return 'ok';
@@ -306,8 +306,8 @@ function mirrorReport_(r) {
 }
 
 /* ---------- ชื่อผลิตภัณฑ์ย่อย ----------
- * บัญชีฟาร์มกับระบบ 12Plus+ สะกดชื่อผลิตภัณฑ์ย่อยต่างกัน (เช่น "กล้วยผลสด" กับ "ผลสด", "ผ้าพันคอ/ผ้าคลุมไหล่" กับ "ผ้าพันคอ/ ผ้าคลุมไหล่")
- * ถ้าไม่จับคู่ ยอดเดือนเดียวกันจากเว็บแจ้งยอดขายกับบัญชีฟาร์มจะไม่ถูกมองว่าเป็นรายการเดียวกัน แล้วแดชบอร์ดนับยอด/ประมาณการซ้ำ
+ * บัญชีข้อมูลผู้ประกอบการกับระบบ 12Plus+ สะกดชื่อผลิตภัณฑ์ย่อยต่างกัน (เช่น "กล้วยผลสด" กับ "ผลสด", "ผ้าพันคอ/ผ้าคลุมไหล่" กับ "ผ้าพันคอ/ ผ้าคลุมไหล่")
+ * ถ้าไม่จับคู่ ยอดเดือนเดียวกันจากเว็บแจ้งยอดขายกับบัญชีข้อมูลผู้ประกอบการจะไม่ถูกมองว่าเป็นรายการเดียวกัน แล้วแดชบอร์ดนับยอด/ประมาณการซ้ำ
  * canonItem_ คืนชื่อตามคอลัมน์ items ของชีต products ที่ใกล้ที่สุด ถ้าไม่ใกล้พอ คืนชื่อเดิม */
 var ITEM_CACHE_ = null;
 function squash_(s) { return String(s || '').toLowerCase().replace(/[\s\u200b.,\-–_/()"'“”]+/g, ''); }

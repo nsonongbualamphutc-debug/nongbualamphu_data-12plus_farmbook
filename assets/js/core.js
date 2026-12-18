@@ -1,5 +1,5 @@
 /* =====================================================================
-   บัญชีฟาร์ม 12Plus+ · core.js (ใช้ร่วมกันระหว่าง index.html และ summary.html)
+   บัญชีข้อมูลผู้ประกอบการ 12Plus+ · core.js (ใช้ร่วมกันระหว่าง index.html และ summary.html)
    - รายการสินค้า 14 รายการ + แม่แบบต้นทุนของแต่ละสินค้า
    - สูตรคำนวณ ต้นทุนต่อหน่วย / จุดคุ้มทุน / กำไร (ตามแบบถอดบทเรียน สนง.ตรวจบัญชีสหกรณ์)
    - ชั้นเชื่อมข้อมูล Google Apps Script + โหมดสาธิต (เก็บในเครื่อง)
@@ -113,7 +113,7 @@
   function varTotal(r) { var t = 0, c = r.costs || {}; Object.keys(c).forEach(function (k) { t += num(c[k]); }); (r.other_costs || []).forEach(function (o) { t += num(o.amount); }); return t; }
   function fixedTotal(r) { var t = 0; (r.fixed_items || []).forEach(function (f) { t += num(f.amount); }); return num(r.rounds) > 0 ? t * num(r.rounds) : 0; }
 
-  /* คำนวณทั้งชุดของ ฟาร์ม×สินค้าย่อย เรียงตามเดือน (ยกต้นทุนข้ามเดือน) */
+  /* คำนวณทั้งชุดของ ผู้ประกอบการ×สินค้าย่อย เรียงตามเดือน (ยกต้นทุนข้ามเดือน) */
   function computeSeries(list) {
     var rs = list.slice().sort(function (a, b) { return ym(a) - ym(b); });
     var carryV = 0, carryF = 0, lastUnit = null, lastVarUnit = null, lastPrice = null;
@@ -153,7 +153,7 @@
     Object.keys(g).forEach(function (k) { computeSeries(g[k]); });
     return monthly;
   }
-  /* คำนวณรายการเดียว (ใช้ตอนกรอก) โดยดูประวัติเดิมของฟาร์มเดียวกัน */
+  /* คำนวณรายการเดียว (ใช้ตอนกรอก) โดยดูประวัติเดิมของผู้ประกอบการรายเดียวกัน */
   function previewCalc(rec, all) {
     var others = all.filter(function (r) { return r.farm_id === rec.farm_id && r.line === rec.line && r.id !== rec.id; });
     var rs = computeSeries(others.concat([rec]));

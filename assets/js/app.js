@@ -1,4 +1,4 @@
-/* บัญชีฟาร์ม 12Plus+ · app.js — ใช้ร่วมกันทั้งหน้ามือถือ (index.html) และหน้าคอม (desktop.html) */
+/* บัญชีข้อมูลผู้ประกอบการ 12Plus+ · app.js — ใช้ร่วมกันทั้งหน้ามือถือ (index.html) และหน้าคอม (desktop.html) */
 
 {
 'use strict';
@@ -187,15 +187,18 @@ function render() {
 
 /* ---------- บัญชี / ออกจากระบบ ---------- */
 function accountSheet() {
-  var f = farm(), p = P(), m0 = me(), q = F.queueSize();
+  var f = farm(), m0 = me(), q = F.queueSize();
+  if (!f) { F.setMe({ farm_id: '', guest: false }); ST.stack = []; render(); return toast('ยังไม่ได้เลือกกลุ่ม หรือกลุ่มนี้ถูกลบแล้ว'); } // กลุ่มถูกลบจากเครื่องอื่น
+  var p = P();
   openSheet('<div class="sh-h"><h2 id="sheetTitle">บัญชีของฉัน</h2><button class="ib" data-close aria-label="ปิด">✕</button></div>'
     + '<div class="acc"><img src="' + p.icon + '" alt=""><div style="flex:1;line-height:1.3"><b style="font-family:var(--fh);font-size:1.1rem">' + esc(f.name) + '</b><div style="opacity:.9;font-size:.86rem">' + esc(p.name) + ' · อ.' + esc(f.district || '-') + '</div><div style="opacity:.9;font-size:.86rem">' + I.user + ' ' + esc(m0.reporter || '-') + ' ' + esc(m0.phone || '') + '</div></div></div>'
     + '<div class="menu" style="margin-top:14px">'
-    + '<button class="li" data-a="farm"><span class="ic">' + I.shop + '</span><span><b>ข้อมูลฟาร์มของฉัน</b><small>โปรไฟล์ ผลิตภัณฑ์ เครื่องมือ</small></span><span class="r">' + I.right + '</span></button>'
+    + '<button class="li" data-a="farm"><span class="ic">' + I.shop + '</span><span><b>ข้อมูลผู้ประกอบการของฉัน</b><small>โปรไฟล์ ผลิตภัณฑ์ เครื่องมือ</small></span><span class="r">' + I.right + '</span></button>'
     + '<button class="li" data-a="sync"><span class="ic">' + I.sync + '</span><span><b>การส่งข้อมูล</b><small>' + (F.DEMO ? 'โหมดสาธิต เก็บในเครื่องนี้' : q ? 'รอส่ง ' + q + ' รายการ · แตะเพื่อส่งเลย' : 'ส่งครบแล้ว') + '</small></span><span class="r">' + I.right + '</span></button>'
     + '<button class="li" data-a="sum"><span class="ic">' + I.chart + '</span><span><b>ภาพรวมทั้งจังหวัด</b><small>แดชบอร์ดสรุปผล 14 สินค้า</small></span><span class="r">' + I.right + '</span></button>'
-    + '<button class="li" data-a="switch"><span class="ic">' + I.swap + '</span><span><b>เปลี่ยนกลุ่ม/ฟาร์ม</b><small>สำหรับผู้กรอกหลายกลุ่ม</small></span><span class="r">' + I.right + '</span></button>'
-    + '</div><button class="btn danger wide" data-a="out" style="margin-top:8px">' + I.logout + ' ออกจากระบบ</button>', function (r) {
+    + '<button class="li" data-a="switch"><span class="ic">' + I.swap + '</span><span><b>เปลี่ยนกลุ่ม/ผู้ประกอบการ</b><small>สำหรับผู้กรอกหลายกลุ่ม</small></span><span class="r">' + I.right + '</span></button>'
+    + '</div><button class="btn danger wide" data-a="out" style="margin-top:8px">' + I.logout + ' ออกจากระบบ</button>'
+    + (!guest() && /บัญชีฟาร์ม|บัญชีข้อมูลผู้ประกอบการ/.test(f.updated_by || '') ? '<button class="btn wide" data-a="del" style="margin-top:10px;background:var(--bad);border-color:var(--bad);color:#fff">' + I.trash + ' ลบบัญชี</button><p class="muted" style="font-size:.8rem;margin:6px 2px 0;text-align:center">ลบกลุ่มนี้และข้อมูลทั้งหมดของกลุ่ม กู้คืนไม่ได้</p>' : ''), function (r) {
       $('[data-close]', r).onclick = closeSheet;
       $$('[data-a]', r).forEach(function (b) {
         b.onclick = function () {
@@ -204,6 +207,7 @@ function accountSheet() {
           if (a === 'sync') { closeSheet(); if (F.DEMO) toast('โหมดสาธิต: ข้อมูลอยู่ในเครื่องนี้'); else F.flushQueue().then(function (n) { var rj = F.rejected(); toast((n ? 'ส่งแล้ว ' + n + ' รายการ' : 'ไม่มีรายการค้างส่ง') + (rj.length ? ' · ส่งไม่ผ่าน ' + rj.length + ' รายการ: ' + rj[rj.length - 1].error : '')); paintTop(); }); }
           if (a === 'sum') location.href = 'summary.html' + (F.DEMO ? '?demo=1' : '') + '#p' + P().n;
           if (a === 'switch') { closeSheet(); confirmBox('เปลี่ยนกลุ่ม?', 'ข้อมูลที่ส่งแล้วไม่หาย ชื่อผู้กรอกยังจำไว้', 'เปลี่ยนกลุ่ม', function () { F.setMe({ farm_id: '', guest: false }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.tab = 'home'; ST.stack = []; render(); }, false, 'assets/img/mascot/kk-calc.webp'); }
+          if (a === 'del') { closeSheet(); deleteGroup(f, function () { F.setMe({ farm_id: '', guest: false, pin: '' }); ST.ob = { step: 1, cat: 'all', q: '' }; ST.tab = 'home'; ST.stack = []; render(); }); }
           if (a === 'out') { closeSheet(); confirmBox('ออกจากระบบ?', 'เครื่องนี้จะลืมกลุ่มและชื่อผู้กรอก ข้อมูลที่บันทึกแล้วยังอยู่ครบ', 'ออกจากระบบ', logout, true, 'assets/img/mascot/kk-welcome.webp'); }
         };
       });
@@ -237,9 +241,9 @@ function renderOnboard() {
     h = '<section class="welcome"><img class="bg" src="assets/img/scenes/summary-hero.webp" alt=""><div class="in">'
       + '<span class="brandpill"><img src="assets/img/brand/seal-s.webp" alt="ตราจังหวัดหนองบัวลำภู"><span>จังหวัดหนองบัวลำภู<small>Nong Bua Lam Phu Province</small></span></span>'
       + '<img class="mas" src="assets/img/mascot/kk-welcome.webp" alt="น้องกาบแก้ว">'
-      + '<div class="wbrand"><i>12 Plus</i><sup>+</sup><span>Farm Ledger · บัญชีฟาร์ม</span></div><h1>เปลี่ยนตัวเลขฟาร์ม<br><em>ให้เป็นกำไรที่มองเห็น</em></h1>'
+      + '<div class="wbrand"><i>12 Plus</i><sup>+</sup><span>Enterprise Ledger · <span style="white-space:nowrap">บัญชีข้อมูลผู้ประกอบการ</span></span></div><h1>เปลี่ยนตัวเลขผู้ประกอบการ<br><em>ให้เป็นกำไรที่มองเห็น</em></h1>'
       + '<p class="lead">ระบบกรอกข้อมูลการผลิตรายเดือนของผู้ผลิตสินค้าอัตลักษณ์ 14 รายการ ระบบคิดต้นทุนต่อหน่วย จุดคุ้มทุน และกำไรให้ทันที พร้อมเทียบกับทั้งจังหวัด</p>'
-      + '<div class="wstats"><div><b class="num" data-count="14">14</b><span>สินค้าอัตลักษณ์</span></div><div><b class="num" data-count="' + ps.groups + '">' + ps.groups + '</b><span>กลุ่ม/ฟาร์ม</span></div><div><b class="num" data-count="' + ps.rev + '" data-short="1">' + F.short(ps.rev) + '</b><span>ยอดขายรวม (บาท)</span></div></div>'
+      + '<div class="wstats"><div><b class="num" data-count="14">14</b><span>สินค้าอัตลักษณ์</span></div><div><b class="num" data-count="' + ps.groups + '">' + ps.groups + '</b><span>กลุ่ม/ผู้ประกอบการ</span></div><div><b class="num" data-count="' + ps.rev + '" data-short="1">' + F.short(ps.rev) + '</b><span>ยอดขายรวม (บาท)</span></div></div>'
       + '<div class="acts"><button class="btn gold wide" data-start>' + I.edit + ' เริ่มกรอกข้อมูล ' + I.right + '</button><a class="btn glass wide" href="summary.html' + (F.DEMO ? '?demo=1' : '') + '">' + I.chart + ' เข้าสู่แดชบอร์ด</a><button class="btn glass wide" data-try style="grid-column:1/-1;min-height:46px;font-size:.95rem">' + I.flask + ' ทดลองดูตัวอย่างก่อน</button></div>'
       + '<div class="feat"><div><b>' + I.edit + '</b>กรอกง่าย<br>ทีละข้อ</div><div><b>' + I.calc + '</b>คิดต้นทุน<br>ให้อัตโนมัติ</div><div><b>' + I.chart + '</b>เทียบกับ<br>ทั้งจังหวัด</div><div><b>' + I.flask + '</b>จำลอง<br>สถานการณ์</div></div>'
       + '</div></section>';
@@ -258,18 +262,18 @@ function renderOnboard() {
     var p = F.prod(o.pid), all = DBx().enterprises.filter(function (e) { return e.product_id === o.pid; });
     var dists = {}; all.forEach(function (e) { dists[e.district] = (dists[e.district] || 0) + 1; });
     var shown = all.filter(function (e) { return (!o.d || e.district === o.d) && (!o.q2 || (e.name + e.district).indexOf(o.q2) >= 0); }).sort(function (a, b) { return (a.district || '').localeCompare(b.district || '', 'th') || a.name.localeCompare(b.name, 'th'); });
-    h = head(2) + '<div class="obwrap"><div class="gban"><img class="ph" src="' + p.kv + '" alt=""><img class="cut" src="' + p.cut + '" alt=""><div><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">' + esc(p.name) + '</span><h1 style="margin-top:6px">ท่านอยู่กลุ่มไหน</h1><div style="opacity:.9;font-size:.88rem">' + all.length + ' กลุ่ม/ฟาร์มในระบบ</div></div></div>'
+    h = head(2) + '<div class="obwrap"><div class="gban"><img class="ph" src="' + p.kv + '" alt=""><img class="cut" src="' + p.cut + '" alt=""><div><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">' + esc(p.name) + '</span><h1 style="margin-top:6px">ท่านอยู่กลุ่มไหน</h1><div style="opacity:.9;font-size:.88rem">' + all.length + ' กลุ่ม/ผู้ประกอบการในระบบ</div></div></div>'
       + '<div class="search" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="field" id="gq" placeholder="พิมพ์ชื่อกลุ่ม หรือชื่อ-นามสกุล" value="' + esc(o.q2 || '') + '"></div>'
       + '<div class="hscroll" style="margin-top:12px"><button class="chip" data-d="" aria-pressed="' + !o.d + '">ทุกอำเภอ <span class="n">' + all.length + '</span></button>' + Object.keys(dists).sort().map(function (d) { return '<button class="chip" data-d="' + esc(d) + '" aria-pressed="' + (o.d === d) + '">' + esc(d) + ' <span class="n">' + dists[d] + '</span></button>'; }).join('') + '</div>'
-      + '<button class="gitem gnew" data-new style="margin-top:10px"><span class="av" style="background:var(--g1)">' + I.plus + '</span><span><b>ไม่มีชื่อกลุ่มของฉัน</b><small>ลงทะเบียนกลุ่ม/ฟาร์มใหม่ ใช้เวลา 1 นาที</small></span><span class="ch">' + I.right + '</span></button>'
+      + '<button class="gitem gnew" data-new style="margin-top:10px"><span class="av" style="background:var(--g1)">' + I.plus + '</span><span><b>ไม่มีชื่อกลุ่มของฉัน</b><small>ลงทะเบียนกลุ่ม/ผู้ประกอบการใหม่ ใช้เวลา 1 นาที</small></span><span class="ch">' + I.right + '</span></button>'
       + '<div class="in" style="margin-top:4px">' + shown.map(function (e, i) {
         var last = DBx().monthly.filter(function (r) { return r.farm_id === e.id; }).sort(function (a, b) { return F.ym(b) - F.ym(a); })[0];
         return '<button class="gitem" data-gid="' + e.id + '" style="--i:' + Math.min(i, 12) + '"><span class="av" style="background:' + colorOf(e.id) + '">' + esc(initials(e.name)) + '</span><span><b>' + esc(e.name) + '</b><small>' + I.map.replace('class="i"', 'class="i" style="width:14px;height:14px;vertical-align:-2px"') + ' อ.' + esc(e.district || '-') + ' · ' + (last ? '<span style="color:var(--good)">รายงานล่าสุด ' + F.MON[last.month - 1] + ' ' + last.year + '</span>' : 'ยังไม่เคยรายงาน') + '</small></span><span class="ch">' + I.right + '</span></button>';
       }).join('') + '</div>' + (shown.length ? '' : '<p class="muted" style="text-align:center">ไม่พบชื่อที่ค้นหา</p>') + '</div>';
   } else if (o.step === 3) {
     var pp = F.prod(o.pid), ng = o.ng = o.ng || { type: '', d: '' };
-    h = head(2) + '<div class="obwrap"><div class="speech"><img src="assets/img/mascot/kk-calc.webp" alt=""><div class="bub"><h1>ลงทะเบียนกลุ่ม/ฟาร์มใหม่</h1><p>' + esc(pp.name) + ' · เจ้าหน้าที่จะตรวจสอบภายหลัง</p></div></div><div class="card">'
-      + '<label class="lbl" for="ngn">ชื่อกลุ่ม / ชื่อฟาร์ม / ชื่อเกษตรกร<span class="req">*</span></label><input class="field" id="ngn" autocomplete="organization" value="' + esc(ng.name || '') + '">'
+    h = head(2) + '<div class="obwrap"><div class="speech"><img src="assets/img/mascot/kk-calc.webp" alt=""><div class="bub"><h1>ลงทะเบียนกลุ่ม/ผู้ประกอบการใหม่</h1><p>' + esc(pp.name) + ' · เจ้าหน้าที่จะตรวจสอบภายหลัง</p></div></div><div class="card">'
+      + '<label class="lbl" for="ngn">ชื่อกลุ่ม / ชื่อกิจการ / ชื่อผู้ประกอบการ<span class="req">*</span></label><input class="field" id="ngn" autocomplete="organization" value="' + esc(ng.name || '') + '">'
       + '<label class="lbl">ประเภท<span class="req">*</span></label><div class="chips" id="ngt">' + F.ORG_TYPES.map(function (d) { return '<button class="chip" data-t="' + d + '" aria-pressed="' + (ng.type === d) + '">' + d + '</button>'; }).join('') + '</div>'
       + '<label class="lbl">อำเภอ<span class="req">*</span></label><div class="chips" id="ngd">' + F.DISTRICTS.map(function (d) { return '<button class="chip" data-dd="' + d + '" aria-pressed="' + (ng.d === d) + '">' + d + '</button>'; }).join('') + '</div>'
       + '<label class="lbl" for="nga">ที่อยู่ <small>(บ้านเลขที่ หมู่ ตำบล)</small></label><input class="field" id="nga" value="' + esc(ng.addr || '') + '">'
@@ -284,7 +288,7 @@ function renderOnboard() {
       + '<label class="lbl" for="obn">ชื่อ–นามสกุล<span class="req">*</span></label><input class="field" id="obn" autocomplete="name" value="' + esc(m0.reporter || '') + '">'
       + '<label class="lbl" for="obp">เบอร์โทรศัพท์<span class="req">*</span> <small>ให้เจ้าหน้าที่ติดต่อกลับ</small></label><input class="field" id="obp" inputmode="tel" autocomplete="tel" value="' + esc(m0.phone || '') + '">'
       + (e2.has_pin ? '<label class="lbl" for="obk">รหัสกลุ่ม<span class="req">*</span> <small>ขอได้จากเจ้าหน้าที่</small></label><input class="field" id="obk" inputmode="numeric" maxlength="6" type="password" autocomplete="off">' : '')
-      + '<p class="errmsg" id="oberr"></p></div><button class="btn pri wide" data-fin style="margin-top:14px">' + I.check + ' เข้าสู่บัญชีฟาร์ม</button></div>';
+      + '<p class="errmsg" id="oberr"></p></div><button class="btn pri wide" data-fin style="margin-top:14px">' + I.check + ' เข้าสู่บัญชีข้อมูลผู้ประกอบการ</button></div>';
   }
   app.innerHTML = h; countUp(app);
   var bk = $('[data-back]', app); if (bk) bk.onclick = function () { o.step = o.step === 4 ? (o.fromNew ? 3 : 2) : o.step === 3 ? 2 : o.step - 1; renderOnboard(); scrollTo(0, 0); };
@@ -318,7 +322,7 @@ function renderOnboard() {
         $('[data-notsame]', app).onclick = function () { ng2.ok = true; $('[data-addg]', app).click(); };
         buzz(); return;
       }
-      var rec = { product_id: o.pid, district: ng2.d, name: ng2.name, address: ng2.addr, raw_source: ng2.src, monthly_capacity: num(ng2.cap) || '', updated_by: 'ผู้ผลิตลงทะเบียนเอง (บัญชีฟาร์ม)' };
+      var rec = { product_id: o.pid, district: ng2.d, name: ng2.name, address: ng2.addr, raw_source: ng2.src, monthly_capacity: num(ng2.cap) || '', updated_by: 'ผู้ประกอบการลงทะเบียนเอง (บัญชีข้อมูลผู้ประกอบการ)' };
       F.save('enterprises', rec).then(function () {
         F.save('farm_profile', { farm_id: rec.id, org_type: ng2.type, address: ng2.addr, members: num(ng2.mem) || '', area_rai: num(ng2.rai) || '', raw_source: ng2.src, monthly_capacity: num(ng2.cap) || '', capacity_unit: F.prod(o.pid).unit, standards: [], channels: [] });
         o.gid = rec.id; o.fromNew = true; o.step = 4; renderOnboard(); scrollTo(0, 0); toast('ลงทะเบียนกลุ่มแล้ว');
@@ -484,7 +488,7 @@ function badges(rs, sample) {
     [I.tool, 'รู้ทุนเครื่องมือ', 'ลงเครื่องมือแล้ว', sample || assets().length > 0],
     [I.shop, 'ขายหลายทาง', '3 ช่องทางขึ้นไป', Object.keys(ch).length >= 3],
     [I.target, 'ทะลุเป้า', 'กำไรถึงเป้าที่ตั้ง', !!(latest && num(me().goal) && latest._c.profit >= num(me().goal))],
-    [I.shield, 'ฟาร์มครบ 100%', 'ข้อมูลฟาร์มครบ', completeness() >= 100]
+    [I.shield, 'ข้อมูลครบ 100%', 'ข้อมูลผู้ประกอบการครบ', completeness() >= 100]
   ];
 }
 function insights(a, cb, ct, latest, bm, my) {
@@ -878,7 +882,7 @@ function successScreen(r, queued, trial, mirror) {
   var c = r._c || {};
   $('#toast').classList.remove('on'); // ป้ายเตือนจากตอนกรอกไม่ต้องค้างมาหน้านี้
   document.body.classList.remove('wz');
-  app.innerHTML = '<div class="okscreen stack in"><img src="assets/img/mascot/ok-celebrate.webp" alt=""><h1 style="color:var(--p7);font-size:1.9rem">' + (trial ? 'นี่คือผลถ้าบันทึกจริง' : 'บันทึกเรียบร้อย!') + '</h1><p class="muted">' + esc(r.line) + ' · เดือน' + monthName(+r.year, +r.month) + (queued ? '<br><b style="color:var(--gold)">ตอนนี้ไม่มีอินเทอร์เน็ต เก็บไว้ในเครื่องแล้ว จะส่งให้อัตโนมัติ</b>' : '') + (trial ? '<br>โหมดทดลอง ข้อมูลนี้ไม่ได้บันทึก' : '') + (mirror === 'staff' ? '<br><b style="color:var(--p7)">เดือนนี้เจ้าหน้าที่บันทึกยอดขายในระบบ 12Plus+ ไว้แล้ว ยอดในบัญชีฟาร์มเก็บไว้ แต่ไม่ส่งไปทับของเจ้าหน้าที่</b>' : '') + '</p>'
+  app.innerHTML = '<div class="okscreen stack in"><img src="assets/img/mascot/ok-celebrate.webp" alt=""><h1 style="color:var(--p7);font-size:1.9rem">' + (trial ? 'นี่คือผลถ้าบันทึกจริง' : 'บันทึกเรียบร้อย!') + '</h1><p class="muted">' + esc(r.line) + ' · เดือน' + monthName(+r.year, +r.month) + (queued ? '<br><b style="color:var(--gold)">ตอนนี้ไม่มีอินเทอร์เน็ต เก็บไว้ในเครื่องแล้ว จะส่งให้อัตโนมัติ</b>' : '') + (trial ? '<br>โหมดทดลอง ข้อมูลนี้ไม่ได้บันทึก' : '') + (mirror === 'staff' ? '<br><b style="color:var(--p7)">เดือนนี้เจ้าหน้าที่บันทึกยอดขายในระบบ 12Plus+ ไว้แล้ว ยอดในบัญชีข้อมูลผู้ประกอบการเก็บไว้ แต่ไม่ส่งไปทับของเจ้าหน้าที่</b>' : '') + '</p>'
     + (c.sold ? '<div class="eq"><div class="b"><small>รายได้</small><b class="num">' + F.short(c.revenue) + '</b></div><span class="o">−</span><div class="b"><small>ต้นทุน</small><b class="num">' + F.short(c.cogs) + '</b></div><span class="o">=</span><div class="b res ' + plCls(c.profit) + '"><small>' + plLabel(c.profit) + '</small><b class="num">' + F.short(Math.abs(c.profit)) + '</b></div></div>' : '')
     + (trial ? '<button class="btn gold wide" data-reg2>' + I.star + ' ลงทะเบียนกลุ่มของฉัน</button>' : '<button class="btn pri wide" data-h>' + I.chart + ' ดูแดชบอร์ดของฉัน</button>') + '<div class="grid2"><button class="btn" data-again>' + I.plus + ' กรอกสินค้าอื่น</button><button class="btn" data-his>ดูประวัติ</button></div></div>';
   var h = $('[data-h]', app); if (h) h.onclick = function () { ST.year = +r.year; ST.mode = 'real'; go('home'); };
@@ -940,7 +944,7 @@ function recDetail(r) {
 }
 
 /* =====================================================================
-   ฟาร์มของฉัน
+   ข้อมูลผู้ประกอบการ
    ===================================================================== */
 function completeness() {
   var p = profile(), f = farm() || {}, fields = [p.org_type, p.contact, p.phone || me().phone, p.address || f.address, p.members, p.area_rai, p.method, (p.standards || []).length, (p.channels || []).length, p.highlights, p.raw_source, p.monthly_capacity];
@@ -949,9 +953,9 @@ function completeness() {
 }
 function renderFarm() {
   var f = farm(), p = profile(), pr = P(), cp = completeness();
-  var h = '<div class="fban"><img class="ph" src="' + pr.kv + '" alt=""><div><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">' + esc(p.org_type || 'กลุ่ม/ฟาร์ม') + '</span><h2 style="margin-top:6px">' + esc(f.name) + '</h2><div style="opacity:.9;font-size:.88rem">' + esc(pr.name) + ' · อ.' + esc(f.district || '-') + '</div><div style="display:flex;justify-content:space-between;font-size:.84rem;font-weight:600;margin-top:10px"><span>ข้อมูลฟาร์มครบ</span><span>' + cp + '%</span></div><div class="meter"><i style="width:' + cp + '%"></i></div></div></div>';
+  var h = '<div class="fban"><img class="ph" src="' + pr.kv + '" alt=""><div><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">' + esc(p.org_type || 'กลุ่ม/ผู้ประกอบการ') + '</span><h2 style="margin-top:6px">' + esc(f.name) + '</h2><div style="opacity:.9;font-size:.88rem">' + esc(pr.name) + ' · อ.' + esc(f.district || '-') + '</div><div style="display:flex;justify-content:space-between;font-size:.84rem;font-weight:600;margin-top:10px"><span>ข้อมูลผู้ประกอบการครบ</span><span>' + cp + '%</span></div><div class="meter"><i style="width:' + cp + '%"></i></div></div></div>';
   h += '<div class="farmgrid"><div>';
-  h += '<div class="sec">ข้อมูลฟาร์ม/กลุ่ม<small><button class="mini" data-ep>' + I.edit + ' แก้ไข</button></small></div><div class="card">'
+  h += '<div class="sec">ข้อมูลกลุ่ม/ผู้ประกอบการ<small><button class="mini" data-ep>' + I.edit + ' แก้ไข</button></small></div><div class="card">'
     + [['ประเภท', p.org_type], ['ผู้ติดต่อ', p.contact], ['โทร', p.phone || me().phone], ['ที่อยู่', p.address || f.address], ['พิกัด', p.map_link || f.map_link], ['รูปกลุ่ม', (p.photo_url || f.photo_url) ? 'มีแล้ว' : ''], ['สมาชิก', p.members ? p.members + ' คน' : ''], ['พื้นที่ผลิต', p.area_rai ? fmt(p.area_rai) + ' ไร่' : ''], ['แหล่งวัตถุดิบ', p.raw_source], ['กำลังการผลิต/เดือน', p.monthly_capacity ? fmt(p.monthly_capacity) + ' ' + (p.capacity_unit || pr.unit) : ''], ['วิธีการผลิต', p.method], ['มาตรฐานที่ได้รับ', (p.standards || []).join(', ')], ['ช่องทางขาย', (p.channels || []).join(', ')], ['จุดเด่นสินค้า', p.highlights], ['ลิงก์ออนไลน์', p.online_link]]
       .map(function (x) { return '<div class="rv"><span>' + x[0] + '</span><b' + (x[1] ? '' : ' class="muted" style="font-weight:400"') + '>' + esc(x[1] || 'ยังไม่ได้กรอก') + '</b></div>'; }).join('') + '</div>';
   h += '</div><div>';
@@ -959,9 +963,9 @@ function renderFarm() {
   var asum = assets().reduce(function (s, a) { return s + F.deprPerRound(a); }, 0);
   h += '<div class="sec">เครื่องมือ & สิ่งปลูกสร้าง<small>ใช้คิดค่าเสื่อม</small></div>' + assets().map(function (a) { return '<button class="li" data-a="' + a.id + '"><span class="ic">' + I.tool + '</span><span><b>' + esc(a.name) + '</b><small>' + money(a.price) + ' บ. · ใช้ได้ ' + fmt(a.life_years) + ' ปี · ' + fmt(a.rounds_per_year) + ' รอบ/ปี</small></span><span class="r">' + money(F.deprPerRound(a)) + '<br><small class="muted" style="font-weight:400;font-family:var(--fb)">บ./รอบ</small></span></button>'; }).join('') + (assets().length ? '<p class="muted" style="font-size:.86rem;margin:4px">ค่าเสื่อมรวม ' + money(asum) + ' บาท ต่อรอบการผลิต</p>' : '') + '<button class="btn soft wide sm" data-aa>' + I.plus + ' เพิ่มเครื่องมือ</button>';
   h += '</div></div>';
-  var ownG = /บัญชีฟาร์ม/.test(f.updated_by || '');
+  var ownG = /บัญชีฟาร์ม|บัญชีข้อมูลผู้ประกอบการ/.test(f.updated_by || '');
   h += '<div class="sec">ลบกลุ่ม</div><div class="card">' + (ownG
-    ? '<p class="muted" style="margin:0 0 12px">ลบกลุ่มนี้พร้อมข้อมูลทั้งหมด: ยอดรายเดือน ผลิตภัณฑ์ เครื่องมือ และข้อมูลฟาร์ม รวมถึงยอดที่ส่งเข้าระบบ 12Plus+ ลบแล้วกู้คืนไม่ได้</p><button class="btn danger wide" data-delg>' + I.trash + ' ลบกลุ่มนี้</button>'
+    ? '<p class="muted" style="margin:0 0 12px">ลบกลุ่มนี้พร้อมข้อมูลทั้งหมด: ยอดรายเดือน ผลิตภัณฑ์ เครื่องมือ และข้อมูลผู้ประกอบการ รวมถึงยอดที่ส่งเข้าระบบ 12Plus+ ลบแล้วกู้คืนไม่ได้</p><button class="btn danger wide" data-delg>' + I.trash + ' ลบกลุ่มนี้</button>'
     : '<p class="muted" style="margin:0">กลุ่มนี้อยู่ในทำเนียบเดิมของระบบ 12Plus+ ลบได้ที่ระบบ 12Plus+ เท่านั้น</p>') + '</div>';
   app.innerHTML = '<div class="stack in">' + h + '</div>';
   var lock = function (fn) { return function () { if (guest()) return toast('โหมดทดลอง แก้ไขไม่ได้'); fn.apply(this, arguments); }; };
@@ -984,7 +988,7 @@ function bindChipsSel(root) { $$('[data-cs]', root).forEach(function (g) { $$('.
 function readChips(root, name) { return $$('[data-cs="' + name + '"] .chip[aria-pressed=true]', root).map(function (c) { return c.dataset.v; }); }
 function editProfile() {
   var p = Object.assign({}, profile()), f = farm();
-  openSheet('<div class="sh-h"><h2 id="sheetTitle">ข้อมูลฟาร์ม/กลุ่ม</h2><button class="ib" data-close>✕</button></div>'
+  openSheet('<div class="sh-h"><h2 id="sheetTitle">ข้อมูลกลุ่ม/ผู้ประกอบการ</h2><button class="ib" data-close>✕</button></div>'
     + '<label class="lbl">ประเภท</label>' + chipsSel('typ', F.ORG_TYPES, [p.org_type], true)
     + '<label class="lbl" for="pc">ชื่อผู้ติดต่อ<span class="req">*</span></label><input class="field" id="pc" value="' + esc(p.contact || me().reporter || '') + '">'
     + '<label class="lbl" for="pp">เบอร์โทร<span class="req">*</span></label><input class="field" id="pp" inputmode="tel" value="' + esc(p.phone || me().phone || '') + '">'
@@ -1087,7 +1091,7 @@ function renderMore() {
     + '<div class="formula">กำไร = รายได้ − (ต้นทุนต่อหน่วย × จำนวนที่ขาย)<br>102,750 − 34,409 = 68,341 บาท</div>'
     + '<p class="muted" style="margin:0;font-size:.85rem">ตัวอย่างจากการถอดบทเรียน สนง.ตรวจบัญชีสหกรณ์หนองบัวลำภู (ข้าวหอมมรกต 685 กก.)</p></div>'
     + '<div class="sec">หน้าจอ</div><button class="btn wide" data-view>' + I.chart + (DESK ? ' เปิดแบบมือถือ' : ' เปิดแบบคอมพิวเตอร์ (จอกว้าง)') + '</button>'
-    + '<div class="sec">บัญชี</div><button class="btn wide" data-sw>' + I.swap + ' เปลี่ยนกลุ่ม/ฟาร์ม</button>'
+    + '<div class="sec">บัญชี</div><button class="btn wide" data-sw>' + I.swap + ' เปลี่ยนกลุ่ม/ผู้ประกอบการ</button>'
     + (F.DEMO ? '<button class="btn wide soft" data-rs style="margin-top:10px">ล้างข้อมูลสาธิตกลับค่าเริ่มต้น</button>' : '')
     + '<button class="btn danger wide" data-out style="margin-top:10px">' + I.logout + ' ออกจากระบบ</button>'
     + '<p class="muted" style="text-align:center;font-size:.8rem;margin-top:22px"><img src="assets/img/mascot/kk-welcome.webp" alt="" style="width:70px;display:block;margin:0 auto 4px">จัดทำโดย สำนักงานสถิติจังหวัดหนองบัวลำภู<br>ร่วมกับหน่วยงานเจ้าของข้อมูล 14 สินค้า</p>';

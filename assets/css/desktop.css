@@ -7,6 +7,7 @@ html.desk .dbrand{display:flex;gap:12px;align-items:center;text-decoration:none;
 html.desk .dbrand img{width:48px;height:48px;border-radius:14px;box-shadow:0 8px 16px -8px rgba(184,50,108,.7)}
 html.desk .dbrand b{display:block;font-family:var(--fh);font-weight:700;color:var(--p7);font-size:1.05rem;line-height:1.15}
 html.desk .dbrand small{color:var(--muted);font-size:.78rem}
+html.desk .dbrand .nw{white-space:nowrap;font-size:.92em}
 html.desk .nav-in{display:flex;flex-direction:column;height:auto;gap:6px;align-items:stretch}
 html.desk .nav button{flex-direction:row;justify-content:flex-start;gap:12px;height:52px;padding:0 14px;border-radius:16px;font-size:.98rem;color:var(--ink);font-weight:500}
 html.desk .nav button svg{width:24px;height:24px;color:var(--p5)}
