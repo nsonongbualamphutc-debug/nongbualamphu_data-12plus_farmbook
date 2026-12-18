@@ -373,3 +373,18 @@ details.card[open] summary::after{content:"－"}
 /* ภาพชุด Ledger Studio: ใช้ภาพการ์ดแทนภาพตัดพื้น */
 .gban .cut{display:none}
 .hero .cut.cc{width:150px;aspect-ratio:4/5;object-fit:cover;object-position:50% 28%;border-radius:22px;-webkit-mask-image:radial-gradient(120% 90% at 50% 35%,#000 55%,transparent 80%);mask-image:radial-gradient(120% 90% at 50% 35%,#000 55%,transparent 80%);right:-4px;bottom:-14px}
+
+/* กรอกย้อนหลังแบบตาราง */
+.bfgrid{display:grid;gap:8px;padding:12px}
+.bfr{display:grid;grid-template-columns:52px repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:10px;border-radius:16px;background:var(--card2,#FFF5F9);border:1.5px solid transparent}
+.bfr .bfm{font-family:var(--fh);font-size:1.05rem;color:var(--p7);align-self:center}
+.bfr label small{display:block;font-size:.72rem;color:var(--muted);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bfr .field{min-height:44px;padding:0 10px;text-align:right}
+.bfr .none{display:flex;gap:6px;align-items:center;font-size:.8rem;white-space:nowrap;align-self:center}
+.bfr.done,.bfr.fut{display:flex;align-items:center;gap:10px;background:#fff;border-color:var(--line)}
+.bfr.fut{opacity:.5}
+.bfr.bad{border-color:var(--bad,#D03A2C);background:#FFF1EF}
+@media(max-width:700px){.bfr{grid-template-columns:1fr 1fr}.bfr .bfm{grid-column:1/-1}.bfr .none{grid-column:1/-1}}
+
+.bfbar{position:sticky;bottom:12px;z-index:5;box-shadow:0 -10px 30px -18px rgba(110,26,63,.5)}
+@media(max-width:700px){.bfbar{bottom:104px}}

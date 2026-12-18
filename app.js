@@ -11,6 +11,7 @@ var CATS = [['all', 'ทั้งหมด'], ['plant', 'พืชและข�
 var PAL = ['#E0598F', '#B8326C', '#D9A13A', '#2F6FD8', '#1A8F55', '#8E2152', '#C2386F', '#7A5A12'];
 
 var I = {
+  cal: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17M3.5 15h17M9.5 10v10.5M15 10v10.5"/></svg>',
   coin: '<svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>',
   box: '<svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
   cart: '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>',
@@ -171,7 +172,7 @@ function render() {
   document.body.classList.toggle('wz', !DESK && ST.tab === 'entry' && !!farm());
   paintTop();
   if (!farm()) return renderOnboard();
-  ({ home: renderHome, history: renderHistory, entry: DESK ? renderEntryDesk : renderWizard, farm: renderFarm, more: renderMore })[ST.tab]();
+  ({ home: renderHome, history: renderHistory, entry: DESK ? renderEntryDesk : renderWizard, farm: renderFarm, more: renderMore, backfill: renderBackfill })[ST.tab]();
   paintTop(); countUp(app);
 }
 
@@ -633,7 +634,7 @@ function renderWizard() {
   function Q(title, help) { return '<div class="q"><h1>' + title + '</h1><button type="button" class="ib" data-say aria-label="อ่านคำถาม">' + I.speak + '</button></div>' + (help ? '<div class="help"><img src="img/kk-calc.webp" alt=""><span>' + help + '</span></div>' : ''); }
   var b = '';
   if (key === 'period') {
-    var yrs = [F.THIS.y - 1, F.THIS.y];
+    var yrs = [F.THIS.y - 4, F.THIS.y - 3, F.THIS.y - 2, F.THIS.y - 1, F.THIS.y];
     b = Q('ข้อมูลของเดือนไหน และสินค้าตัวไหน', 'เลือกเดือนที่จะกรอก ช่องสีเขียว = กรอกแล้ว (แตะเพื่อแก้ไขได้)')
       + '<div class="seg" style="margin:12px 0">' + yrs.map(function (y) { return '<button data-yr="' + y + '" aria-pressed="' + (+rec.year === y) + '">ปี ' + y + '</button>'; }).join('') + '</div>'
       + '<div class="months">' + F.MON.map(function (mn, i) { var m = i + 1, fut = +rec.year * 100 + m > F.THIS.y * 100 + F.THIS.m, done = recsOf(+rec.year, m).length; return '<button type="button" class="mo' + (done ? ' done' : '') + (fut ? ' fut' : '') + '" data-mo="' + m + '"' + (fut ? ' disabled' : '') + ' aria-pressed="' + (+rec.month === m) + '">' + mn + '<small>' + (done ? '✓ กรอกแล้ว' : fut ? '' : 'ยังไม่กรอก') + '</small></button>'; }).join('') + '</div>'
@@ -853,10 +854,11 @@ function renderHistory() {
   var h = '<div class="card"><div class="yr"><button class="ib" data-hy="-1" aria-label="ปีก่อน">' + I.left + '</button><b>ปี ' + y + '</b><button class="ib" data-hy="1" aria-label="ปีถัดไป"' + (y >= F.THIS.y ? ' disabled style="opacity:.4"' : '') + '>' + I.right + '</button></div>'
     + '<div class="ystrip"><div><span>รายได้</span><b class="num">' + F.short(a.rev) + '</b></div><div><span>กำไร</span><b class="num ' + (a.profit < 0 ? 'down' : 'up') + '">' + F.short(a.profit) + '</b></div><div><span>กรอกแล้ว</span><b class="num">' + Object.keys(a.months).length + '/12 เดือน</b></div></div><div class="cal">'
     + F.MON.map(function (mn, i) { var m = i + 1, r = rs.filter(function (x) { return +x.month === m; }), fut = y * 100 + m > F.THIS.y * 100 + F.THIS.m, zero = r.length && r.every(function (x) { return (x.activity || []).indexOf('none') >= 0; }); return '<button class="' + (fut ? 'fut' : r.length ? (zero ? 'zero' : 'ok') : 'miss') + '" data-cm="' + m + '"' + (fut ? ' disabled' : '') + '>' + mn + '<i>' + (r.length ? (zero ? 'พักผลิต' : '✓ ' + r.length + ' รายการ') : fut ? '' : '+ กรอก') + '</i></button>'; }).join('')
-    + '</div></div><div class="sec">รายการที่กรอกแล้ว<small>' + rs.length + ' รายการ · แตะเพื่อดู/แก้ไข</small></div>';
+    + '</div><button class="btn soft wide" data-bf style="margin-top:12px">' + I.cal + ' กรอกข้อมูลย้อนหลังแบบตาราง (ทั้งปี)</button></div><div class="sec">รายการที่กรอกแล้ว<small>' + rs.length + ' รายการ · แตะเพื่อดู/แก้ไข</small></div>';
   h += rs.length ? '<div class="in hist">' + rs.map(function (r, i) { return recCard(r, i); }).join('') + '</div>' : '<div class="card" style="text-align:center"><img src="img/kk-empty.webp" alt="" style="width:150px"><h2>ปี ' + y + ' ยังไม่มีข้อมูล</h2><p class="muted">แตะเดือนในปฏิทินด้านบนเพื่อเริ่มกรอก</p></div>';
   app.innerHTML = '<div class="stack">' + h + '</div>';
   $$('[data-hy]', app).forEach(function (b) { b.onclick = function () { ST.hYear += +b.dataset.hy; renderHistory(); }; });
+  $('[data-bf]', app).onclick = function () { BF.y = ST.hYear; go('backfill'); };
   $$('[data-cm]', app).forEach(function (b) { b.onclick = function () { var m = +b.dataset.cm, r = rs.filter(function (x) { return +x.month === m; }); if (r.length === 1) recDetail(r[0]); else if (r.length) $('[data-rid="' + r[0].id + '"]', app).scrollIntoView({ behavior: 'smooth', block: 'center' }); else if (guest()) toast('โหมดทดลอง ลองกรอกได้ที่ปุ่ม +'); else go('entry', { preset: { y: y, m: m } }); }; });
   $$('[data-rid]', app).forEach(function (b) { b.onclick = function () { recDetail(myRecs().filter(function (x) { return x.id === b.dataset.rid; })[0]); }; });
   if (ST.lastSaved) { var el = $('[data-rid="' + ST.lastSaved + '"]', app); if (el) el.style.outline = '3px solid var(--p5)'; ST.lastSaved = null; }
@@ -864,7 +866,7 @@ function renderHistory() {
 function recCard(r, i) {
   var c = r._c, none = (r.activity || []).indexOf('none') >= 0;
   var tag = none ? '<span class="pill">พักผลิต</span>' : c.sold ? '<span class="num ' + (c.profit < 0 ? 'down' : 'up') + '">' + (c.profit < 0 ? '−' : '+') + F.short(Math.abs(c.profit)) + '<small>กำไร (บาท)</small></span>' : c.pending ? '<span class="num" style="color:var(--gold)">' + F.short(c.pending) + '<small>ต้นทุนสะสม</small></span>' : '<span class="num">' + fmt(c.output) + '<small>' + esc(r.unit) + '</small></span>';
-  return '<button class="rec" style="--i:' + Math.min(i || 0, 10) + '" data-rid="' + r.id + '"><span class="m"><b>' + F.MON[r.month - 1] + '</b><small>' + r.year + '</small></span><span class="b"><b>' + esc(r.line) + '</b><small>' + (none ? 'ไม่มีการผลิต/ขาย' : [c.output ? 'ผลิต ' + fmt(c.output) + ' ' + r.unit : '', c.sold ? 'ขาย ' + fmt(c.sold) : '', c.var_month ? 'จ่าย ' + F.short(c.var_month + c.fixed) + ' บ.' : ''].filter(Boolean).join(' · ')) + '</small><br><small>' + (r.edits ? '<span class="pill y">แก้ไขแล้ว ' + r.edits + ' ครั้ง</span> ' : '') + (r._pending ? '<span class="pill r">รอส่ง</span> ' : '') + (r.real ? '<span class="pill g">ข้อมูลจริง</span> ' : r.sample ? '<span class="pill">ตัวอย่าง</span> ' : '') + '</small></span><span class="p">' + tag + '</span></button>';
+  return '<button class="rec" style="--i:' + Math.min(i || 0, 10) + '" data-rid="' + r.id + '"><span class="m"><b>' + F.MON[r.month - 1] + '</b><small>' + r.year + '</small></span><span class="b"><b>' + esc(r.line) + (r.review === 'flag' ? ' <span class="pill r" style="font-size:.7rem">⚑ ขอให้แก้</span>' : r.review === 'ok' ? ' <span class="pill g" style="font-size:.7rem">✓ ตรวจแล้ว</span>' : '') + '</b>' + (r.review === 'flag' && r.review_note ? '<small style="color:var(--bad);display:block">เจ้าหน้าที่: ' + esc(r.review_note) + '</small>' : '') + '<small>' + (none ? 'ไม่มีการผลิต/ขาย' : [c.output ? 'ผลิต ' + fmt(c.output) + ' ' + r.unit : '', c.sold ? 'ขาย ' + fmt(c.sold) : '', c.var_month ? 'จ่าย ' + F.short(c.var_month + c.fixed) + ' บ.' : ''].filter(Boolean).join(' · ')) + '</small><br><small>' + (r.edits ? '<span class="pill y">แก้ไขแล้ว ' + r.edits + ' ครั้ง</span> ' : '') + (r._pending ? '<span class="pill r">รอส่ง</span> ' : '') + (r.real ? '<span class="pill g">ข้อมูลจริง</span> ' : r.sample ? '<span class="pill">ตัวอย่าง</span> ' : '') + '</small></span><span class="p">' + tag + '</span></button>';
 }
 function recDetail(r) {
   var c = r._c, u = r.unit, items = F.costItems(r.product_id);
@@ -1059,7 +1061,7 @@ function renderEntryDesk() {
   if (!ST.wz) startWizard();
   var W = ST.wz, rec = W.rec, a = rec.activity || [], unit = rec.unit || lineUnit(rec.line), has = function (k) { return a.indexOf(k) >= 0; };
   var n = 0, sec = function (title, sub, body, off) { n++; return '<section class="card' + (off ? ' off' : '') + '"><h2 class="sh"><i>' + n + '</i>' + title + '<small>' + (sub || '') + '</small></h2>' + body + '</section>'; };
-  var yrs = [F.THIS.y - 1, F.THIS.y], items = F.costItems(P().id), as = assets(), sel = {};
+  var yrs = [F.THIS.y - 4, F.THIS.y - 3, F.THIS.y - 2, F.THIS.y - 1, F.THIS.y], items = F.costItems(P().id), as = assets(), sel = {};
   if (has('output') && !rec._fixedInit) { rec._fixedInit = 1; if (!(rec.fixed_items || []).length) rec.fixed_items = as.map(function (x) { return { asset_id: x.id, name: x.name, amount: F.deprPerRound(x) }; }); }
   (rec.fixed_items || []).forEach(function (f) { sel[f.asset_id] = 1; });
   var prev = myRecs().filter(function (r) { return r.line === rec.line && r.id !== rec.id && F.ym(r) < F.ym(rec) && Object.keys(r.costs || {}).length; })[0];
@@ -1155,6 +1157,74 @@ function renderEntryDesk() {
   paintSide();
 }
 var tm = document.getElementById('toMobile'); if (tm) tm.onclick = function () { try { localStorage.setItem('fb12-view', 'm'); } catch (e) {} location.href = 'app.html' + location.search + location.hash; };
+
+
+/* =====================================================================
+   กรอกย้อนหลังแบบตาราง (ทั้งปี ทีละผลิตภัณฑ์)
+   · ใส่เฉพาะตัวเลขสรุปของแต่ละเดือน: ผลผลิต ขายได้ ราคา ต้นทุนรวม
+   · เดือนที่กรอกแล้วจะล็อกไว้ (แตะเพื่อแก้แบบละเอียด) กันข้อมูลซ้ำ
+   ===================================================================== */
+var BF = { y: F.THIS.y - 1, line: '' };
+function renderBackfill() {
+  if (!BF.line || lineNames().indexOf(BF.line) < 0) BF.line = lineNames()[0];
+  var y = BF.y, ln = BF.line, u = lineUnit(ln), have = {};
+  myRecs().forEach(function (r) { if (+r.year === y && r.line === ln) have[r.month] = r; });
+  var yrs = []; for (var k = F.THIS.y - 4; k <= F.THIS.y; k++) yrs.push(k);
+  var rows = F.MON.map(function (mn, i) {
+    var m = i + 1, r = have[m], fut = y * 100 + m > F.THIS.y * 100 + F.THIS.m;
+    if (fut) return '<div class="bfr fut"><b class="bfm">' + mn + '</b><span class="muted">ยังไม่ถึง</span></div>';
+    if (r) { var c = r._c || {}; return '<div class="bfr done"><b class="bfm">' + mn + '</b><span class="pill g">' + I.check + ' กรอกแล้ว</span><span class="muted" style="flex:1">ผลผลิต ' + fmt(c.output) + ' · ขาย ' + money(c.revenue) + ' บ.</span><button class="mini" data-bfedit="' + r.id + '">' + I.edit + ' แก้ไข</button></div>'; }
+    return '<div class="bfr" data-m="' + m + '"><b class="bfm">' + mn + '</b>'
+      + '<label><small>ผลผลิต (' + esc(u) + ')</small><input class="field num" data-k="out" inputmode="decimal" placeholder="0"></label>'
+      + '<label><small>ขายได้ (' + esc(u) + ')</small><input class="field num" data-k="sold" inputmode="decimal" placeholder="0"></label>'
+      + '<label><small>ราคาขาย/' + esc(u) + '</small><input class="field num" data-k="price" inputmode="decimal" placeholder="0"></label>'
+      + '<label><small>ต้นทุนรวม (บาท)</small><input class="field num" data-k="cost" inputmode="decimal" placeholder="0"></label>'
+      + '<label class="none"><input type="checkbox" data-k="none"> พักผลิต</label></div>';
+  }).join('');
+  var nDone = Object.keys(have).length;
+  app.innerHTML = '<div class="stack"><div class="card"><div class="q" style="margin:0"><h1 style="font-size:1.4rem">กรอกข้อมูลย้อนหลัง</h1></div>'
+    + '<p class="muted" style="margin:4px 0 12px">สำหรับเดือนที่ผ่านมาแล้วยังไม่ได้บันทึก ใส่เฉพาะตัวเลขสรุปของแต่ละเดือน เว้นว่างเดือนที่ไม่มีข้อมูล · ถ้าจำต้นทุนแยกรายการได้ ใช้ "กรอกข้อมูล" แบบทีละข้อจะได้ผลวิเคราะห์ละเอียดกว่า</p>'
+    + '<label class="lbl">ปี พ.ศ.</label><div class="seg" style="overflow-x:auto;max-width:100%">' + yrs.map(function (k) { return '<button data-bfy="' + k + '" aria-pressed="' + (k === y) + '">' + k + '</button>'; }).join('') + '</div>'
+    + '<label class="lbl" style="margin-top:12px">ผลิตภัณฑ์</label><div class="chips">' + lineNames().map(function (l) { return '<button class="chip" data-bfl="' + esc(l) + '" aria-pressed="' + (l === ln) + '">' + esc(l) + '</button>'; }).join('') + '</div>'
+    + '<div class="pill" style="margin-top:12px">ปี ' + y + ' · ' + esc(ln) + ' · กรอกแล้ว ' + nDone + ' เดือน</div></div>'
+    + '<div class="card bfgrid">' + rows + '</div>'
+    + '<div class="card bfbar"><div id="bfsum" class="muted" style="margin-bottom:10px">ยังไม่ได้กรอกเดือนไหน</div><p class="err" id="bferr" style="margin:0 0 8px"></p><button class="btn pri wide" data-bfsave>' + I.check + ' บันทึกข้อมูลย้อนหลัง</button></div></div>';
+  $$('[data-bfy]', app).forEach(function (b) { b.onclick = function () { BF.y = +b.dataset.bfy; renderBackfill(); }; });
+  $$('[data-bfl]', app).forEach(function (b) { b.onclick = function () { BF.line = b.dataset.bfl; renderBackfill(); }; });
+  $$('[data-bfedit]', app).forEach(function (b) { b.onclick = function () { var r = myRecs().filter(function (x) { return x.id === b.dataset.bfedit; })[0]; if (r) { startWizard(r); go('entry'); } }; });
+  var read = function () {
+    return $$('.bfr[data-m]', app).map(function (row) {
+      var g = function (k) { var e = $('[data-k="' + k + '"]', row); return e.type === 'checkbox' ? e.checked : num(e.value); };
+      return { m: +row.dataset.m, out: g('out'), sold: g('sold'), price: g('price'), cost: g('cost'), none: g('none'), row: row };
+    }).filter(function (x) { return x.none || x.out || x.sold || x.price || x.cost; });
+  };
+  var paint = function () {
+    var L = read(), rev = 0, cost = 0; L.forEach(function (x) { rev += x.sold * x.price; cost += x.cost; });
+    $('#bfsum').innerHTML = L.length ? 'จะบันทึก <b>' + L.length + ' เดือน</b> · รายได้รวม <b>' + money(rev) + '</b> บาท · ต้นทุนรวม <b>' + money(cost) + '</b> บาท' : 'ยังไม่ได้กรอกเดือนไหน';
+    $$('.bfr[data-m]', app).forEach(function (row) { var off = $('[data-k="none"]', row).checked; $$('input.field', row).forEach(function (i) { i.disabled = off; }); });
+  };
+  $$('.bfr input', app).forEach(function (i) { i.oninput = i.onchange = paint; });
+  $('[data-bfsave]', app).onclick = function () {
+    var L = read(), bad = L.filter(function (x) { return !x.none && ((x.sold && !x.price) || (x.price && !x.sold) || (x.sold > x.out && x.out && false)); });
+    $$('.bfr', app).forEach(function (r) { r.classList.remove('bad'); });
+    if (!L.length) { $('#bferr').textContent = 'กรอกอย่างน้อย 1 เดือน'; buzz(); return; }
+    if (bad.length) { bad.forEach(function (x) { x.row.classList.add('bad'); }); $('#bferr').textContent = 'เดือนที่มีการขาย ต้องใส่ทั้ง "ขายได้" และ "ราคาขาย"'; buzz(); return; }
+    if (guest()) { toast('โหมดทดลอง: ไม่บันทึกจริง'); return; }
+    var btn = this; btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+    var recs = L.map(function (x) {
+      var r = blankRec(y, x.m); r.line = ln; r.unit = u; r.via = 'backfill'; r.phone = me().phone || ''; r.note = 'กรอกย้อนหลังแบบสรุปรายเดือน';
+      if (x.none) { r.activity = ['none']; r.rounds = 0; r.output_qty = 0; r.sold_qty = 0; r.price = 0; r.revenue = 0; return r; }
+      r.activity = []; if (x.cost) r.activity.push('cost'); if (x.out) r.activity.push('output'); if (x.sold) r.activity.push('sale');
+      r.output_qty = x.out || 0; r.rounds = x.out ? 1 : 0; r.sold_qty = x.sold || 0; r.price = x.price || 0; r.revenue = (x.sold || 0) * (x.price || 0);
+      r.other_costs = x.cost ? [{ name: 'ต้นทุนรวมทั้งเดือน (กรอกย้อนหลัง)', amount: x.cost }] : []; r.costs = {};
+      delete r.none; return r;
+    });
+    var ok = 0, q = 0;
+    recs.reduce(function (p, r) { return p.then(function () { return F.save('monthly', r).then(function (res) { ok++; if (res.queued) q++; }); }); }, Promise.resolve())
+      .then(function () { confetti(); toast('บันทึกย้อนหลังแล้ว ' + ok + ' เดือน' + (q ? ' (รอส่ง ' + q + ')' : '')); ST.hYear = y; renderBackfill(); })
+      .catch(function (e) { btn.disabled = false; btn.innerHTML = I.check + ' บันทึกข้อมูลย้อนหลัง'; $('#bferr').textContent = (ok ? 'บันทึกได้ ' + ok + ' เดือน แล้วติดปัญหา: ' : '') + e.message; renderBackfill(); });
+  };
+}
 
 /* ---------- ลิงก์จาก QR Code: ?g=E0001 (กลุ่ม) หรือ ?p=P01 (สินค้า) ---------- */
 function deepLink() {
