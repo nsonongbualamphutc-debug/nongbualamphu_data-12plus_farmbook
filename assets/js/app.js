@@ -1437,6 +1437,8 @@ function deepLink() {
   }
   if (g) toast('ไม่พบกลุ่มจาก QR Code นี้ กรุณาเลือกกลุ่มเอง');
   var pr = F.PRODUCTS.filter(function (x) { return x.id === pp || (g && g.indexOf(x.id) === 0); })[0];
+  // QR แยกสินค้า (?p=): ถ้าเครื่องนี้เลือกกลุ่มของสินค้าอื่นไว้ ให้กลับมาเลือกกลุ่มของสินค้าที่สแกน
+  if (pr && !g && farm() && farm().product_id !== pr.id) F.setMe({ farm_id: '', guest: false });
   if (pr && !farm()) ST.ob = { step: 2, pid: pr.id, d: '', q2: '' };
 }
 
