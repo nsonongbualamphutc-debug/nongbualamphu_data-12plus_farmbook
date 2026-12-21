@@ -651,29 +651,38 @@ var EASY_COST = 'ค่าใช้จ่ายรวม (กรอกแบบ�
 function isEasy(r) {
   var a = r.activity || [], o = r.other_costs || [];
   return !(r.channels || []).length && !Object.keys(r.costs || {}).length && !(r.fixed_items || []).length
-    && o.every(function (x) { return x.name === EASY_COST; }) && (a.indexOf('sale') >= 0 || o.length > 0);
+    && o.every(function (x) { return x.name === EASY_COST; }) && (a.indexOf('sale') >= 0 || o.length > 0 || (a.indexOf('output') >= 0 && !!r.rev_manual));
 }
 function easyCost(rec) { var o = (rec.other_costs || []).filter(function (x) { return x.name === EASY_COST; })[0]; return o ? o.amount : ''; }
 // แปลงคำตอบเป็นรูปแบบบันทึกเดิม: ผลผลิต = ที่ขาย เพื่อไม่ให้ต้นทุนเดือนนี้ถูกยกไปคิดซ้ำเดือนหน้า
 function easyRecord(rec, noSale) {
-  var out = Object.assign({}, rec), sold = noSale ? 0 : num(rec.sold_qty), cost = num(easyCost(rec)), a = sold > 0 ? ['output', 'sale'] : [];
+  var out = Object.assign({}, rec), sold = noSale ? 0 : num(rec.sold_qty), cost = num(easyCost(rec));
+  var made = num(rec.output_qty) || sold; // ไม่ได้ใส่ผลผลิต = นับเท่ากับที่ขาย
+  var a = made > 0 ? ['output'] : [];
+  if (sold > 0) a.push('sale');
   if (cost > 0) a.push('cost');
   out.activity = a.length ? a : ['none'];
-  out.output_qty = sold; out.sold_qty = sold; out.rounds = sold > 0 ? 1 : 0; out.rounds_detail = []; out.fixed_items = [];
+  out.output_qty = made; out.sold_qty = sold; out.rounds = made > 0 ? 1 : 0; out.rounds_detail = []; out.fixed_items = [];
   out.costs = {}; out.cost_notes = {}; out.other_costs = cost > 0 ? [{ name: EASY_COST, amount: cost }] : [];
   out.revenue = sold > 0 ? num(rec.revenue) : 0; out.rev_manual = true; out.price = sold > 0 ? Math.round(out.revenue / sold * 100) / 100 : 0;
   out.channels = [];
   return out;
 }
+function easyNumbers(rec, noSale) {
+  var o = easyRecord(rec, noSale), c = F.previewCalc(o, DBx().monthly);
+  return { made: o.output_qty, sold: o.sold_qty, rev: o.revenue, cost: num(easyCost(rec)), profit: c.profit, left: c.stock_left };
+}
 function easyReviewHTML(rec) {
-  var W = ST.wz, sold = W.noSale ? 0 : num(rec.sold_qty), rev = sold ? num(rec.revenue) : 0, cost = num(easyCost(rec)), left = rev - cost;
+  var W = ST.wz, n = easyNumbers(rec, W.noSale), sold = n.sold, u = ' ' + esc(rec.unit);
   function row(k, v, step) { return '<div class="rv"><span>' + k + ' <button class="mini" data-jump="' + step + '">แก้</button></span><b>' + v + '</b></div>'; }
   return '<div class="q"><h1>ตรวจทานก่อนบันทึก</h1><button type="button" class="ib" data-say aria-label="อ่านคำถาม">' + I.speak + '</button></div><div class="help"><img src="assets/img/mascot/kk-calc.webp" alt=""><span>ตรวจตัวเลขอีกครั้ง ถ้าผิดแตะ "แก้" ได้เลย</span></div>'
     + '<div class="card" style="margin-top:12px">' + row(esc(rec.line), 'เดือน' + monthName(+rec.year, +rec.month), 'period')
-    + row('ขายได้', sold ? fmt(sold) + ' ' + esc(rec.unit) : 'ไม่ได้ขาย', 'esold')
-    + (sold ? row('ได้เงิน', money(rev) + ' บาท', 'emoney') : '')
-    + row('ค่าใช้จ่ายรวม', cost ? money(cost) + ' บาท' : 'ไม่ได้ใส่', 'ecost')
-    + (sold ? '<div class="rv tot"><span>' + (left < 0 ? 'ขาดทุนประมาณ' : 'เหลือประมาณ') + '</span><b>' + money(Math.abs(left)) + ' บาท</b></div>' : '') + '</div>'
+    + row('ผลิตได้', num(rec.output_qty) ? fmt(num(rec.output_qty)) + u + (n.left ? ' (เหลือ ' + fmt(n.left) + ')' : '') : 'ไม่ได้ใส่', 'eout')
+    + row('ขายได้', sold ? fmt(sold) + u : 'ไม่ได้ขาย', 'esold')
+    + (sold ? row('ได้เงิน', money(n.rev) + ' บาท', 'emoney') : '')
+    + row('ค่าใช้จ่ายรวม', n.cost ? money(n.cost) + ' บาท' : 'ไม่ได้ใส่', 'ecost')
+    + row('คาดการณ์เดือนถัดไป', rec.forecast_qty === '' || rec.forecast_qty == null ? 'ไม่ได้ใส่' : fmt(num(rec.forecast_qty)) + u, 'efc')
+    + (sold ? '<div class="rv tot"><span>' + plLabel(n.profit, 'ประมาณ') + '</span><b>' + money(Math.abs(n.profit)) + ' บาท</b></div>' : '') + '</div>'
     + '<label class="lbl" for="rep">ผู้กรอกข้อมูล<span class="req">*</span></label><input class="field" id="rep" value="' + esc(rec.reporter || me().reporter || '') + '" autocomplete="name">';
 }
 function blankRec(y, m) {
@@ -690,10 +699,12 @@ function startWizard(rec, preset) {
   var fromDraft = !rec && ST.wz.restored;
   ST.wz.easy = rec ? isEasy(rec) : fromDraft && !!draft.easy;
   ST.wz.noSale = rec ? !(num(rec.sold_qty) > 0) : fromDraft && !!draft.noSale;
+  // ผลผลิตที่เท่ากับยอดขาย คือไม่ได้กรอกเอง: เว้นว่างไว้ แก้ยอดขายแล้วผลผลิตจะตามไป
+  if (rec && ST.wz.easy && num(ST.wz.rec.output_qty) === num(ST.wz.rec.sold_qty)) ST.wz.rec.output_qty = '';
 }
 function steps() {
   var a = ST.wz.rec.activity || [], s = ['period', 'activity'];
-  if (ST.wz.easy) return s.concat(ST.wz.noSale ? ['esold', 'ecost', 'review'] : ['esold', 'emoney', 'ecost', 'review']);
+  if (ST.wz.easy) return s.concat(ST.wz.noSale ? ['eout', 'esold', 'ecost', 'efc', 'review'] : ['eout', 'esold', 'emoney', 'ecost', 'efc', 'review']);
   if (a.indexOf('output') >= 0) s.push('output');
   if (a.indexOf('cost') >= 0) s.push('cost');
   if (a.indexOf('output') >= 0) s.push('fixed');
@@ -725,6 +736,13 @@ function renderWizard() {
       + '<div class="acts2 in" style="margin-top:12px">' + A.map(function (x, i) { return '<button type="button" class="act" style="--i:' + i + '" data-act="' + x[0] + '" aria-pressed="' + (!W.easy && rec.activity.indexOf(x[0]) >= 0) + '"><span class="em">' + x[1] + '<img src="assets/img/scenes/act-' + x[0] + '.webp" alt="" onerror="this.remove()"></span><span style="flex:1"><b>' + x[2] + '</b><span class="s">' + x[3] + '</span></span><span class="ck">' + I.check + '</span></button>'; }).join('') + '</div>'
       + (W.edit && !W.easy ? '' : '<button type="button" class="btn gold wide" data-easy style="margin-top:14px;min-height:84px;flex-direction:column;gap:2px"><span style="font-size:1.2rem">' + I.edit + ' กรอกแบบง่าย</span><small style="font-weight:500">ถามแค่ ขายได้ ได้เงิน และค่าใช้จ่าย</small></button>')
       + '<p class="muted" style="font-size:.85rem;margin-top:12px">' + esc(P().name) + ': ' + esc(P().cycle) + '</p>';
+  } else if (key === 'eout') {
+    b = Q('เดือน' + F.MONTHS[rec.month - 1] + ' ผลิต' + esc(rec.line) + 'ได้เท่าไร', 'ใส่ยอดที่ผลิตได้ แล้วเลือกหน่วย ถ้าไม่ทราบ ไม่ต้องใส่ กด "ถัดไป" ได้เลย')
+      + numIn('eout', rec.output_qty || '', unit)
+      + '<label class="lbl">หน่วยนับ</label><div class="chips">' + Array.from(new Set([unit].concat(F.UNITS.slice(0, 8)))).map(function (u) { return '<button class="chip" data-unit="' + esc(u) + '" aria-pressed="' + (u === unit) + '">' + esc(u) + '</button>'; }).join('') + '</div>';
+  } else if (key === 'efc') {
+    b = Q('เดือน' + F.MONTHS[rec.month % 12] + ' คาดว่าจะขายได้เท่าไร', 'เป็นการคาดการณ์เดือนถัดไป ประมาณได้ ถ้าไม่ทราบ ไม่ต้องใส่ กด "ถัดไป" ได้เลย')
+      + numIn('efc', rec.forecast_qty, unit);
   } else if (key === 'esold') {
     b = Q('เดือน' + F.MONTHS[rec.month - 1] + ' ขาย' + esc(rec.line) + 'ได้เท่าไร', 'ใส่จำนวนที่ขายได้ทั้งเดือน แล้วเลือกหน่วย ถ้าไม่ได้ขาย กดปุ่มด้านล่าง')
       + numIn('esold', W.noSale ? '' : rec.sold_qty, unit)
@@ -829,9 +847,11 @@ function bindWizard(key) {
     $('[data-addline]', app).onclick = function () { editLine(null, function (l) { rec.line = l.name; rec.unit = l.unit; renderWizard(); }); };
     showExist();
   }
+  if (key === 'eout' || key === 'esold') $$('[data-unit]', app).forEach(function (x) { x.onclick = function () { rec.unit = x.dataset.unit; $$('[data-unit]', app).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); $('.bign .u', app).textContent = rec.unit; saveDraft(); }; });
+  if (key === 'eout') $('#eout').oninput = function () { rec.output_qty = this.value === '' ? '' : num(this.value); saveDraft(); };
+  if (key === 'efc') $('#efc').oninput = function () { rec.forecast_qty = this.value === '' ? '' : num(this.value); saveDraft(); };
   if (key === 'esold') {
     $('#esold').oninput = function () { rec.sold_qty = num(this.value); W.noSale = false; this.classList.remove('err'); saveDraft(); };
-    $$('[data-unit]', app).forEach(function (x) { x.onclick = function () { rec.unit = x.dataset.unit; $$('[data-unit]', app).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); $('.bign .u', app).textContent = rec.unit; saveDraft(); }; });
     $('[data-nosale]', app).onclick = function () { W.noSale = true; rec.sold_qty = ''; rec.revenue = ''; W.step = steps().indexOf('ecost'); saveDraft(); renderWizard(); paintTop(); scrollTo(0, 0); };
   }
   if (key === 'emoney') $('#emoney').oninput = function () { rec.revenue = num(this.value); this.classList.remove('err'); saveDraft(); };
@@ -1214,8 +1234,9 @@ function renderEntryDesk() {
     + (existing(rec) ? '<div class="warn">' + I.alert + '<span>เดือนนี้กรอก ' + esc(rec.line) + ' ไว้แล้ว <button class="mini" data-editex="' + existing(rec).id + '">แก้ไขของเดิม</button></span></div>' : ''));
   var A = [['cost', I.seed, 'มีค่าใช้จ่าย'], ['output', I.box, 'ได้ผลผลิต'], ['sale', I.cart, 'ขายได้'], ['none', I.pause, 'ไม่มีการผลิต']];
   m += sec('เดือนนี้มีอะไรเกิดขึ้น', 'เลือกได้หลายข้อ', '<div class="acts2">' + A.map(function (x) { return '<button type="button" class="act" data-act="' + x[0] + '" aria-pressed="' + (!W.easy && has(x[0])) + '"><span class="em">' + x[1] + '<img src="assets/img/scenes/act-' + x[0] + '.webp" alt="" onerror="this.remove()"></span><b>' + x[2] + '</b><span class="ck">' + I.check + '</span></button>'; }).join('') + '</div><p class="muted" style="font-size:.85rem;margin:10px 0 0">' + esc(P().cycle) + ' · เดือนที่ยังไม่ได้ผลผลิต เลือกแค่ "มีค่าใช้จ่าย" ระบบยกต้นทุนไปรวมให้</p>' + (W.edit && !W.easy ? '' : '<button type="button" class="btn gold wide" data-easy aria-pressed="' + !!W.easy + '" style="margin-top:14px;min-height:64px">' + I.edit + ' กรอกแบบง่าย · ถามแค่ ขายได้ ได้เงิน ค่าใช้จ่าย' + (W.easy ? ' ✓' : '') + '</button>'));
-  if (W.easy) m += sec('กรอกแบบง่าย', 'ไม่ได้ขายให้เว้นว่าง',
-    '<div class="row2"><div><label class="lbl" for="esold">ขายได้เท่าไร</label>' + numIn('esold', rec.sold_qty || '', unit) + '</div><div><label class="lbl" for="emoney">ได้เงินรวมกี่บาท</label>' + numIn('emoney', rec.revenue || '', 'บาท') + '</div></div>'
+  if (W.easy) m += sec('กรอกแบบง่าย', 'ช่องที่ไม่ทราบหรือไม่มีให้เว้นว่าง',
+    '<div class="row2"><div><label class="lbl" for="eout">ผลิตได้เท่าไร</label>' + numIn('eout', rec.output_qty || '', unit) + '</div><div><label class="lbl" for="efc">คาดว่าเดือนถัดไปขายได้</label>' + numIn('efc', rec.forecast_qty, unit) + '</div></div>'
+    + '<div class="row2"><div><label class="lbl" for="esold">ขายได้เท่าไร</label>' + numIn('esold', rec.sold_qty || '', unit) + '</div><div><label class="lbl" for="emoney">ได้เงินรวมกี่บาท</label>' + numIn('emoney', rec.revenue || '', 'บาท') + '</div></div>'
     + '<label class="lbl">หน่วยนับ</label><div class="chips">' + Array.from(new Set([unit].concat(F.UNITS.slice(0, 8)))).map(function (u) { return '<button class="chip" data-unit="' + esc(u) + '" aria-pressed="' + (u === unit) + '">' + esc(u) + '</button>'; }).join('') + '</div>'
     + '<div class="row2"><div><label class="lbl" for="ecost">ค่าใช้จ่ายในการผลิตรวม (ไม่บังคับ)</label>' + numIn('ecost', easyCost(rec), 'บาท') + '</div><div><label class="lbl" for="rep">ผู้กรอกข้อมูล<span class="req">*</span></label><input class="field" id="rep" value="' + esc(rec.reporter || me().reporter || '') + '" autocomplete="name"></div></div>');
   else {
@@ -1239,13 +1260,13 @@ function renderEntryDesk() {
     var sold = num(rec.sold_qty), rev = num(rec.revenue), cost = num(easyCost(rec));
     if (sold > 0 && !(rev > 0)) return ['กรอกเงินที่ได้จากการขาย', 'emoney'];
     if (!(sold > 0) && rev > 0) return ['กรอกจำนวนที่ขายได้', 'esold'];
-    if (!(sold > 0) && !(cost > 0)) return ['กรอกจำนวนที่ขายได้ หรือค่าใช้จ่าย', 'esold'];
+    if (!(sold > 0) && !(cost > 0) && !(num(rec.output_qty) > 0)) return ['กรอกยอดผลิต ยอดขาย หรือค่าใช้จ่าย', 'esold'];
     if (!String(rec.reporter || me().reporter || '').trim()) return ['กรอกชื่อผู้กรอกข้อมูล', 'rep'];
     return null;
   }
   function paintEasySide() {
-    var sold = num(rec.sold_qty), rev = sold ? num(rec.revenue) : 0, cost = num(easyCost(rec)), left = rev - cost, v = easyProblem();
-    $('#dside').innerHTML = '<div class="card"><b style="font-family:var(--fh)">' + esc(rec.line || '-') + ' · ' + monthName(+rec.year, +rec.month) + '</b><div class="rv"><span>ได้เงิน</span><b>' + money(rev) + '</b></div><div class="rv"><span>ค่าใช้จ่าย</span><b>' + money(cost) + '</b></div><div class="rv tot"><span>' + (left < 0 ? 'ขาดทุนประมาณ' : 'เหลือประมาณ') + '</span><b>' + money(Math.abs(left)) + ' บาท</b></div></div>'
+    var n = easyNumbers(rec, !(num(rec.sold_qty) > 0)), v = easyProblem();
+    $('#dside').innerHTML = '<div class="card"><b style="font-family:var(--fh)">' + esc(rec.line || '-') + ' · ' + monthName(+rec.year, +rec.month) + '</b><div class="rv"><span>ได้เงิน</span><b>' + money(n.rev) + '</b></div><div class="rv"><span>ค่าใช้จ่าย</span><b>' + money(n.cost) + '</b></div>' + (n.left ? '<div class="rv"><span>ของเหลือ</span><b>' + fmt(n.left) + ' ' + esc(rec.unit) + '</b></div>' : '') + (n.sold ? '<div class="rv tot"><span>' + plLabel(n.profit, 'ประมาณ') + '</span><b>' + money(Math.abs(n.profit)) + ' บาท</b></div>' : '') + '</div>'
       + '<button class="btn pri" data-save' + (v ? ' title="' + esc(v[0]) + '"' : '') + '>' + I.check + (guest() ? ' ดูผล (โหมดทดลอง)' : W.edit ? ' บันทึกการแก้ไข' : ' บันทึกข้อมูล') + '</button><p class="errmsg" id="wzerr"></p>';
     $('[data-save]', app).onclick = submit;
   }
@@ -1301,6 +1322,8 @@ function renderEntryDesk() {
   $$('[data-unit]', app).forEach(function (x) { x.onclick = function () { rec.unit = x.dataset.unit; rer(); }; });
   var bindIn = function (id, fn) { var e = $('#' + id); if (e) e.addEventListener('input', function () { e.classList.remove('err'); fn(e.value); save(); }); };
   bindIn('out', function (v) { rec.output_qty = num(v); }); bindIn('area', function (v) { rec.area_rai = num(v); });
+  bindIn('eout', function (v) { rec.output_qty = v === '' ? '' : num(v); });
+  bindIn('efc', function (v) { rec.forecast_qty = v === '' ? '' : num(v); });
   bindIn('esold', function (v) { rec.sold_qty = num(v); W.noSale = false; });
   bindIn('emoney', function (v) { rec.revenue = num(v); });
   bindIn('ecost', function (v) { rec.other_costs = num(v) > 0 ? [{ name: EASY_COST, amount: num(v) }] : []; });
