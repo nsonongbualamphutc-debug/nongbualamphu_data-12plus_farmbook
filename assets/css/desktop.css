@@ -5,8 +5,8 @@ html.desk body{--side:264px}
 html.desk .nav{left:0;top:0;bottom:0;right:auto;width:var(--side);max-width:none;margin:0;border-radius:0 30px 30px 0;display:flex;flex-direction:column;padding:18px 14px;background:linear-gradient(180deg,#FFFBFD 0%,#FFF1F6 55%,#FCE4EE 100%);border:0;border-right:1px solid var(--line);box-shadow:10px 0 40px -30px rgba(150,40,90,.5)}
 html.desk .dbrand{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:4px 6px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
 html.desk .dbrand img{width:48px;height:48px;border-radius:14px;box-shadow:0 8px 16px -8px rgba(184,50,108,.7)}
-html.desk .dbrand b{display:block;font-family:var(--fh);font-weight:700;color:var(--p7);font-size:1.05rem;line-height:1.15}
-html.desk .dbrand small{color:var(--muted);font-size:.78rem}
+html.desk .dbrand b{display:block;font-family:var(--fh);font-weight:700;color:var(--p7);font-size:17px;line-height:1.15}
+html.desk .dbrand small{color:var(--muted);font-size:12.5px}
 html.desk .dbrand .nw{white-space:nowrap;font-size:.92em}
 html.desk .nav-in{display:flex;flex-direction:column;height:auto;gap:6px;align-items:stretch}
 html.desk .nav button{flex-direction:row;justify-content:flex-start;gap:12px;height:52px;padding:0 14px;border-radius:16px;font-size:.98rem;color:var(--ink);font-weight:500}
@@ -102,3 +102,81 @@ html.desk .dash>*+*{margin-top:0}
 html.desk .wbrand{grid-column:1}html.desk .welcome h1{grid-column:1}html.desk .welcome .acts{grid-template-columns:1fr 1fr}
 
 html.desk .dash .hero .cut.cc{width:200px}
+
+/* ===== ปรับตามขนาดจอ (จอเล็ก/จอเตี้ย/ซูม 125–150%/แท็บเล็ต/จอกว้างมาก) ===== */
+/* เมนูซ้าย: จอเตี้ยให้เลื่อนได้ ไม่ตัดปุ่มล่าง */
+html.desk .nav{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html.desk .nav .nav-in,html.desk .dbrand,html.desk .dfoot{flex:none}
+html.desk .bfbar{bottom:12px}
+@media (max-height:820px){
+  html.desk .dfoot img{display:none}
+  html.desk .nav button{height:46px}
+  html.desk .nav .fab{height:52px;margin-bottom:6px}
+  html.desk .dbrand{padding-bottom:12px;margin-bottom:10px}
+}
+@media (max-height:660px){
+  html.desk .nav{padding:12px 12px}
+  html.desk .nav button{height:42px}
+  html.desk .nav-in{gap:3px}
+  html.desk .dfoot small{display:none}
+}
+/* จอกว้างมาก: ไม่ยืดเนื้อหาจนอ่านยาก จัดกลางพื้นที่ */
+@media (min-width:1900px){
+  html.desk main,html.desk .top{padding-left:max(28px,calc((100vw - var(--side) - 1600px)/2));padding-right:max(28px,calc((100vw - var(--side) - 1600px)/2))}
+  html.desk .ribbon{margin-left:max(28px,calc((100vw - var(--side) - 1600px)/2));margin-right:max(28px,calc((100vw - var(--side) - 1600px)/2))}
+}
+/* หน้าต้อนรับ: ตัวหนังสือ/รูปไม่ใหญ่เกินจอเตี้ย */
+html.desk .welcome h1{font-size:clamp(36px,min(4.6vw,7.4vh),64px)}
+html.desk .welcome .mas{width:min(36vw,440px,62vh)}
+html.desk .welcome .wbrand i{font-size:clamp(46px,min(6vw,10vh),80px)}
+@media (max-height:760px){html.desk .welcome>.in{padding:24px 40px;gap:12px 50px}}
+
+/* โน้ตบุ๊ก / ซูม 125% (กว้างไม่ถึง 1280) */
+@media (max-width:1279px){
+  html.desk .dash>.hero{grid-column:span 12}
+  html.desk .dash>.kpis{grid-column:span 12;grid-template-columns:repeat(4,minmax(0,1fr))}
+  html.desk .dash>.blk.w4,html.desk .dash>.blk.w8{grid-column:span 12}
+  html.desk .dash .hero .big{font-size:clamp(2.4rem,4.4vw,3.4rem)}
+  .dform{grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+  html.desk .cal{grid-template-columns:repeat(6,minmax(0,1fr))}
+  html.desk .pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* จอเล็ก / ซูม 150% / แท็บเล็ตแนวนอน */
+@media (max-width:1100px){
+  html.desk body{--side:224px}
+  html.desk .dbrand img{width:40px;height:40px}
+  html.desk .dbrand{gap:10px}
+  html.desk .dbrand b{font-size:15px}
+  html.desk .dbrand .nw{font-size:.84em}
+  html.desk .top{padding:10px 20px}
+  html.desk .ribbon{margin:10px 20px 0}
+  html.desk main{padding:18px 20px 60px}
+  html.desk .dash{gap:14px}
+  html.desk .dash>.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.desk .dash>*{grid-column:span 12}
+  html.desk .dash .hero .cut{width:170px}
+  html.desk .dash .hero .cut.cc{width:160px}
+  html.desk .simgrid,html.desk .farmgrid{grid-template-columns:minmax(0,1fr)}
+  html.desk .hist{grid-template-columns:minmax(0,1fr)}
+  .dform{grid-template-columns:minmax(0,1fr) 270px;gap:16px}
+  html.desk .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.desk .welcome .acts{grid-template-columns:1fr}
+}
+/* แท็บเล็ตแนวตั้ง / หน้าต่างแคบ: เมนูซ้ายเหลือแต่ไอคอน */
+@media (max-width:860px){
+  html.desk body{--side:84px}
+  html.desk .nav{padding:14px 10px;border-radius:0 24px 24px 0}
+  html.desk .dbrand{justify-content:center;padding:0 0 12px}
+  html.desk .dbrand>span,html.desk .dfoot{display:none}
+  html.desk .nav button{justify-content:center;padding:0;font-size:0;gap:0;height:52px}
+  html.desk .nav button svg,html.desk .nav .fab span.c svg{width:26px;height:26px}
+  html.desk .nav .badge{position:absolute;top:4px;right:6px;margin:0;font-size:.62rem}
+  html.desk .welcome>.in{grid-template-columns:minmax(0,1fr);padding:28px 24px}
+  html.desk .welcome .mas{grid-column:1;grid-row:auto;width:min(60vw,300px,40vh);margin:0 auto}
+  .dform{grid-template-columns:minmax(0,1fr)}
+  .dside{position:static}
+}
+/* ฟอร์มกรอก: จัดตามความกว้างจริงของคอลัมน์ (รองรับขนาดตัวหนังสือ ใหญ่/ใหญ่มาก ด้วย) */
+.dmain{container-type:inline-size}
+@container (max-width:38em){.dmain .months{grid-template-columns:repeat(6,minmax(0,1fr))}.dmain .acts2{grid-template-columns:repeat(2,minmax(0,1fr))}.dmain .cgrid{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:26em){.dmain .row3,.dmain .row2{grid-template-columns:minmax(0,1fr)}.dmain .months{grid-template-columns:repeat(4,minmax(0,1fr))}}
