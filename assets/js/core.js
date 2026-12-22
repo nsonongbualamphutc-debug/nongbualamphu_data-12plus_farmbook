@@ -113,14 +113,37 @@
   function varTotal(r) { var t = 0, c = r.costs || {}; Object.keys(c).forEach(function (k) { t += num(c[k]); }); (r.other_costs || []).forEach(function (o) { t += num(o.amount); }); return t; }
   function fixedTotal(r) { var t = 0; (r.fixed_items || []).forEach(function (f) { t += num(f.amount); }); return num(r.rounds) > 0 ? t * num(r.rounds) : 0; }
 
-  /* คำนวณทั้งชุดของ ผู้ประกอบการ×สินค้าย่อย เรียงตามเดือน (ยกต้นทุนข้ามเดือน) */
+  /* ---------- ผู้กรอก ----------
+     กลุ่มเดียวกรอกได้หลายคน แยกคนด้วย ชื่อ + เลขท้ายเบอร์โทร 4 ตัว (เบอร์เต็มไม่ส่งออกจากชีต) */
+  function personName(s) { return String(s || '').toLowerCase().replace(/^\s*(นางสาว|นาง|นาย|น\.\s*ส\.)/, '').replace(/[\s.]+/g, ''); }
+  function phone4(r) { return String(r.phone4 || r.phone || '').replace(/\D/g, '').slice(-4); }
+  function samePerson(a, b) { var x = phone4(a), y = phone4(b), n = personName(a.reporter); return !!n && n === personName(b.reporter) && (!x || !y || x === y); }
+  function sumOf(rs, f) { return rs.reduce(function (s, r) { return s + f(r); }, 0); }
+  /* คาดการณ์เดือนหน้า: คนเดียวกันกรอกหลายรายการในเดือนเดียว นับเฉพาะรายการล่าสุดของคนนั้น (ไม่บวกซ้ำ) · คืนรายการที่นับ */
+  function countedForecast(rs) {
+    var by = {}; rs.forEach(function (r) {
+      if (r.forecast_qty === '' || r.forecast_qty == null) return;
+      var k = personName(r.reporter) + '|' + phone4(r), o = by[k], t = String(r.created_at || '');
+      if (!o || t >= String(o.created_at || '')) by[k] = r;
+    });
+    return Object.keys(by).map(function (k) { return by[k]; });
+  }
+
+  /* คำนวณทั้งชุดของ ผู้ประกอบการ×สินค้าย่อย เรียงตามเดือน (ยกต้นทุนข้ามเดือน)
+     เดือนเดียวมีได้หลายรายการ (หลายคนกรอก): รวมต้นทุน ผลผลิต ยอดขายทั้งเดือนก่อน แล้วใช้ต้นทุนต่อหน่วยเดียวกันทุกรายการ
+     ตัวเลขในแต่ละรายการบวกกันแล้วเท่ากับยอดกลุ่มพอดี · c.m = ตัวเลขรวมทั้งเดือน (มีเมื่อเดือนนั้นมีมากกว่า 1 รายการ) */
   function computeSeries(list) {
     var rs = list.slice().sort(function (a, b) { return ym(a) - ym(b); });
-    var carryV = 0, carryF = 0, lastUnit = null, lastVarUnit = null, lastPrice = null;
-    rs.forEach(function (r) {
-      var v = varTotal(r), f = fixedTotal(r), out = num(r.output_qty), sold = num(r.sold_qty);
-      var price = num(r.price) || (sold ? num(r.revenue) / sold : 0);
-      var revenue = num(r.revenue) || sold * price;
+    var carryV = 0, carryF = 0, lastUnit = null, lastVarUnit = null, lastPrice = null, months = [];
+    rs.forEach(function (r) { var g = months[months.length - 1]; if (g && ym(g[0]) === ym(r)) g.push(r); else months.push([r]); });
+    months.forEach(function (g) {
+      var own = g.map(function (r) {
+        var sold = num(r.sold_qty), price = num(r.price) || (sold ? num(r.revenue) / sold : 0);
+        return { v: varTotal(r), f: fixedTotal(r), out: num(r.output_qty), sold: sold, price: price, revenue: num(r.revenue) || sold * price };
+      });
+      var tot = function (k) { return sumOf(own, function (o) { return o[k]; }); };
+      var v = tot('v'), f = tot('f'), out = tot('out'), sold = tot('sold'), revenue = tot('revenue');
+      var price = g.length === 1 ? own[0].price : sold ? revenue / sold : (own.filter(function (o) { return o.price; })[0] || {}).price || 0;
       var c = { var_month: v, fixed: f, carry_in: carryV + carryF, revenue: revenue, price: price || null, sold: sold, output: out };
       if (out > 0) {
         c.cycle_var = v + carryV; c.cycle_fixed = f + carryF; c.cycle_total = c.cycle_var + c.cycle_fixed;
@@ -134,7 +157,7 @@
       var p = price || lastPrice;
       c.cost_total = v + f; // เงินที่จ่ายจริงเดือนนี้
       if (sold > 0 && c.unit_cost != null) { c.cogs = c.unit_cost * sold; c.profit = revenue - c.cogs; }
-      else if (sold > 0) { c.cogs = c.cost_total; c.profit = revenue - c.cost_total; c.cogs_est = true; }
+      else if (sold > 0) { c.cogs = c.cost_total; c.profit = revenue - c.cost_total; c.cogs_est = true; carryV -= v; carryF -= f; c.pending = carryV + carryF; } // หักต้นทุนเดือนนี้ไปแล้ว ไม่ยกไปคิดซ้ำเดือนหน้า
       else { c.cogs = 0; c.profit = 0; }
       c.margin = revenue ? c.profit / revenue : null;
       var fixedBase = out > 0 ? c.cycle_fixed : 0;
@@ -142,20 +165,48 @@
       else if (p && c.var_unit != null) c.bep_none = true;
       c.stock_left = out > 0 ? Math.max(0, out - sold) : 0;
       c.stock_value = c.stock_left * (c.unit_cost || 0);
-      r._c = c;
+      var fcs = countedForecast(g); c.fc = sumOf(fcs, function (r) { return num(r.forecast_qty); });
+      if (g.length === 1) { g[0]._c = c; return; }
+      c.n = g.length;
+      // แบ่งยอดของเดือนกลับลงแต่ละรายการ
+      g.forEach(function (r, i) {
+        var o = own[i], share = out ? o.out / out : 0;
+        var x = Object.assign({}, c, { m: c, var_month: o.v, fixed: o.f, cost_total: o.v + o.f, revenue: o.revenue, price: o.price || null, sold: o.sold, output: o.out,
+          carry_in: out ? c.carry_in * share : c.carry_in, cycle_var: c.cycle_var * share, cycle_fixed: c.cycle_fixed * share, cycle_total: c.cycle_total * share });
+        x.cogs = !o.sold ? 0 : c.cogs_est ? c.cogs * o.sold / sold : c.unit_cost * o.sold;
+        x.profit = o.sold ? o.revenue - x.cogs : 0; x.margin = o.revenue ? x.profit / o.revenue : null;
+        x.stock_left = o.out > 0 ? Math.max(0, o.out - o.sold) : 0; x.stock_value = x.stock_left * (c.unit_cost || 0);
+        x.fc = fcs.indexOf(r) >= 0 ? num(r.forecast_qty) : 0;
+        r._c = x;
+      });
     });
     return rs;
   }
+  function seriesKey(r) { return r.farm_id + '|' + String(r.line).trim(); }
   /* คำนวณทุกบันทึกในฐานข้อมูล */
   function computeAll(monthly) {
     var g = {};
-    monthly.forEach(function (r) { var k = r.farm_id + '|' + r.line; (g[k] = g[k] || []).push(r); });
+    monthly.forEach(function (r) { var k = seriesKey(r); (g[k] = g[k] || []).push(r); });
     Object.keys(g).forEach(function (k) { computeSeries(g[k]); });
     return monthly;
   }
+  /* รวมรายการของหลายคนให้เหลือ กลุ่ม+ผลิตภัณฑ์+เดือน ละ 1 รายการ (ใช้กับกราฟและตัวเลข "เดือนล่าสุด") · ต้องคำนวณ _c แล้ว · ห้ามบันทึกรายการที่รวมแล้ว */
+  function mergeMonths(rs) {
+    var by = {}, order = [];
+    rs.forEach(function (r) { var k = seriesKey(r) + '|' + ym(r); if (!by[k]) { by[k] = []; order.push(k); } by[k].push(r); });
+    return order.map(function (k) {
+      var g = by[k]; if (g.length === 1) return g[0];
+      var uniq = function (f) { var o = []; g.forEach(function (r) { (f(r) || []).forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); }); return o; };
+      var costs = {}; g.forEach(function (r) { Object.keys(r.costs || {}).forEach(function (c) { costs[c] = (costs[c] || 0) + num(r.costs[c]); }); });
+      var act = uniq(function (r) { return r.activity; }), work = act.filter(function (a) { return a !== 'none'; }), c = g[0]._c.m || g[0]._c;
+      return Object.assign({}, g[0], { _c: c, _parts: g, costs: costs, other_costs: [].concat.apply([], g.map(function (r) { return r.other_costs || []; })), activity: work.length ? work : act,
+        output_qty: c.output, sold_qty: c.sold, revenue: c.revenue, price: c.price || 0, forecast_qty: c.fc, rounds: sumOf(g, function (r) { return num(r.rounds); }),
+        channels: uniq(function (r) { return r.channels; }), problems: uniq(function (r) { return r.problems; }), reporter: uniq(function (r) { return [r.reporter]; }).join(', ') });
+    });
+  }
   /* คำนวณรายการเดียว (ใช้ตอนกรอก) โดยดูประวัติเดิมของผู้ประกอบการรายเดียวกัน */
   function previewCalc(rec, all) {
-    var others = all.filter(function (r) { return r.farm_id === rec.farm_id && r.line === rec.line && r.id !== rec.id; });
+    var others = all.filter(function (r) { return seriesKey(r) === seriesKey(rec) && r.id !== rec.id; });
     var rs = computeSeries(others.concat([rec]));
     computeSeries(others); // คืนค่าของเดิม
     return rs.filter(function (r) { return r === rec; })[0]._c;
@@ -188,6 +239,7 @@
     d.monthly.forEach(function (r) {
       ['year', 'month', 'rounds', 'edits'].forEach(function (k) { r[k] = num(r[k]); });
       ['cost_notes', 'calc'].forEach(function (k) { if (typeof r[k] === 'string') { try { r[k] = r[k] ? JSON.parse(r[k]) : {}; } catch (e) { r[k] = {}; } } });
+      r.phone4 = phone4(r); delete r.phone; // หน้าเว็บใช้แค่เลขท้าย ไว้แยกคนชื่อซ้ำ
       if (typeof r.rev_manual === 'string') r.rev_manual = r.rev_manual === 'true';
     });
     function arr(v) { if (Array.isArray(v)) return v; if (!v) return []; v = String(v); if (v.charAt(0) === '[') { try { return JSON.parse(v); } catch (e) { return []; } } return v.split('|'); }
@@ -223,20 +275,41 @@
     opt = opt || {};
     var t = new Date().toISOString();
     if (!rec.id && table === 'farm_profile') { var fp = DB.farm_profile.filter(function (x) { return x.farm_id === rec.farm_id; })[0]; rec.id = fp ? fp.id : 'F-' + rec.farm_id; } // 1 กลุ่ม = 1 โปรไฟล์
+    var before = rec.id && DB[table].filter(function (x) { return x.id === rec.id; })[0];
     if (!rec.id) { rec.id = uid({ monthly: 'M', assets: 'A', product_lines: 'L', farm_profile: 'F', enterprises: 'E' }[table] || 'X'); rec.created_at = t; }
+    if (table === 'monthly' && !rec.created_at) rec.created_at = t;
     rec.updated_at = t;
     if (table === 'monthly') { rec.edits = (num(rec.edits) || 0) + (opt.isEdit ? 1 : 0); var c = previewCalc(rec, DB.monthly); rec.calc = { total: c.cycle_total || c.cost_total, unit_cost: c.unit_cost, var_unit: c.var_unit, bep: c.bep, profit: c.profit, revenue: c.revenue }; }
+    if (table === 'monthly' && rec.phone) rec.phone4 = phone4(rec);
     upsertLocal(table, rec);
     if (DEMO) { persistDemo(); return Promise.resolve({ ok: true, record: rec, demo: true }); }
-    var body = { action: 'save', table: table, record: stripCalc(rec), pin: getMe().pin || '', admin: adminPin() };
+    var body = { action: 'save', table: table, record: stripCalc(rec), by: getMe().reporter || '', pin: getMe().pin || '', admin: adminPin() };
     return gasPost(body).then(function (b) { return { ok: true, record: rec, mirror: b.mirror || '' }; })
-      .catch(function (e) { if (e.server) throw e; enqueue(body); rec._pending = true; return { ok: true, record: rec, queued: true }; });
+      .catch(function (e) { if (e.server) { rollback(table, rec, before); throw e; } enqueue(body); rec._pending = true; return { ok: true, record: rec, queued: true }; });
+  }
+  /* เซิร์ฟเวอร์ไม่รับ: เอารายการออกจากเครื่อง (หรือคืนค่าเดิม) ไม่ให้ค้างเป็นรายการหลอก */
+  function rollback(table, rec, before) {
+    DB[table] = DB[table].filter(function (x) { return x !== rec; });
+    if (before && before !== rec) DB[table].push(before);
+    if (table === 'monthly') computeAll(DB.monthly);
+  }
+  /* ดึงข้อมูลล่าสุดของทั้งกลุ่ม (หลังบันทึก) · มีรายการค้างส่งหรือออฟไลน์ ใช้ของในเครื่องไปก่อน */
+  function refresh() {
+    if (DEMO || queueSize()) return Promise.resolve(DB);
+    return gasGet().then(function (d) { writeLS(LS.cache, d); DB = normalize(d); return DB; }).catch(function () { return DB; });
   }
   function remove(table, id) {
     removeLocal(table, id);
     if (DEMO) { persistDemo(); return Promise.resolve({ ok: true }); }
-    var body = { action: 'delete', table: table, id: id, pin: getMe().pin || '', admin: adminPin() };
+    var body = { action: 'delete', table: table, id: id, by: getMe().reporter || '', pin: getMe().pin || '', admin: adminPin() };
     return gasPost(body).catch(function (e) { if (e.server) throw e; enqueue(body); return { ok: true, queued: true }; });
+  }
+  /* แก้ชื่อกลุ่ม: ต้องออนไลน์ (ไม่เข้าคิว) เพราะต้องตรวจชื่อซ้ำที่ชีตก่อน */
+  function renameGroup(id, name) {
+    var put = function (n) { var e = DB.enterprises.filter(function (x) { return x.id === id; })[0]; if (e) e.name = n; if (DEMO) persistDemo(); return n; };
+    if (DEMO) return Promise.resolve(put(name));
+    return gasPost({ action: 'rename', farm_id: id, name: name, by: getMe().reporter || '', pin: getMe().pin || '', admin: adminPin() }).then(function (b) { return put(b.name); })
+      .catch(function (e) { throw e.server ? e : new Error('ต่อเน็ตไม่ได้ ยังไม่ได้แก้ชื่อ ลองอีกครั้ง'); });
   }
   function enqueue(b) { var q = readLS(LS.queue, []); q.push(b); writeLS(LS.queue, q); }
   function queueSize() { return readLS(LS.queue, []).length; }
@@ -334,7 +407,7 @@
       for (var i = 0; i < 2; i++) db.enterprises.push({ id: 'E' + ('000' + n++).slice(-4), product_id: p.id, district: DISTRICTS[(n + i) % 6], name: 'กลุ่มตัวอย่าง' + p.name.replace('GI ', '') + ' ' + (i + 1), sample: 1 });
     });
     // กรณีจริง: นางประดับ สมณะ · กลุ่มวิสาหกิจชุมชนปลูกผักอินทรีย์โพธิ์ศรีสำราญ (ถอดบทเรียน 1 เม.ย.–31 พ.ค. 2569)
-    db.farm_profile.push({ id: 'F-E0001', farm_id: 'E0001', contact: 'นางประดับ สมณะ', phone: '091-056-8544', address: '314 หมู่ 13 ต.หัวนา', members: 15, area_rai: 5, method: 'เกษตรอินทรีย์ ปลูกและแปรรูปเอง', standards: ['เกษตรอินทรีย์', 'OTOP'], channels: ['ตลาดชุมชน', 'ออนไลน์ (Facebook/LINE)'], online_link: '', highlights: 'ข้าวหอมมรกต ข้าวกล้องสีเขียวอัตลักษณ์หนองบัวลำภู' });
+    db.farm_profile.push({ id: 'F-E0001', farm_id: 'E0001', contact: 'นางประดับ สมณะ', phone: '091-056-8544', address: '314 หมู่ 13 ต.หัวนา', members: 15, area_rai: 5, method: 'ข้าวหอมมรกต ข้าวกล้อง', standards: ['เกษตรอินทรีย์', 'OTOP'], channels: ['ตลาดชุมชน', 'ออนไลน์ (Facebook/LINE)'], online_link: '', highlights: 'ข้าวหอมมรกต ข้าวกล้องสีเขียวอัตลักษณ์หนองบัวลำภู' });
     db.product_lines.push({ id: 'L-E0001-1', farm_id: 'E0001', name: 'ข้าวหอมมรกต', processing: 'นึ่ง ตากแห้ง สี บรรจุถุงสุญญากาศ', unit: 'กิโลกรัม', pack_size: 'ถุงละ 1 กก.', price: 150, standards: ['เกษตรอินทรีย์'] });
     db.assets.push({ id: 'A-E0001-1', farm_id: 'E0001', name: 'โรงสีข้าว', price: 100000, life_years: 10, rounds_per_year: 6 });
     db.assets.push({ id: 'A-E0001-2', farm_id: 'E0001', name: 'เครื่องชั่ง', price: 2300, life_years: 2, rounds_per_year: 6 });
@@ -391,7 +464,7 @@
     PRODUCTS: PRODUCTS, STAGES: STAGES, stageTotals: stageTotals, ORG_TYPES: ORG_TYPES, COMMON_COSTS: COMMON_COSTS, THIS: THIS,
     num: num, fmt: fmt, money: money, short: short, esc: esc, prod: prod, ym: ym, uid: uid, costItems: costItems, readLS: readLS, writeLS: writeLS,
     deprPerRound: deprPerRound, varTotal: varTotal, fixedTotal: fixedTotal, computeSeries: computeSeries, computeAll: computeAll, previewCalc: previewCalc, bepTarget: bepTarget,
-    load: load, save: save, uploadPhoto: uploadPhoto, history: history, mapHref: mapHref, remove: remove, flushQueue: flushQueue, rejected: rejected, clearRejected: clearRejected, adminPin: adminPin, setAdmin: setAdmin, adminCall: adminCall, adminLogin: adminLogin, nameKey: nameKey, similar: similar, findSimilar: findSimilar, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
+    load: load, refresh: refresh, newId: uid, samePerson: samePerson, phone4: phone4, mergeMonths: mergeMonths, save: save, renameGroup: renameGroup, uploadPhoto: uploadPhoto, history: history, mapHref: mapHref, remove: remove, flushQueue: flushQueue, rejected: rejected, clearRejected: clearRejected, adminPin: adminPin, setAdmin: setAdmin, adminCall: adminCall, adminLogin: adminLogin, nameKey: nameKey, similar: similar, findSimilar: findSimilar, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
     db: function () { return DB; }, makeSample: makeSample, SAMPLE: SAMPLE
   };
 })(window);

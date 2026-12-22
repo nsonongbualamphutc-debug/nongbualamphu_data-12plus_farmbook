@@ -19,7 +19,7 @@
  * - ยอดรายเดือนส่งเข้า reports พร้อม source = farmbook · ถ้าเดือนนั้นเจ้าหน้าที่บันทึกไว้แล้ว (source = staff) จะไม่ทับ
  *   ถ้าเป็นยอดจากเว็บแจ้งยอดขาย/เพิ่มแบบไม่ล็อกอิน (easy/open) ของกลุ่ม+สินค้า+เดือนเดียวกัน จะแทนที่ เพื่อไม่ให้นับซ้ำ
  *
- * กันซ้ำ: ชื่อกลุ่มซ้ำในสินค้าเดียวกัน · รายงานเดือนซ้ำ (กลุ่ม+ผลิตภัณฑ์+ปี+เดือน) · โปรไฟล์ผู้ประกอบการ 1 แถวต่อกลุ่ม
+ * กันซ้ำ: ชื่อกลุ่มซ้ำในสินค้าเดียวกัน · โปรไฟล์ผู้ประกอบการ 1 แถวต่อกลุ่ม
  * กันเดารหัส: ผิด 5 ครั้ง ล็อก 15 นาที
  */
 
@@ -110,6 +110,7 @@ function doGet(e) {
     PUBLIC.forEach(function (t) { data[t] = read_(t); });
     var pinned = {}; read_('farm_pins').forEach(function (p) { if (p.pin_hash) pinned[p.farm_id] = 1; });
     data.enterprises.forEach(function (x) { x.has_pin = !!pinned[x.id]; });
+    data.monthly.forEach(function (x) { x.phone4 = phone4_(x.phone); delete x.phone; }); // ลิงก์นี้เปิดได้ทุกคน: ไม่ส่งเบอร์เต็มของผู้กรอก (ดูได้ในชีต)
     data.hidden = hidden_(); // กลุ่มที่ถูกรวม/ลบ (ให้หน้าเว็บไม่เติมจากทำเนียบเดิมซ้ำ)
     data.pins = pinned;
     var out = { ok: true, data: data };
@@ -124,11 +125,12 @@ function doGet(e) {
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
-    lock.waitLock(20000);
+    try { lock.waitLock(30000); } catch (busy) { throw new Error('มีคนบันทึกพร้อมกันหลายคน รอสักครู่แล้วกดบันทึกอีกครั้ง'); }
     var b = JSON.parse(e.postData.contents), t = b.table;
     if (b.action === 'admin_login') { requireAdmin_(b.admin); return json_({ ok: true, pins: pinMap_() }); }
     if (b.action === 'setpin') return json_(setPin_(b));
     if (b.action === 'merge') { requireAdmin_(b.admin); ownGroup_(b.from); return json_(merge_(b.from, b.to, b.admin_name)); }
+    if (b.action === 'rename') return json_(renameGroup_(b));
     if (WRITABLE.indexOf(t) < 0) throw new Error('ไม่รู้จักตาราง ' + t);
     if (b.action === 'save') {
       var rec = b.record || {};
@@ -148,8 +150,11 @@ function doPost(e) {
       if (t === 'product_lines') syncItem_(rec);
       var before = t === 'monthly' && rec.id ? find_('monthly', rec.id) : null;
       var saved = upsert_(t, rec);
-      var mirror = t === 'monthly' ? mirrorReport_(rec) : '';
-      var who = adminOk_(b.admin) ? 'ผู้ดูแลระบบ' : (rec.reporter || rec.updated_by || '');
+      var mirror = '';
+      if (t === 'monthly') { // แถวใน monthly บันทึกแล้ว: ส่งยอดเข้า reports ไม่สำเร็จต้องไม่ตอบว่าบันทึกพลาด (ผู้กรอกจะกดซ้ำ)
+        try { if (before && monthKey_(before) !== monthKey_(saved)) syncReport_(before); mirror = syncReport_(saved); } catch (er) { mirror = 'error'; log_('mirror_error', t, saved.id, farmId, '', String(er.message || er)); }
+      }
+      var who = adminOk_(b.admin) ? 'ผู้ดูแลระบบ' : (String(b.by || '') || rec.reporter || rec.updated_by || '');
       log_(before ? 'edit' : 'save', t, saved.id, farmId, who, t === 'monthly' ? JSON.stringify({ sum: rec.year + '-' + rec.month + ' ' + rec.line, ch: before ? diff_(before, saved) : null }) : '');
       return json_({ ok: true, record: saved, mirror: mirror });
     }
@@ -160,8 +165,8 @@ function doPost(e) {
       remove_(t, b.id);
       var purged = '';
       if (t === 'enterprises') { purged = purgeGroup_(b.id); writePin_(b.id, ''); hide_(b.id, '-'); }
-      if (t === 'monthly') { var own = find_('reports', 'R-' + b.id); if (own && own.source === 'farmbook') remove_('reports', own.id); } // เจ้าหน้าที่แก้แล้ว (staff) เก็บไว้
-      log_('delete', t, b.id, row.farm_id || b.id, adminOk_(b.admin) ? 'ผู้ดูแลระบบ' : '', purged);
+      if (t === 'monthly') syncReport_(row); // คิดยอดรวมจากรายการที่เหลือ · แถวที่เจ้าหน้าที่แก้แล้ว (staff) เก็บไว้
+      log_('delete', t, b.id, row.farm_id || b.id, adminOk_(b.admin) ? 'ผู้ดูแลระบบ' : String(b.by || ''), purged);
       return json_({ ok: true });
     }
     throw new Error('ไม่รู้จักคำสั่ง ' + b.action);
@@ -174,8 +179,7 @@ function validate_(t, r) {
   if (t === 'monthly') {
     if (!r.farm_id || !r.line || !r.year || !r.month) throw new Error('ข้อมูลไม่ครบ (กลุ่ม สินค้า ปี เดือน)');
     if (+r.month < 1 || +r.month > 12) throw new Error('เดือนไม่ถูกต้อง');
-    var dup = read_('monthly').filter(function (x) { return x.id !== r.id && x.farm_id === r.farm_id && String(x.line).trim() === String(r.line).trim() && +x.year === +r.year && +x.month === +r.month; })[0];
-    if (dup) throw new Error('เดือนนี้กรอกไว้แล้ว ให้แก้ไขรายการเดิมแทน');
+    // เดือนเดียวกันมีได้หลายรายการ (กลุ่มเดียวกรอกได้หลายคน) หน้าเว็บจะถามก่อนถ้าคนเดิมกรอกซ้ำ
     ['output_qty', 'sold_qty', 'price', 'revenue', 'forecast_qty'].forEach(function (k) { if (r[k] !== '' && r[k] != null && (isNaN(+r[k]) || +r[k] < 0)) throw new Error('ตัวเลขไม่ถูกต้อง: ' + k); });
     // ต้นทุนติดลบทำให้กำไรเพี้ยน: ไม่รับ
     var costs = r.costs || {}; if (typeof costs === 'string') { try { costs = JSON.parse(costs || '{}'); } catch (e) { costs = {}; } }
@@ -205,8 +209,8 @@ function find_(table, id) { return read_(table).filter(function (r) { return Str
  * เขียนช่องหนึ่งเมื่อ (ก) ช่องนั้นว่าง หรือ (ข) ยังเป็นค่าที่บัญชีข้อมูลผู้ประกอบการเคยเขียนไว้ครั้งก่อน (เก็บใน synced)
  * ถ้าค่าในชีตไม่ใช่ทั้งสองแบบ แปลว่าเจ้าหน้าที่แก้ในระบบ 12Plus+ แล้ว → ไม่ทับ
  * ไม่แตะ: ช่องสรุป (processed_products, standards, certified_products), ผู้กรอก/ผู้แก้ (reporter_*, edited_by),
- *         ต้นทุน items.cost_* (ระบบ 12Plus+ คิดต่อรอบการผลิต บัญชีข้อมูลผู้ประกอบการคิดรายเดือน คนละแบบกัน), ช่องทางขาย/มาตรฐาน (รายการตัวเลือกไม่ตรงกัน) */
-var ENT_SYNC = ['address', 'phone', 'raw_source', 'highlights', 'method', 'monthly_capacity', 'online_link', 'map_link', 'photo_url'];
+ *         ต้นทุน items.cost_* (ระบบ 12Plus+ คิดต่อรอบการผลิต บัญชีข้อมูลผู้ประกอบการคิดรายเดือน คนละแบบกัน), ช่องทาง/มาตรฐาน (รายการตัวเลือกไม่ตรงกัน) */
+var ENT_SYNC = ['address', 'phone', 'raw_source', 'highlights', 'monthly_capacity', 'online_link', 'map_link', 'photo_url']; // ไม่ส่ง method: ช่องนี้ในบัญชีเปลี่ยนเป็น "ขายผลิตภัณฑ์อะไรบ้าง" แล้ว ไม่ตรงกับ "วิธีการผลิต" ของ 12Plus+
 function parseJSON_(v, d) { if (v && typeof v === 'object') return v; try { return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 /** วาง vals ลงแถว row ของชีต table ตามกติกาด้านบน · คืน synced ใหม่ */
 function syncRow_(table, row, vals, synced) {
@@ -254,6 +258,21 @@ function remove_(table, id) {
   var ids = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues().map(function (r) { return String(r[0]); });
   var row = ids.indexOf(String(id)) + 1; if (row > 1) sh.deleteRow(row);
 }
+/** แก้ชื่อกลุ่ม/ผู้ประกอบการ (รวมกลุ่มเดิมในทำเนียบ 12Plus+) · แก้เฉพาะช่องชื่อ รหัสกลุ่มเดิม ข้อมูลเดิมจึงไม่หลุด */
+function renameGroup_(b) {
+  var id = String(b.farm_id || ''), name = String(b.name || '').replace(/\s+/g, ' ').trim(), e = find_('enterprises', id);
+  if (!e) throw new Error('ไม่พบกลุ่มนี้ในระบบ');
+  checkPin_(id, b.pin, b.admin);
+  if (name.length > 150) throw new Error('ชื่อยาวเกินไป');
+  validate_('enterprises', { id: id, product_id: e.product_id, name: name });
+  var old = String(e.name || '');
+  if (old !== name) {
+    var sh = ss_().getSheetByName('enterprises');
+    writeObj_(sh, head_(sh), { name: name, updated_at: new Date().toISOString() }, rowOf_(sh, id));
+    log_('rename', 'enterprises', id, id, adminOk_(b.admin) ? 'ผู้ดูแลระบบ' : String(b.by || ''), old + ' → ' + name);
+  }
+  return { ok: true, name: name };
+}
 /** ลบ/รวมได้เฉพาะกลุ่มที่ลงทะเบียนผ่านบัญชีข้อมูลผู้ประกอบการ · กลุ่มของระบบ 12Plus+ มีผลิตภัณฑ์/การรับรองผูกอยู่ ต้องจัดการที่ระบบนั้น */
 function ownGroup_(id) {
   var e = find_('enterprises', id);
@@ -280,30 +299,49 @@ function nextEnterpriseId_() {
   return 'E' + ('000' + n).slice(-4);
 }
 
-/* ส่งยอดเข้าตาราง reports ของระบบ 12Plus+ เดิม (ระบบติดตามผล/Dashboard NBLP เห็นอัตโนมัติ) */
-/* กติกากันนับซ้ำ (กลุ่ม + ผลิตภัณฑ์ + ปี + เดือน เดียวกัน):
- *  - แถวของบัญชีข้อมูลผู้ประกอบการเอง (id = R-<monthly id>) → อัปเดต
+/* ส่งยอดเข้าตาราง reports ของระบบ 12Plus+ เดิม (ระบบติดตามผล/Dashboard NBLP เห็นอัตโนมัติ)
+ * กลุ่มเดียวกรอกได้หลายคนต่อเดือน (หลายแถวใน monthly) แต่ใน reports มีแถวเดียวต่อ กลุ่ม + ผลิตภัณฑ์ + ปี + เดือน = ยอดรวมของทุกคน
+ *  - แถวของบัญชีข้อมูลผู้ประกอบการ (id = R-<monthly id>, source = farmbook) → คำนวณยอดรวมใหม่ทุกครั้งที่เพิ่ม/แก้/ลบ
  *  - แถวที่เจ้าหน้าที่บันทึก (source = staff หรือว่าง = ข้อมูลเก่าก่อนมีระบบ PIN) → ไม่ทับ ไม่เพิ่มแถว (คืน 'staff')
- *  - แถวจากเว็บแจ้งยอดขาย / เพิ่มแบบไม่ล็อกอิน / บัญชีข้อมูลผู้ประกอบการรายการอื่น (easy, open, farmbook) → ลบแถวนั้น แล้วเขียนของบัญชีข้อมูลผู้ประกอบการแทน
+ *  - แถวจากเว็บแจ้งยอดขาย / เพิ่มแบบไม่ล็อกอิน (easy, open) → ลบแถวนั้น แล้วเขียนของบัญชีข้อมูลผู้ประกอบการแทน
  * คืน 'ok' | 'staff' */
-function mirrorReport_(r) {
+function repKey_(farm, pid, y, m, item) { return [farm, pid, +y, +m, canonItem_(pid, item)].join('|'); }
+function monthKey_(r) { return repKey_(r.farm_id, r.product_id, r.year, r.month, r.line); }
+function syncReport_(r) {
   var sh = ss_().getSheetByName('reports'); if (!sh) return 'ok';
-  var head = head_(sh), id = 'R-' + r.id;
-  var qty = +r.sold_qty || +r.output_qty || 0; // ยอดที่ขาย ถ้าไม่มีการขายใช้ผลผลิต
-  var o = { id: id, enterprise_id: r.farm_id, product_id: r.product_id, period: 'monthly', year: String(r.year), month: String(r.month), item: r.line, quantity: qty, unit: r.unit,
-    revenue: +r.revenue || 0, forecast_next: r.forecast_qty, note: [r.note, (r.problems || []).join(', ')].filter(String).join(' · '), reporter: r.reporter,
-    updated_at: new Date().toISOString(), source: 'farmbook', edited_by: '' };
-  o.item = canonItem_(r.product_id, r.line);
-  var key = function (x) { return [x.enterprise_id, x.product_id, +x.year, +x.month, canonItem_(x.product_id, x.item)].join('|'); }, k = key(o);
-  var all = read_('reports'), mine = all.filter(function (x) { return x.id === id; })[0];
-  if (mine && mine.source && mine.source !== 'farmbook') return 'staff'; // เจ้าหน้าที่เปิดแก้แถวนี้ในระบบ 12Plus+ แล้ว: ไม่ทับ
-  var same = all.filter(function (x) { return x.period === 'monthly' && x.id !== id && key(x) === k; });
-  if (same.some(function (x) { return !x.source || x.source === 'staff'; })) { remove_('reports', id); return 'staff'; }
-  same.forEach(function (x) { remove_('reports', x.id); });
-  var obj = {}; REPORTS_COLS.forEach(function (c) { if (head.indexOf(c) >= 0) obj[c] = o[c]; });
+  var k = monthKey_(r), rows = read_('monthly').filter(function (x) { return monthKey_(x) === k; }), ids = {};
+  rows.forEach(function (x) { ids['R-' + x.id] = 1; });
+  var all = read_('reports'), same = all.filter(function (x) { return x.period === 'monthly' && repKey_(x.enterprise_id, x.product_id, x.year, x.month, x.item) === k; });
+  var ours = same.filter(function (x) { return x.source === 'farmbook'; }), drop = function (x) { remove_('reports', x.id); };
+  var staff = same.some(function (x) { return !x.source || x.source === 'staff'; }) || all.some(function (x) { return ids[x.id] && x.source !== 'farmbook'; }); // รวมกรณีเจ้าหน้าที่เปิดแก้แถวของเราในระบบ 12Plus+ แล้ว
+  if (staff || !rows.length) { ours.forEach(drop); return staff ? 'staff' : 'ok'; }
+  var keep = ours.filter(function (x) { return ids[x.id]; })[0], id = keep ? keep.id : 'R-' + rows[0].id;
+  same.filter(function (x) { return x.id !== id; }).forEach(drop);
+  var head = head_(sh), o = sumMonth_(rows), obj = {};
+  o.id = id; o.enterprise_id = r.farm_id; o.product_id = r.product_id; o.period = 'monthly'; o.year = String(r.year); o.month = String(r.month); o.item = canonItem_(r.product_id, r.line);
+  o.updated_at = new Date().toISOString(); o.source = 'farmbook'; o.edited_by = '';
+  REPORTS_COLS.forEach(function (c) { if (head.indexOf(c) >= 0) obj[c] = o[c]; });
   writeObj_(sh, head, obj, rowOf_(sh, id));
   return 'ok';
 }
+/** รวมยอดของทุกคนในเดือนเดียวกัน · จำนวนบวกเฉพาะหน่วยเดียวกัน (หน่วยที่ใช้มากสุด) · คาดการณ์นับรายการล่าสุดของแต่ละคน */
+function sumMonth_(rows) {
+  var units = {}, unit = '', best = 0;
+  rows.forEach(function (x) { if (+x.sold_qty || +x.output_qty) units[x.unit] = (units[x.unit] || 0) + 1; });
+  Object.keys(units).forEach(function (u) { if (units[u] > best) { best = units[u]; unit = u; } });
+  if (!best) unit = rows[0].unit;
+  var sum = function (list, c) { return list.reduce(function (s, x) { return s + (+x[c] || 0); }, 0); }, qr = rows.filter(function (x) { return x.unit === unit; });
+  var uniq = function (list) { return list.map(function (s) { return String(s || '').trim(); }).filter(function (s, i, a) { return s && a.indexOf(s) === i; }); };
+  var fc = {}; rows.forEach(function (x) { if (x.forecast_qty === '' || x.forecast_qty == null || x.unit !== unit) return; var p = person_(x); if (!fc[p] || String(x.created_at) >= String(fc[p].created_at)) fc[p] = x; });
+  var fk = Object.keys(fc), who = uniq(rows.map(function (x) { return x.reporter; }));
+  var pb = []; rows.forEach(function (x) { pb = pb.concat(parseJSON_(x.problems, [])); });
+  return { quantity: sum(qr, 'sold_qty') || sum(qr, 'output_qty') || 0, unit: unit, revenue: sum(rows, 'revenue'), // ยอดที่ขาย ถ้าไม่มีการขายใช้ผลผลิต
+    forecast_next: fk.length ? fk.reduce(function (s, p) { return s + (+fc[p].forecast_qty || 0); }, 0) : '',
+    note: uniq(rows.map(function (x) { return x.note; })).concat(uniq(pb).join(', ')).filter(String).join(' · ').slice(0, 1000),
+    reporter: who.length > 3 ? who.slice(0, 3).join(', ') + ' และอีก ' + (who.length - 3) + ' คน' : who.join(', ') };
+}
+function phone4_(v) { return String(v || '').replace(/\D/g, '').slice(-4); }
+function person_(x) { return String(x.reporter || '').toLowerCase().replace(/^\s*(นางสาว|นาง|นาย|น\.\s*ส\.)/, '').replace(/[\s.]+/g, '') + '|' + phone4_(x.phone); }
 
 /* ---------- ชื่อผลิตภัณฑ์ย่อย ----------
  * บัญชีข้อมูลผู้ประกอบการกับระบบ 12Plus+ สะกดชื่อผลิตภัณฑ์ย่อยต่างกัน (เช่น "กล้วยผลสด" กับ "ผลสด", "ผ้าพันคอ/ผ้าคลุมไหล่" กับ "ผ้าพันคอ/ ผ้าคลุมไหล่")
@@ -383,12 +421,13 @@ function writePin_(id, pin) {
   var row = ids.indexOf(id) + 1, line = [id, pin ? hash_(pin) : '', new Date().toISOString()];
   if (row > 1) sh.getRange(row, 1, 1, 3).setValues([line]); else sh.appendRow(line);
 }
-/* รวมกลุ่มที่ซ้ำ: ย้ายข้อมูลทุกตารางจาก from → to แล้วลบ from (เดือนที่ชนกัน เก็บของ to ไว้) */
+/* รวมกลุ่มที่ซ้ำ: ย้ายข้อมูลทุกตารางจาก from → to แล้วลบ from · เดือนเดียวกันเก็บไว้ทุกรายการ ยกเว้นคนเดิมกรอกตัวเลขเดิม (รายการเบิ้ล) */
 function merge_(from, to, who) {
   from = String(from || ''); to = String(to || '');
   if (!from || !to || from === to) throw new Error('เลือกกลุ่มต้นทาง/ปลายทางให้ถูกต้อง');
   var ss = ss_(), keepKeys = {}, moved = 0, skipped = 0;
-  read_('monthly').forEach(function (r) { if (r.farm_id === to) keepKeys[String(r.line).trim() + '|' + r.year + '|' + r.month] = 1; });
+  var same_ = function (r) { return [String(r.line).trim(), +r.year, +r.month, person_(r), +r.output_qty || 0, +r.sold_qty || 0, +r.revenue || 0].join('|'); }, touched = {};
+  read_('monthly').forEach(function (r) { if (r.farm_id === to) keepKeys[same_(r)] = 1; });
   var hasProfile = read_('farm_profile').some(function (r) { return r.farm_id === to; });
   ['monthly', 'product_lines', 'assets', 'farm_profile'].forEach(function (t) {
     var sh = ss.getSheetByName(t); if (!sh || sh.getLastRow() < 2) return;
@@ -396,14 +435,18 @@ function merge_(from, to, who) {
     for (var i = v.length - 1; i >= 1; i--) {
       if (String(v[i][fi]) !== from) continue;
       var drop = false;
-      if (t === 'monthly') { var o = {}; head.forEach(function (h, j) { o[h] = v[i][j]; }); drop = !!keepKeys[String(o.line).trim() + '|' + o.year + '|' + o.month]; }
+      if (t === 'monthly') { var o = {}; head.forEach(function (h, j) { o[h] = v[i][j]; }); drop = !!keepKeys[same_(o)]; if (!drop) { o.farm_id = to; touched[monthKey_(o)] = o; } }
       if (t === 'farm_profile') drop = hasProfile;
-      if (drop) { sh.deleteRow(i + 1); if (t === 'monthly') remove_('reports', 'R-' + v[i][0]); skipped++; }
+      if (drop) { sh.deleteRow(i + 1); skipped++; }
       else { sh.getRange(i + 1, fi + 1).setValue(to); moved++; }
     }
   });
   var rp = ss.getSheetByName('reports');
-  if (rp && rp.getLastRow() > 1) { var rv = rp.getDataRange().getValues(), ei = rv[0].indexOf('enterprise_id'); for (var k = 1; k < rv.length; k++) if (String(rv[k][ei]) === from) rp.getRange(k + 1, ei + 1).setValue(to); }
+  if (rp && rp.getLastRow() > 1) { // แถวที่ระบบนี้ส่งไป: ลบแล้วคิดยอดรวมใหม่ · แถวของเจ้าหน้าที่/เว็บอื่น: ย้ายกลุ่ม
+    var rv = rp.getDataRange().getValues(), ei = rv[0].indexOf('enterprise_id'), si = rv[0].indexOf('source');
+    for (var k = rv.length - 1; k >= 1; k--) if (String(rv[k][ei]) === from) { if (si >= 0 && rv[k][si] === 'farmbook') rp.deleteRow(k + 1); else rp.getRange(k + 1, ei + 1).setValue(to); }
+  }
+  Object.keys(touched).forEach(function (x) { syncReport_(touched[x]); });
   remove_('enterprises', from); writePin_(from, ''); hide_(from, to);
   log_('merge', 'enterprises', from, to, who || 'admin', 'moved ' + moved + ', skipped ' + skipped);
   return { ok: true, moved: moved, skipped: skipped };

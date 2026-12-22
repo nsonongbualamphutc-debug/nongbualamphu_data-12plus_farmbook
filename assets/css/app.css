@@ -415,3 +415,14 @@ details.card[open] summary::after{content:"－"}
 .big.loss{color:#FFD0CA}
 .b.res.loss{background:linear-gradient(135deg,#C0392B,#E06A5A)!important;color:#fff}
 .lossn{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:rgba(192,57,43,.85);color:#fff!important;font-weight:600}
+
+/* กลุ่มเดียวหลายคนกรอก */
+.whorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:10px 0;border-radius:14px;background:var(--p1);color:var(--p7);font-size:.92rem}
+.whorow .i{width:20px;height:20px;flex:none}.whorow span{flex:1;min-width:150px;overflow-wrap:anywhere}
+.warn.note{background:var(--blueS);color:var(--blue)}.warn.note.g{background:var(--goodS);color:var(--good)}
+.warn .i{flex:none}
+.askdup .dupr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff;color:var(--ink)}
+.hmon{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 4px 8px;font-size:.86rem;color:var(--muted)}
+.hmon b{font-family:var(--fh);font-size:1.05rem;color:var(--ink)}
+.bfr .bfo{grid-column:1/-1}
+.okact .btn{padding-inline:10px;font-size:1rem;white-space:nowrap}

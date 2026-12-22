@@ -122,9 +122,9 @@
   }
   function ansForecast() {
     var lm = Math.max.apply(null, F.db().monthly.map(function (r) { return +r.year === F.THIS.y ? +r.month : 0; }).concat([0])), by = {};
-    F.db().monthly.forEach(function (r) { if (+r.year === F.THIS.y && +r.month === lm) { var b = by[r.product_id] = by[r.product_id] || { q: 0, v: 0, u: r.unit }; b.q += num(r.forecast_qty); b.v += num(r.forecast_qty) * (r._c.price || 0); } });
+    F.db().monthly.forEach(function (r) { if (+r.year === F.THIS.y && +r.month === lm) { var b = by[r.product_id] = by[r.product_id] || { q: 0, v: 0, u: r.unit }; b.q += num(r._c.fc); b.v += num(r._c.fc) * (r._c.price || (r._c.m && r._c.m.price) || 0); } });
     var ids = Object.keys(by).sort(function (x, y) { return by[y].v - by[x].v; });
-    return { h: '<b>สินค้าที่คาดว่าพร้อมขายเดือนหน้า</b> (จากรายงานเดือน' + (lm ? F.MONTHS[lm - 1] : '-') + ')<ol>' + ids.slice(0, 7).map(function (id) { return '<li>' + esc(F.prod(id).name) + ' ' + fmt(by[id].q) + ' ' + esc(by[id].u) + ' ≈ ' + short(by[id].v) + ' บ.</li>'; }).join('') + '</ol>ข้อมูลนี้ช่วยพาณิชย์จังหวัดหาตลาดรองรับล่วงหน้าค่ะ' };
+    return { h: '<b>ผลผลิตที่คาดว่าจะได้เดือนหน้า</b> (จากรายงานเดือน' + (lm ? F.MONTHS[lm - 1] : '-') + ')<ol>' + ids.slice(0, 7).map(function (id) { return '<li>' + esc(F.prod(id).name) + ' ' + fmt(by[id].q) + ' ' + esc(by[id].u) + ' ≈ ' + short(by[id].v) + ' บ.</li>'; }).join('') + '</ol>ข้อมูลนี้ช่วยพาณิชย์จังหวัดหาตลาดรองรับล่วงหน้าค่ะ' };
   }
   var num = F.num;
   function ansFormula(q) {
