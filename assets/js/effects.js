@@ -44,7 +44,7 @@
   }
 
   /* เผยเนื้อหาตอนเลื่อน: class="rv" */
-  var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); countUp(e.target); io.unobserve(e.target); } }); }, { threshold: .12 }) : null;
+  var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); countUp(e.target); io.unobserve(e.target); } }); }, { threshold: 0, rootMargin: '0px 0px -6% 0px' }) : null;
   function reveal(root) { (root || D).querySelectorAll('.rv:not(.on)').forEach(function (el) { if (io && !calm) io.observe(el); else { el.classList.add('on'); countUp(el); } }); }
 
   /* การ์ดเอียงตามเมาส์: data-tilt */

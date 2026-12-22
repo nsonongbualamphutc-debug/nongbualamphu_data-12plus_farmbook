@@ -238,7 +238,7 @@
     });
     d.monthly.forEach(function (r) {
       ['year', 'month', 'rounds', 'edits'].forEach(function (k) { r[k] = num(r[k]); });
-      ['cost_notes', 'calc'].forEach(function (k) { if (typeof r[k] === 'string') { try { r[k] = r[k] ? JSON.parse(r[k]) : {}; } catch (e) { r[k] = {}; } } });
+      ['cost_notes', 'calc', 'channel_links'].forEach(function (k) { if (typeof r[k] === 'string') { try { r[k] = r[k] ? JSON.parse(r[k]) : {}; } catch (e) { r[k] = {}; } } });
       r.phone4 = phone4(r); delete r.phone; // หน้าเว็บใช้แค่เลขท้าย ไว้แยกคนชื่อซ้ำ
       if (typeof r.rev_manual === 'string') r.rev_manual = r.rev_manual === 'true';
     });
@@ -346,6 +346,20 @@
         .then(function (r) { return r.json(); }).then(function (b) { if (!b.ok) throw new Error(b.error || 'อัปโหลดรูปไม่สำเร็จ'); return b.url; });
     });
   }
+  /* ตำบลของกลุ่ม: ที่เลือกไว้ในโปรไฟล์ → หาจากที่อยู่ → หาจากชื่อกลุ่ม (ต้องมีคำว่า ตำบล/ต. นำหน้า และเป็นตำบลในอำเภอนั้น) · ไม่พบ = '' */
+  var TAMBONS = {"เมืองหนองบัวลำภู":["กุดจิก","นาคำไฮ","นามะเฟือง","โนนขมิ้น","โนนทัน","บ้านขาม","บ้านพร้าว","ป่าไม้งาม","โพธิ์ชัย","ลำภู","หนองบัว","หนองภัยศูนย์","หนองสวรรค์","หนองหว้า","หัวนา"],"นากลาง":["กุดดินจี่","กุดแห่","เก่ากลอย","ดงสวรรค์","ด่านช้าง","นากลาง","โนนเมือง","ฝั่งแดง","อุทัยสวรรค์"],"โนนสัง":["กุดดู่","โคกม่วง","โคกใหญ่","นิคมพัฒนา","โนนเมือง","โนนสัง","บ้านค้อ","บ้านถิ่น","ปางกู่","หนองเรือ"],"ศรีบุญเรือง":["กุดสะเทียน","ทรายทอง","นากอก","โนนม่วง","โนนสะอาด","เมืองใหม่","ยางหล่อ","ศรีบุญเรือง","หนองกุงแก้ว","หนองแก","หนองบัวใต้","หันนางาม"],"สุวรรณคูหา":["กุดผึ้ง","ดงมะไฟ","นาด่าน","นาดี","นาสี","บ้านโคก","บุญทัน","สุวรรณคูหา"],"นาวัง":["เทพคีรี","นาแก","นาเหล่า","วังทอง","วังปลาป้อม"]};
+  function tambonOf(e, p) {
+    var list = TAMBONS[e.district] || []; p = p || {};
+    if (p.tambon && list.indexOf(p.tambon) >= 0) return p.tambon;
+    var txt = [p.address, e.address, e.name].map(function (s) { return String(s || ''); }).join(' | ');
+    return list.slice().sort(function (a, b) { return b.length - a.length; }).filter(function (t) { return new RegExp('(ตำบล|ต\\.)\\s*' + t).test(txt); })[0] || '';
+  }
+  /* ลิงก์ร้าน/รูป QR ที่คนพิมพ์มา: เปิดได้เฉพาะ http(s) · พิมพ์ facebook.com/... ไม่มี https ให้เติมให้ · อย่างอื่น (เช่น @lineid) คืนค่าว่าง = แสดงเป็นข้อความ */
+  function safeUrl(v) {
+    var s = String(v || '').trim(); if (/^[\w-]+(\.[\w-]+)+([\/?#]\S*)?$/.test(s)) s = 'https://' + s;
+    return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : '';
+  }
+  function safeImg(v) { return /^data:image\/(jpeg|png|webp);base64,[\w+\/=]+$/.test(String(v || '')) ? v : safeUrl(v); }
   /* พิกัด: "17.2, 102.4" หรือลิงก์ Google Maps → ลิงก์เปิดแผนที่ */
   function mapHref(v) {
     var s = String(v || '').trim(); if (!s) return '';
@@ -464,7 +478,7 @@
     PRODUCTS: PRODUCTS, STAGES: STAGES, stageTotals: stageTotals, ORG_TYPES: ORG_TYPES, COMMON_COSTS: COMMON_COSTS, THIS: THIS,
     num: num, fmt: fmt, money: money, short: short, esc: esc, prod: prod, ym: ym, uid: uid, costItems: costItems, readLS: readLS, writeLS: writeLS,
     deprPerRound: deprPerRound, varTotal: varTotal, fixedTotal: fixedTotal, computeSeries: computeSeries, computeAll: computeAll, previewCalc: previewCalc, bepTarget: bepTarget,
-    load: load, refresh: refresh, newId: uid, samePerson: samePerson, phone4: phone4, mergeMonths: mergeMonths, save: save, renameGroup: renameGroup, uploadPhoto: uploadPhoto, history: history, mapHref: mapHref, remove: remove, flushQueue: flushQueue, rejected: rejected, clearRejected: clearRejected, adminPin: adminPin, setAdmin: setAdmin, adminCall: adminCall, adminLogin: adminLogin, nameKey: nameKey, similar: similar, findSimilar: findSimilar, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
+    load: load, refresh: refresh, newId: uid, samePerson: samePerson, TAMBONS: TAMBONS, tambonOf: tambonOf, safeUrl: safeUrl, safeImg: safeImg, phone4: phone4, mergeMonths: mergeMonths, save: save, renameGroup: renameGroup, uploadPhoto: uploadPhoto, history: history, mapHref: mapHref, remove: remove, flushQueue: flushQueue, rejected: rejected, clearRejected: clearRejected, adminPin: adminPin, setAdmin: setAdmin, adminCall: adminCall, adminLogin: adminLogin, nameKey: nameKey, similar: similar, findSimilar: findSimilar, queueSize: queueSize, getMe: getMe, setMe: setMe, resetDemo: resetDemo,
     db: function () { return DB; }, makeSample: makeSample, SAMPLE: SAMPLE
   };
 })(window);

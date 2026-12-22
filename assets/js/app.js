@@ -208,7 +208,7 @@ function whoSheet(done) {
 function nextPerson(preset) { whoSheet(function () { clearDraft(); ST.wz = null; go('entry', { preset: preset || lastMonth() }); }); }
 /* เตรียมรายการก่อนส่ง: ของใหม่ = ชื่อ/เบอร์ของเครื่องนี้ · แก้ไข = คงชื่อผู้กรอกเดิม ไม่ส่งเบอร์ (ชีตเก็บเบอร์เดิมไว้) */
 function stampRec(out) {
-  var W = ST.wz; delete out.none; delete out._fixedInit;
+  var W = ST.wz; trimLinks(out); delete out.none; delete out._fixedInit;
   if (W.edit) { delete out.phone; return out; }
   delete out.phone4; out.reporter = me().reporter || ''; out.phone = me().phone || '';
   if (!guest()) { W.newId = W.newId || F.newId('M'); out.id = W.newId; saveDraft(); } // รหัสเดิมทุกครั้งที่กดซ้ำ ชีตจะไม่เกิดรายการเบิ้ล
@@ -315,6 +315,8 @@ function productStats(pid) {
   rs.forEach(function (r) { if (r._c.sold && r._c.price) { pw += r._c.price * r._c.sold; sw += r._c.sold; } farms[r.farm_id] = 1; });
   return { groups: DBx().enterprises.filter(function (e) { return e.product_id === pid; }).length, price: sw ? pw / sw : null, active: Object.keys(farms).length };
 }
+/* ตัวเลือกตำบลของอำเภอ */
+function tambonOpts(d, sel) { return '<option value="">' + (d ? 'เลือกตำบล' : 'เลือกอำเภอก่อน') + '</option>' + (F.TAMBONS[d] || []).map(function (t) { return '<option value="' + esc(t) + '"' + (t === sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join(''); }
 function renderOnboard() {
   var o = ST.ob = ST.ob || { step: 0 }; o.cat = o.cat || 'all'; o.q = o.q || '';
   var head = function (n) { return '<div class="obh"><button class="ib" data-back aria-label="ย้อนกลับ">' + I.left + '</button><div class="steps">' + [1, 2, 3].map(function (k) { return '<i class="' + (k <= n ? 'on' : '') + '"></i>'; }).join('') + '</div><span class="muted" style="font-size:.82rem;font-weight:600">ขั้น ' + n + '/3</span></div>'; };
@@ -359,7 +361,8 @@ function renderOnboard() {
       + '<label class="lbl" for="ngn">ชื่อกลุ่ม / ชื่อกิจการ / ชื่อผู้ประกอบการ<span class="req">*</span></label><input class="field" id="ngn" autocomplete="organization" value="' + esc(ng.name || '') + '">'
       + '<label class="lbl">ประเภท<span class="req">*</span></label><div class="chips" id="ngt">' + F.ORG_TYPES.map(function (d) { return '<button class="chip" data-t="' + d + '" aria-pressed="' + (ng.type === d) + '">' + d + '</button>'; }).join('') + '</div>'
       + '<label class="lbl">อำเภอ<span class="req">*</span></label><div class="chips" id="ngd">' + F.DISTRICTS.map(function (d) { return '<button class="chip" data-dd="' + d + '" aria-pressed="' + (ng.d === d) + '">' + d + '</button>'; }).join('') + '</div>'
-      + '<label class="lbl" for="nga">ที่อยู่ <small>(บ้านเลขที่ หมู่ ตำบล)</small></label><input class="field" id="nga" value="' + esc(ng.addr || '') + '">'
+      + '<label class="lbl" for="ngtb">ตำบล</label><select class="field" id="ngtb">' + tambonOpts(ng.d, ng.tb) + '</select>'
+      + '<label class="lbl" for="nga">ที่อยู่ <small>(บ้านเลขที่ หมู่)</small></label><input class="field" id="nga" value="' + esc(ng.addr || '') + '">'
       + '<div class="grid2"><div><label class="lbl" for="ngm">สมาชิก (คน)</label><input class="field num" id="ngm" inputmode="numeric" value="' + esc(ng.mem || '') + '"></div><div><label class="lbl" for="ngr">พื้นที่ผลิต (ไร่)</label><input class="field num" id="ngr" inputmode="decimal" value="' + esc(ng.rai || '') + '"></div></div>'
       + '<label class="lbl" for="ngs">แหล่งวัตถุดิบ</label><input class="field" id="ngs" placeholder="เช่น ปลูกเอง / รับซื้อจากสมาชิกในตำบล" value="' + esc(ng.src || '') + '">'
       + '<label class="lbl" for="ngc">กำลังการผลิตต่อเดือน <small>(' + esc(pp.unit) + ')</small></label><input class="field num" id="ngc" inputmode="decimal" value="' + esc(ng.cap || '') + '">'
@@ -393,9 +396,9 @@ function renderOnboard() {
   if (o.step === 3) {
     var ng2 = o.ng;
     $$('#ngt .chip').forEach(function (c) { c.onclick = function () { ng2.type = c.dataset.t; $$('#ngt .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c); }); }; });
-    $$('#ngd .chip').forEach(function (c) { c.onclick = function () { ng2.d = c.dataset.dd; $$('#ngd .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c); }); }; });
+    $$('#ngd .chip').forEach(function (c) { c.onclick = function () { if (ng2.d !== c.dataset.dd) { ng2.d = c.dataset.dd; ng2.tb = ''; $('#ngtb').innerHTML = tambonOpts(ng2.d, ''); } $$('#ngd .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c); }); }; });
     $('[data-addg]', app).onclick = function () {
-      ng2.name = $('#ngn').value.trim(); ng2.addr = $('#nga').value.trim(); ng2.mem = $('#ngm').value; ng2.rai = $('#ngr').value; ng2.src = $('#ngs').value.trim(); ng2.cap = $('#ngc').value;
+      ng2.name = $('#ngn').value.trim(); ng2.addr = $('#nga').value.trim(); ng2.tb = $('#ngtb').value; ng2.mem = $('#ngm').value; ng2.rai = $('#ngr').value; ng2.src = $('#ngs').value.trim(); ng2.cap = $('#ngc').value;
       if (!ng2.name) { $('#ngerr').textContent = 'กรอกชื่อกลุ่ม'; $('#ngn').classList.add('err'); buzz(); return; }
       if (!ng2.type || !ng2.d) { $('#ngerr').textContent = 'เลือกประเภทและอำเภอ'; buzz(); return; }
       var sim = F.findSimilar(ng2.name, o.pid);
@@ -407,7 +410,7 @@ function renderOnboard() {
       }
       var rec = { product_id: o.pid, district: ng2.d, name: ng2.name, address: ng2.addr, raw_source: ng2.src, monthly_capacity: num(ng2.cap) || '', updated_by: 'ผู้ประกอบการลงทะเบียนเอง (บัญชีข้อมูลผู้ประกอบการ)' };
       F.save('enterprises', rec).then(function () {
-        F.save('farm_profile', { farm_id: rec.id, org_type: ng2.type, address: ng2.addr, members: num(ng2.mem) || '', area_rai: num(ng2.rai) || '', raw_source: ng2.src, monthly_capacity: num(ng2.cap) || '', capacity_unit: F.prod(o.pid).unit, standards: [], channels: [] });
+        F.save('farm_profile', { farm_id: rec.id, org_type: ng2.type, tambon: ng2.tb, address: ng2.addr, members: num(ng2.mem) || '', area_rai: num(ng2.rai) || '', raw_source: ng2.src, monthly_capacity: num(ng2.cap) || '', capacity_unit: F.prod(o.pid).unit, standards: [], channels: [] });
         o.gid = rec.id; o.fromNew = true; o.step = 4; renderOnboard(); scrollTo(0, 0); toast('ลงทะเบียนกลุ่มแล้ว');
       }).catch(function (e) { $('#ngerr').textContent = e.message; });
     };
@@ -708,11 +711,11 @@ function costGroups(items, cell) {
 function stageRows(r) { var t = F.stageTotals(r); return F.STAGES.map(function (s) { return t[s[0]] ? '<div class="rv"><span>' + s[1] + '</span><b>' + money(t[s[0]]) + '</b></div>' : ''; }).join(''); }
 /* ประวัติการแก้ไขของรายการเดียว */
 var HIST_LABEL = { line: 'ผลิตภัณฑ์', year: 'ปี', month: 'เดือน', activity: 'สิ่งที่เกิดขึ้น', rounds: 'จำนวนรอบ', output_qty: 'ผลผลิต', unit: 'หน่วย', area_rai: 'พื้นที่ (ไร่)',
-  other_costs: 'ค่าใช้จ่ายอื่น', fixed_items: 'ค่าเสื่อมเครื่องมือ', sold_qty: 'จำนวนที่ขาย', price: 'ราคาขาย', revenue: 'รายได้', channels: 'ช่องทาง', forecast_qty: 'คาดการณ์ผลผลิตเดือนหน้า',
+  other_costs: 'ค่าใช้จ่ายอื่น', fixed_items: 'ค่าเสื่อมเครื่องมือ', sold_qty: 'จำนวนที่ขาย', price: 'ราคาขาย', revenue: 'รายได้', channels: 'ช่องทาง', channel_links: 'ลิงก์/QR ช่องทาง', forecast_qty: 'คาดการณ์ผลผลิตเดือนหน้า',
   problems: 'ปัญหา', note: 'หมายเหตุ', reporter: 'ผู้กรอก', product_id: 'สินค้า', farm_id: 'กลุ่ม' };
 function histVal(v) {
   if (v === '' || v == null) return '–';
-  if (/^[\[{]/.test(v)) { try { var o = JSON.parse(v); if (Array.isArray(o)) return o.map(function (x) { return typeof x === 'object' ? (x.name || '') + (x.amount != null ? ' ' + money(x.amount) : '') : x; }).join(', ') || '–'; } catch (e) {} }
+  if (/^[\[{]/.test(v)) { try { var o = JSON.parse(v); if (!Array.isArray(o)) return Object.keys(o).map(function (k) { return k + (o[k] && o[k].url ? ' ' + o[k].url : '') + (o[k] && o[k].img ? ' (มีรูป)' : ''); }).join(', ') || '–'; if (Array.isArray(o)) return o.map(function (x) { return typeof x === 'object' ? (x.name || '') + (x.amount != null ? ' ' + money(x.amount) : '') : x; }).join(', ') || '–'; } catch (e) {} }
   return isFinite(+v) && String(v).trim() !== '' ? fmt(+v) : String(v);
 }
 function histHTML(list, r) {
@@ -775,25 +778,79 @@ function easyReviewHTML(rec) {
     + (sold ? '<div class="rv tot"><span>' + plLabel(n.profit, n.group ? 'รวมทั้งกลุ่มเดือนนี้' : 'ประมาณ') + '</span><b>' + money(Math.abs(n.profit)) + ' บาท</b></div>' : '') + '</div>'
     + whoRow();
 }
+/* ---------- จำของเดิมให้: ผลิตภัณฑ์ ช่องทาง และแบบฟอร์มที่คนนี้ใช้ครั้งก่อน (ดูจากรายการที่เคยส่ง จึงจำได้แม้เปลี่ยนเครื่อง) ---------- */
+function myOwn() { return guest() ? [] : myRecs().filter(isMine); }
+function lastOwn() { return myOwn().slice().sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); })[0]; }
+function myLines() { return myOwn().map(function (r) { return String(r.line).trim(); }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }); }
+/* ช่องเลือกผลิตภัณฑ์: เคยกรอกแล้ว = ล็อกไว้ที่ของตัวเอง ไม่ต้องหาใหม่ · กด "ผลิตภัณฑ์อื่น" ถึงจะเห็นทั้งหมด */
+function linePicker(rec) {
+  var mine = myLines(), W = ST.wz, lock = !W.allLines && mine.length && mine.indexOf(String(rec.line).trim()) >= 0, chip = function (l) { return '<button class="chip" data-line="' + esc(l) + '" aria-pressed="' + (rec.line === l) + '">' + esc(l) + '</button>'; };
+  if (lock && !W.edit) return '<label class="lbl">ผลิตภัณฑ์ของฉัน</label><div class="linelock">' + (mine.length > 1 ? '<div class="chips">' + mine.map(chip).join('') + '</div>' : '<b>' + I.shield + esc(rec.line) + '</b>') + '<button type="button" class="mini" data-alllines>' + I.swap + ' ผลิตภัณฑ์อื่น</button></div>';
+  return '<label class="lbl">ผลิตภัณฑ์/สินค้าแปรรูป<span class="req">*</span></label><div class="chips">' + lineNames().map(chip).join('') + '<button class="chip" data-addline>' + I.plus + ' อื่น ๆ</button></div>';
+}
+function bindLines(again) {
+  var al = $('[data-alllines]', app); if (al) al.onclick = function () { ST.wz.allLines = 1; again(); };
+  var ad = $('[data-addline]', app), rec = ST.wz.rec; if (ad) ad.onclick = function () { editLine(null, function (l) { rec.line = l.name; rec.unit = l.unit; again(); }); };
+}
+/* ---------- ช่องทาง + ลิงก์ร้าน / รูป QR (ไม่บังคับ) ---------- */
+function chPicker(rec) {
+  return '<div class="chips">' + F.CHANNELS.map(function (c) { return '<button type="button" class="chip" data-ch="' + esc(c) + '" aria-pressed="' + (rec.channels.indexOf(c) >= 0) + '">' + esc(c) + '</button>'; }).join('') + '</div><div id="chl"></div>';
+}
+function bindCh(rec, save) {
+  var paint = function () {
+    var L = rec.channel_links = rec.channel_links || {}, box = $('#chl'); if (!box) return;
+    box.innerHTML = rec.channels.length ? '<p class="muted chlh">ใส่ลิงก์ร้านหรือรูป QR Code ของแต่ละช่องทาง <b>(ไม่บังคับ)</b> ใส่ครั้งเดียว เดือนหน้าระบบจำให้</p>' + rec.channels.map(function (c, i) {
+      var v = L[c] || {}, im = F.safeImg(v.img);
+      return '<div class="chl"><b>' + esc(c) + '</b><div class="chlr"><input class="field" data-cu="' + i + '" maxlength="500" inputmode="url" autocapitalize="off" placeholder="วางลิงก์ หรือ LINE ID" aria-label="ลิงก์ ' + esc(c) + '" value="' + esc(v.url || '') + '">'
+        + (im ? '<img src="' + esc(im) + '" alt="รูปที่แนบ"><button type="button" class="mini" data-cx="' + i + '" aria-label="ลบรูป">' + I.trash + '</button>' : '<label class="btn sm soft">' + I.camera + ' รูป/QR<input type="file" accept="image/*" data-cf="' + i + '" hidden></label>') + '</div><small class="muted" data-cm="' + i + '"></small></div>';
+    }).join('') : '';
+    var set = function (c, k, v) { L[c] = L[c] || {}; if (v) L[c][k] = v; else delete L[c][k]; if (!L[c].url && !L[c].img) delete L[c]; save(); };
+    $$('[data-cu]', box).forEach(function (x) { x.oninput = function () { set(rec.channels[+x.dataset.cu], 'url', x.value.trim()); }; });
+    $$('[data-cx]', box).forEach(function (x) { x.onclick = function () { set(rec.channels[+x.dataset.cx], 'img', ''); paint(); }; });
+    $$('[data-cf]', box).forEach(function (x) { x.onchange = function () {
+      var file = x.files && x.files[0], c = rec.channels[+x.dataset.cf], msg = $('[data-cm="' + x.dataset.cf + '"]', box); if (!file) return;
+      if (guest()) { msg.textContent = 'โหมดทดลอง: แนบรูปไม่ได้'; return; }
+      msg.textContent = 'กำลังอัปโหลดรูป…'; ST.up = (ST.up || 0) + 1;
+      F.uploadPhoto(file, 'ช่องทาง ' + c + ' ' + (farm() || {}).name).then(function (u) { set(c, 'img', u); if (document.contains(box)) paint(); }, function (e) { msg.textContent = e.message; }).then(function () { ST.up--; });
+    }; });
+  };
+  $$('[data-ch]', app).forEach(function (x) { x.onclick = function () { var c = x.dataset.ch, i = rec.channels.indexOf(c); if (i >= 0) rec.channels.splice(i, 1); else rec.channels.push(c); x.setAttribute('aria-pressed', i < 0); paint(); save(); }; });
+  paint();
+}
+/* เก็บเฉพาะลิงก์ของช่องทางที่เลือก */
+function trimLinks(out) { var L = out.channel_links || {}, o = {}; (out.channels || []).forEach(function (c) { if (L[c]) o[c] = L[c]; }); out.channel_links = Object.keys(o).length ? o : ''; }
+function chHTML(r) {
+  var L = r.channel_links || {};
+  return (r.channels || []).map(function (c) { var v = L[c] || {}, u = F.safeUrl(v.url), im = F.safeImg(v.img); return '<div class="chv">' + esc(c) + (v.url ? '<br>' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(v.url) + '</a>' : esc(v.url)) : '') + (im ? '<br><a href="' + esc(im) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(im) + '" alt="รูปหรือ QR ของ ' + esc(c) + '" loading="lazy"></a>' : '') + '</div>'; }).join('');
+}
 function blankRec(y, m) {
-  var ln = lineNames()[0];
+  var ln = myLines().indexOf(String((lastOwn() || {}).line || '').trim()) >= 0 ? String(lastOwn().line).trim() : lineNames()[0];
   return { farm_id: me().farm_id, product_id: P().id, line: ln, year: y, month: m, activity: [], rounds: 1, output_qty: '', unit: lineUnit(ln), area_rai: profile().area_rai || '',
     costs: {}, cost_notes: {}, none: {}, other_costs: [], fixed_items: [], sold_qty: '', price: '', revenue: '', rev_manual: false, channels: [], forecast_qty: '', problems: [], note: '', reporter: me().reporter || '' };
 }
 function startWizard(rec, preset) {
   var draft = F.readLS(F.LS.draft, null);
   if (rec) ST.wz = { rec: JSON.parse(JSON.stringify(rec, function (k, v) { return k === '_c' ? undefined : v; })), step: 0, edit: true };
-  else if (draft && draft.rec && draft.rec.farm_id === me().farm_id && !preset) ST.wz = { rec: draft.rec, step: draft.step || 0, edit: !!draft.edit, restored: true, addKey: draft.addKey, newId: draft.newId };
+  else if (draft && draft.rec && draft.rec.farm_id === me().farm_id && !preset) ST.wz = { rec: draft.rec, step: draft.step || 0, edit: !!draft.edit, restored: true, addKey: draft.addKey, newId: draft.newId, quick: draft.quick };
   else { var lm = preset || lastMonth(); if (!preset && ownOf(lm.y, lm.m).length) lm = F.THIS; ST.wz = { rec: blankRec(lm.y, lm.m), step: 0 }; }
+  if (!rec && !ST.wz.restored) { // เริ่มรายการใหม่: ยกช่องทาง ลิงก์ และแบบฟอร์มที่คนนี้ใช้ครั้งก่อนมาให้
+    var lo = lastOwn(), nr = ST.wz.rec;
+    if (lo) {
+      var sold = myOwn().filter(function (r) { return (r.channels || []).length; }).sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); })[0];
+      if (isEasy(lo)) ST.wz.quick = true; else nr.activity = (lo.activity || []).filter(function (x) { return x !== 'none'; });
+      if (sold) { nr.channels = sold.channels.slice(); nr.channel_links = JSON.parse(JSON.stringify(sold.channel_links || {})); }
+    }
+  }
   ST.wz.rec.none = ST.wz.rec.none || {}; ST.wz.rec.cost_notes = ST.wz.rec.cost_notes || {};
   var fromDraft = !rec && ST.wz.restored; if (!ST.wz.edit) ST.wz.rec.reporter = me().reporter || '';
-  ST.wz.easy = rec ? isEasy(rec) : fromDraft && !!draft.easy;
+  ST.wz.easy = rec ? isEasy(rec) : fromDraft ? !!draft.easy : !!ST.wz.quick;
   ST.wz.noSale = rec ? !(num(rec.sold_qty) > 0) : fromDraft && !!draft.noSale;
   // ผลผลิตที่เท่ากับยอดขาย คือไม่ได้กรอกเอง: เว้นว่างไว้ แก้ยอดขายแล้วผลผลิตจะตามไป
   if (rec && ST.wz.easy && num(ST.wz.rec.output_qty) === num(ST.wz.rec.sold_qty) && !hadOutput(ST.wz.rec)) ST.wz.rec.output_qty = '';
 }
 function steps() {
   var a = ST.wz.rec.activity || [], s = ['period', 'activity'];
+  if (ST.wz.easy && ST.wz.quick) s = ['period']; // ครั้งก่อนใช้แบบง่าย: ข้ามหน้าเลือกแบบ
   if (ST.wz.easy) return s.concat(ST.wz.noSale ? ['eout', 'esold', 'ecost', 'efc', 'review'] : ['eout', 'esold', 'emoney', 'ecost', 'efc', 'review']);
   if (a.indexOf('output') >= 0) s.push('output');
   if (a.indexOf('cost') >= 0) s.push('cost');
@@ -801,7 +858,7 @@ function steps() {
   if (a.indexOf('sale') >= 0) s.push('sale');
   s.push('next', 'review'); return s;
 }
-function saveDraft() { if (ST.wz) F.writeLS(F.LS.draft, { rec: ST.wz.rec, step: ST.wz.step, edit: ST.wz.edit, easy: ST.wz.easy, noSale: ST.wz.noSale, addKey: ST.wz.addKey, newId: ST.wz.newId }); }
+function saveDraft() { if (ST.wz) F.writeLS(F.LS.draft, { rec: ST.wz.rec, step: ST.wz.step, edit: ST.wz.edit, easy: ST.wz.easy, noSale: ST.wz.noSale, addKey: ST.wz.addKey, newId: ST.wz.newId, quick: ST.wz.quick }); }
 function clearDraft() { try { localStorage.removeItem(F.LS.draft); } catch (e) {} }
 
 function renderWizard() {
@@ -819,7 +876,7 @@ function renderWizard() {
     b = whoRow() + Q('ข้อมูลของเดือนไหน และสินค้าตัวไหน', 'ใส่เฉพาะยอดของตัวเอง ระบบรวมยอดทั้งกลุ่มให้ · ช่องสีเขียว = คุณกรอกแล้ว กรอกเพิ่มได้')
       + '<div class="seg" style="margin:12px 0">' + yrs.map(function (y) { return '<button data-yr="' + y + '" aria-pressed="' + (+rec.year === y) + '">ปี ' + y + '</button>'; }).join('') + '</div>'
       + '<div class="months">' + F.MON.map(function (mn, i) { var m = i + 1, fut = +rec.year * 100 + m > F.THIS.y * 100 + F.THIS.m, all = recsOf(+rec.year, m), done = guest() ? all.length : all.filter(isMine).length; return '<button type="button" class="mo' + (done ? ' done' : '') + (fut ? ' fut' : '') + '" data-mo="' + m + '"' + (fut ? ' disabled' : '') + ' aria-pressed="' + (+rec.month === m) + '">' + mn + '<small>' + (done ? '✓ กรอกแล้ว' : fut ? '' : all.length ? 'คนอื่น ' + people(all) + ' คน' : 'ยังไม่กรอก') + '</small></button>'; }).join('') + '</div>'
-      + '<label class="lbl">ผลิตภัณฑ์/สินค้าแปรรูป<span class="req">*</span></label><div class="chips">' + lineNames().map(function (l) { return '<button class="chip" data-line="' + esc(l) + '" aria-pressed="' + (rec.line === l) + '">' + esc(l) + '</button>'; }).join('') + '<button class="chip" data-addline>' + I.plus + ' อื่น ๆ</button></div><div id="exist"></div>';
+      + linePicker(rec) + '<div id="exist"></div>' + (W.easy && W.quick ? '<p class="muted quickn">ใช้แบบง่ายเหมือนครั้งก่อน <button type="button" class="mini" data-fullform>เปลี่ยนเป็นแบบละเอียด</button></p>' : '');
   } else if (key === 'activity') {
     var A = [['cost', I.seed, 'มีค่าใช้จ่ายในการผลิต', 'ซื้อวัตถุดิบ จ้างแรงงาน ค่าน้ำ ค่าไฟ'], ['output', I.box, 'ได้ผลผลิต/ผลิตเสร็จ', 'เก็บเกี่ยว แปรรูปเสร็จ พร้อมขาย'], ['sale', I.cart, 'ขายสินค้าได้', 'มีรายได้จากการขาย'], ['none', I.pause, 'ไม่มีการผลิตและไม่ได้ขาย', 'พักแปลง รอฤดูกาล']];
     b = Q('เดือน' + F.MONTHS[rec.month - 1] + ' มีอะไรเกิดขึ้นบ้าง', 'เลือกได้มากกว่า 1 ข้อ · สินค้าที่ผลิตหลายเดือน เดือนที่ยังไม่ได้ผลผลิต เลือกแค่ "มีค่าใช้จ่าย" ระบบจะยกต้นทุนไปรวมเดือนที่ได้ผลผลิตให้เอง')
@@ -874,7 +931,7 @@ function renderWizard() {
       + '<label class="lbl" for="sold">จำนวนที่ขายได้<span class="req">*</span></label>' + numIn('sold', rec.sold_qty, unit, { extra: num(rec.output_qty) ? '<button type="button" class="mini" data-soldall>ขายหมด ' + fmt(rec.output_qty) + '</button>' : '' })
       + '<label class="lbl" for="price">ราคาขายต่อ' + esc(unit) + '<span class="req">*</span></label>' + numIn('price', rec.price, 'บาท/' + unit, { extra: lp ? '<button type="button" class="mini" data-lastp="' + num(lp.price) + '">ราคาเดิม ' + fmt(num(lp.price), 2) + '</button>' : '' })
       + '<div class="card" style="margin-top:14px;background:linear-gradient(120deg,#fff,var(--p1))"><div class="rv tot"><span>รายได้จากการขาย</span><b id="rev" class="num">0</b></div><label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:.9rem"><input type="checkbox" id="revm" style="width:22px;height:22px;accent-color:var(--p5)"' + (rec.rev_manual ? ' checked' : '') + '> รายได้จริงไม่เท่าตัวเลขนี้ (ขายหลายราคา)</label><div id="revbox"' + (rec.rev_manual ? '' : ' hidden') + '>' + numIn('revin', rec.revenue, 'บาท') + '</div></div>'
-      + '<label class="lbl">ขายผ่านช่องทางไหน<span class="req">*</span> <small>เลือกได้หลายข้อ</small></label><div class="chips">' + F.CHANNELS.map(function (c) { return '<button class="chip" data-ch="' + esc(c) + '" aria-pressed="' + (rec.channels.indexOf(c) >= 0) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+      + '<label class="lbl">ขายผ่านช่องทางไหน<span class="req">*</span> <small>เลือกได้หลายข้อ</small></label>' + chPicker(rec);
   } else if (key === 'next') {
     var base = num(rec.output_qty) || num(rec.sold_qty);
     b = Q('คาดการณ์ผลผลิตเดือนถัดไป และปัญหาที่พบ', 'ตัวเลขคาดการณ์ช่วยให้พาณิชย์จังหวัดหาตลาดรองรับล่วงหน้า ประมาณได้ ไม่ต้องแม่น')
@@ -930,7 +987,8 @@ function bindWizard(key) {
     $$('[data-yr]', app).forEach(function (x) { x.onclick = function () { rec.year = +x.dataset.yr; if (rec.year * 100 + rec.month > F.THIS.y * 100 + F.THIS.m) rec.month = F.THIS.m; saveDraft(); renderWizard(); }; });
     $$('[data-mo]', app).forEach(function (x) { x.onclick = function () { rec.month = +x.dataset.mo; $$('[data-mo]', app).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); showExist(); saveDraft(); }; });
     $$('[data-line]', app).forEach(function (x) { x.onclick = function () { rec.line = x.dataset.line; rec.unit = lineUnit(rec.line); $$('[data-line]', app).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); showExist(); saveDraft(); }; });
-    $('[data-addline]', app).onclick = function () { editLine(null, function (l) { rec.line = l.name; rec.unit = l.unit; renderWizard(); }); };
+    bindLines(renderWizard);
+    var ff = $('[data-fullform]', app); if (ff) ff.onclick = function () { W.quick = false; W.easy = false; saveDraft(); renderWizard(); };
     showExist();
   }
   if (key === 'eout' || key === 'esold') $$('[data-unit]', app).forEach(function (x) { x.onclick = function () { rec.unit = x.dataset.unit; $$('[data-unit]', app).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); $('.bign .u', app).textContent = rec.unit; saveDraft(); }; });
@@ -996,7 +1054,7 @@ function bindWizard(key) {
     $('#revin').oninput = function () { rec.revenue = num(this.value); paintRev(); saveDraft(); };
     var sa = $('[data-soldall]', app); if (sa) sa.onclick = function () { rec.sold_qty = num(rec.output_qty); $('#sold').value = fmt(rec.sold_qty); paintRev(); saveDraft(); };
     var lp = $('[data-lastp]', app); if (lp) lp.onclick = function () { rec.price = +lp.dataset.lastp; $('#price').value = fmt(rec.price); paintRev(); saveDraft(); };
-    $$('[data-ch]', app).forEach(function (x) { x.onclick = function () { var c = x.dataset.ch, i = rec.channels.indexOf(c); if (i >= 0) rec.channels.splice(i, 1); else rec.channels.push(c); x.setAttribute('aria-pressed', i < 0); saveDraft(); }; });
+    bindCh(rec, saveDraft);
     paintRev();
   }
   if (key === 'next') {
@@ -1026,6 +1084,7 @@ function bindWizard(key) {
   };
   function submit() {
     if (!W.edit && whoMissing()) return whoSheet(function () { renderWizard(); });
+    if (ST.up > 0) return err('รอให้อัปโหลดรูปเสร็จก่อน');
     if (mustAsk()) { W.step = 0; renderWizard(); paintTop(); return toast('เลือกก่อนว่าจะเพิ่มรายการใหม่ หรือแก้รายการเดิม'); }
     var out = W.easy ? easyRecord(rec, W.noSale) : Object.assign({}, rec), a = out.activity;
     if (a.indexOf('output') < 0) { out.output_qty = 0; out.rounds = 0; out.fixed_items = []; }
@@ -1103,7 +1162,7 @@ function recDetail(r) {
   h += '<div class="card"><h3 style="font-size:1rem;margin-bottom:6px">ต้นทุนผันแปร</h3>' + (costRows ? stageRows(r) + '<div class="cst-div"></div>' + costRows : '<p class="muted">ไม่มี</p>') + (c.carry_in && c.output ? '<div class="rv"><span>ยกมาจากเดือนก่อน</span><b>' + money(c.carry_in) + '</b></div>' : '') + (c.m ? '<p class="muted" style="font-size:.84rem;margin:8px 0 0">เดือนนี้กลุ่มมี ' + c.n + ' รายการ ต้นทุนต่อหน่วยจึงเฉลี่ยจากทุกรายการรวมกัน</p>' : '') + '<h3 style="font-size:1rem;margin:12px 0 6px">ต้นทุนคงที่</h3>' + (fx || '<p class="muted">ไม่มี</p>') + '</div>';
   h += '<div class="card" style="margin-top:12px">' + (c.output ? '<div class="rv"><span>ผลผลิต (' + r.rounds + ' รอบ)</span><b>' + fmt(c.output) + ' ' + esc(u) + '</b></div><div class="rv tot"><span>ต้นทุนรวมของรอบ</span><b>' + money(c.cycle_total) + ' บ.</b></div><div class="rv"><span>ต้นทุนต่อหน่วย</span><b>' + fmt(c.unit_cost, 2) + ' บ./' + esc(u) + '</b></div><div class="rv"><span>ต้นทุนผันแปรต่อหน่วย</span><b>' + fmt(c.var_unit, 2) + '</b></div>' : '')
     + (c.sold ? '<div class="rv"><span>ขายได้</span><b>' + fmt(c.sold) + ' ' + esc(u) + ' × ' + fmt(c.price, 2) + ' บ.</b></div>' : '') + (c.bep != null && c.output ? '<div class="rv"><span>จุดคุ้มทุน</span><b>' + fmt(Math.max(0, Math.ceil(c.bep - 1e-9))) + ' ' + esc(u) + '</b></div>' : '') + (c.pending ? '<div class="rv"><span>ต้นทุนสะสม (รอผลผลิต)</span><b>' + money(c.pending) + ' บ.</b></div>' : '')
-    + '<div class="rv"><span>คาดการณ์ผลผลิตเดือนหน้า</span><b>' + (r.forecast_qty === '' || r.forecast_qty == null ? '–' : fmt(num(r.forecast_qty)) + ' ' + esc(u)) + '</b></div>' + ((r.channels || []).length ? '<div class="rv"><span>ช่องทาง</span><b>' + esc(r.channels.join(', ')) + '</b></div>' : '') + ((r.problems || []).length ? '<div class="rv"><span>ปัญหา</span><b>' + esc(r.problems.join(', ')) + '</b></div>' : '') + (r.note ? '<div class="rv"><span>หมายเหตุ</span><b>' + esc(r.note) + '</b></div>' : '') + '</div>';
+    + '<div class="rv"><span>คาดการณ์ผลผลิตเดือนหน้า</span><b>' + (r.forecast_qty === '' || r.forecast_qty == null ? '–' : fmt(num(r.forecast_qty)) + ' ' + esc(u)) + '</b></div>' + ((r.channels || []).length ? '<div class="rv"><span>ช่องทาง</span><b>' + chHTML(r) + '</b></div>' : '') + ((r.problems || []).length ? '<div class="rv"><span>ปัญหา</span><b>' + esc(r.problems.join(', ')) + '</b></div>' : '') + (r.note ? '<div class="rv"><span>หมายเหตุ</span><b>' + esc(r.note) + '</b></div>' : '') + '</div>';
   h += '<p class="muted" style="font-size:.8rem;margin:10px 4px">กรอกโดย ' + esc(r.reporter || '-') + ' · แก้ไขล่าสุด ' + (r.updated_at ? new Date(r.updated_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : '-') + (r.edits ? ' · แก้ไขแล้ว ' + r.edits + ' ครั้ง' : '') + '</p>';
   h += guest() ? '<div class="ribbon p" style="margin:0">' + I.flask + '<span>โหมดทดลอง แก้ไข/ลบไม่ได้</span></div>' : '<button class="btn pri wide" data-ed>' + I.edit + ' แก้ไขรายการนี้</button><div class="grid2" style="margin-top:10px"><button class="btn" data-dup>' + I.copy + ' ใช้เป็นแบบเดือนถัดไป</button><button class="btn danger" data-del>' + I.trash + ' ลบ</button></div>';
   h += '<div class="card" style="margin-top:12px"><h3 style="font-size:1rem;margin-bottom:6px">ประวัติการแก้ไข</h3><div id="hist"><p class="muted" style="margin:0">กำลังโหลด…</p></div></div>';
@@ -1137,7 +1196,7 @@ function renderFarm() {
   var h = '<div class="fban"><img class="ph" src="' + pr.kv + '" alt=""><div><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">' + esc(p.org_type || 'กลุ่ม/ผู้ประกอบการ') + '</span><h2 style="margin-top:6px">' + esc(f.name) + '</h2><button class="btn sm glass" data-rn style="margin:6px 0">' + I.edit + ' แก้ชื่อ</button><div style="opacity:.9;font-size:.88rem">' + esc(pr.name) + ' · อ.' + esc(f.district || '-') + '</div><div style="display:flex;justify-content:space-between;font-size:.84rem;font-weight:600;margin-top:10px"><span>ข้อมูลผู้ประกอบการครบ</span><span>' + cp + '%</span></div><div class="meter"><i style="width:' + cp + '%"></i></div></div></div>';
   h += '<div class="farmgrid"><div>';
   h += '<div class="sec">ข้อมูลกลุ่ม/ผู้ประกอบการ<small><button class="mini" data-ep>' + I.edit + ' แก้ไข</button></small></div><div class="card">'
-    + [['ประเภท', p.org_type], ['ผู้ติดต่อ', p.contact], ['โทร', p.phone || me().phone], ['ที่อยู่', p.address || f.address], ['พิกัด', p.map_link || f.map_link], ['รูปกลุ่ม', (p.photo_url || f.photo_url) ? 'มีแล้ว' : ''], ['สมาชิก', p.members ? p.members + ' คน' : ''], ['พื้นที่ผลิต', p.area_rai ? fmt(p.area_rai) + ' ไร่' : ''], ['แหล่งวัตถุดิบ', p.raw_source], ['กำลังการผลิต/เดือน', p.monthly_capacity ? fmt(p.monthly_capacity) + ' ' + (p.capacity_unit || pr.unit) : ''], ['ขายผลิตภัณฑ์อะไรบ้าง', p.method], ['มาตรฐานที่ได้รับ', (p.standards || []).join(', ')], ['ช่องทาง', (p.channels || []).join(', ')], ['จุดเด่นสินค้า', p.highlights], ['ลิงก์ออนไลน์', p.online_link]]
+    + [['ประเภท', p.org_type], ['ผู้ติดต่อ', p.contact], ['โทร', p.phone || me().phone], ['ตำบล', F.tambonOf(f, p)], ['ที่อยู่', p.address || f.address], ['พิกัด', p.map_link || f.map_link], ['รูปกลุ่ม', (p.photo_url || f.photo_url) ? 'มีแล้ว' : ''], ['สมาชิก', p.members ? p.members + ' คน' : ''], ['พื้นที่ผลิต', p.area_rai ? fmt(p.area_rai) + ' ไร่' : ''], ['แหล่งวัตถุดิบ', p.raw_source], ['กำลังการผลิต/เดือน', p.monthly_capacity ? fmt(p.monthly_capacity) + ' ' + (p.capacity_unit || pr.unit) : ''], ['ขายผลิตภัณฑ์อะไรบ้าง', p.method], ['มาตรฐานที่ได้รับ', (p.standards || []).join(', ')], ['ช่องทาง', (p.channels || []).join(', ')], ['จุดเด่นสินค้า', p.highlights], ['ลิงก์ออนไลน์', p.online_link]]
       .map(function (x) { return '<div class="rv"><span>' + x[0] + '</span><b' + (x[1] ? '' : ' class="muted" style="font-weight:400"') + '>' + esc(x[1] || 'ยังไม่ได้กรอก') + '</b></div>'; }).join('') + '</div>';
   h += '</div><div>';
   h += '<div class="sec">ผลิตภัณฑ์ & การแปรรูป<small>' + lines().length + ' รายการ</small></div>' + lines().map(function (l) { return '<button class="li" data-l="' + l.id + '"><span class="ic">' + I.tag + '</span><span><b>' + esc(l.name) + '</b><small>' + esc([l.processing, l.pack_size, (l.standards || []).join(', ')].filter(Boolean).join(' · ') || 'แตะเพื่อเพิ่มรายละเอียด') + '</small></span><span class="r">' + (l.price ? fmt(l.price, 2) + '<br><small class="muted" style="font-weight:400;font-family:var(--fb)">บ./' + esc(l.unit) + '</small>' : '') + '</span></button>'; }).join('') + '<button class="btn soft wide sm" data-al>' + I.plus + ' เพิ่มผลิตภัณฑ์</button>';
@@ -1190,6 +1249,7 @@ function editProfile() {
     + '<label class="lbl">ประเภท</label>' + chipsSel('typ', F.ORG_TYPES, [p.org_type], true)
     + '<label class="lbl" for="pc">ชื่อผู้ติดต่อ<span class="req">*</span></label><input class="field" id="pc" value="' + esc(p.contact || me().reporter || '') + '">'
     + '<label class="lbl" for="pp">เบอร์โทร<span class="req">*</span></label><input class="field" id="pp" inputmode="tel" value="' + esc(p.phone || me().phone || '') + '">'
+    + '<label class="lbl" for="ptb">ตำบล <small>(อ.' + esc(f.district || '-') + ')</small></label><select class="field" id="ptb">' + tambonOpts(f.district, F.tambonOf(f, p)) + '</select>'
     + '<label class="lbl" for="pa">ที่อยู่</label><input class="field" id="pa" value="' + esc(p.address || f.address || '') + '">'
     + '<div class="grid2"><div><label class="lbl" for="pm">สมาชิก (คน)</label><input class="field num" id="pm" inputmode="numeric" value="' + esc(p.members || '') + '"></div><div><label class="lbl" for="pr">พื้นที่ (ไร่)</label><input class="field num" id="pr" inputmode="decimal" value="' + esc(p.area_rai || '') + '"></div></div>'
     + '<label class="lbl" for="ps">แหล่งวัตถุดิบ</label><input class="field" id="ps" value="' + esc(p.raw_source || '') + '">'
@@ -1223,7 +1283,7 @@ function editProfile() {
       $('[data-pgx]', root).onclick = function () { photo = ''; $('#pgi').hidden = true; this.hidden = true; $('#pgm').textContent = 'นำรูปออกแล้ว (รูปในระบบ 12Plus+ ยังอยู่ ถ้าเจ้าหน้าที่ใส่ไว้)'; };
       $('[data-sv]', root).onclick = function () {
         if (busy) { $('#perr').textContent = 'รอให้อัปโหลดรูปเสร็จก่อน'; return; }
-        var o = Object.assign(p, { map_link: $('#pg').value.trim(), photo_url: photo, farm_id: f.id, org_type: readChips(root, 'typ')[0] || '', contact: $('#pc').value.trim(), phone: $('#pp').value.trim(), address: $('#pa').value.trim(), members: num($('#pm').value) || '', area_rai: num($('#pr').value) || '', raw_source: $('#ps').value.trim(), monthly_capacity: num($('#pk').value) || '', capacity_unit: P().unit, method: $('#pmd').value.trim(), standards: readChips(root, 'std'), channels: readChips(root, 'chn'), highlights: $('#ph').value.trim(), online_link: $('#pl').value.trim(), updated_by: me().reporter });
+        var o = Object.assign(p, { tambon: $('#ptb').value, map_link: $('#pg').value.trim(), photo_url: photo, farm_id: f.id, org_type: readChips(root, 'typ')[0] || '', contact: $('#pc').value.trim(), phone: $('#pp').value.trim(), address: $('#pa').value.trim(), members: num($('#pm').value) || '', area_rai: num($('#pr').value) || '', raw_source: $('#ps').value.trim(), monthly_capacity: num($('#pk').value) || '', capacity_unit: P().unit, method: $('#pmd').value.trim(), standards: readChips(root, 'std'), channels: readChips(root, 'chn'), highlights: $('#ph').value.trim(), online_link: $('#pl').value.trim(), updated_by: me().reporter });
         if (!o.contact || !o.phone) { $('#perr').textContent = 'กรอกชื่อผู้ติดต่อและเบอร์โทร'; buzz(); return; }
         F.save('farm_profile', o).then(function () { closeSheet(); toast('บันทึกแล้ว'); renderFarm(); }).catch(function (e) { $('#perr').textContent = e.message; });
       };
@@ -1356,7 +1416,7 @@ function renderEntryDesk() {
   var m = sec('เดือนและผลิตภัณฑ์', 'ช่องเขียว = คุณกรอกแล้ว',
     '<div class="seg" style="max-width:360px;margin-bottom:10px">' + yrs.map(function (y) { return '<button data-yr="' + y + '" aria-pressed="' + (+rec.year === y) + '">ปี ' + y + '</button>'; }).join('') + '</div>'
     + '<div class="months">' + F.MON.map(function (mn, i) { var mm = i + 1, fut = +rec.year * 100 + mm > F.THIS.y * 100 + F.THIS.m, all = recsOf(+rec.year, mm), done = guest() ? all.length : all.filter(isMine).length; return '<button type="button" class="mo' + (done ? ' done' : '') + (fut ? ' fut' : '') + '" data-mo="' + mm + '"' + (fut ? ' disabled' : '') + ' aria-pressed="' + (+rec.month === mm) + '">' + mn + '<small>' + (done ? '✓' : all.length ? 'คนอื่น ' + people(all) : '') + '</small></button>'; }).join('') + '</div>'
-    + '<label class="lbl">ผลิตภัณฑ์<span class="req">*</span></label><div class="chips">' + lineNames().map(function (l) { return '<button class="chip" data-line="' + esc(l) + '" aria-pressed="' + (rec.line === l) + '">' + esc(l) + '</button>'; }).join('') + '<button class="chip" data-addline>' + I.plus + ' อื่น ๆ</button></div>'
+    + linePicker(rec)
     + '<div id="exist">' + existHTML() + '</div>');
   var A = [['cost', I.seed, 'มีค่าใช้จ่าย'], ['output', I.box, 'ได้ผลผลิต'], ['sale', I.cart, 'ขายได้'], ['none', I.pause, 'ไม่มีการผลิต']];
   m += sec('เดือนนี้มีอะไรเกิดขึ้น', 'เลือกได้หลายข้อ', '<div class="acts2">' + A.map(function (x) { return '<button type="button" class="act" data-act="' + x[0] + '" aria-pressed="' + (!W.easy && has(x[0])) + '"><span class="em">' + x[1] + '<img src="assets/img/scenes/act-' + x[0] + '.webp" alt="" onerror="this.remove()"></span><b>' + x[2] + '</b><span class="ck">' + I.check + '</span></button>'; }).join('') + '</div><p class="muted" style="font-size:.85rem;margin:10px 0 0">' + esc(P().cycle) + ' · เดือนที่ยังไม่ได้ผลผลิต เลือกแค่ "มีค่าใช้จ่าย" ระบบยกต้นทุนไปรวมให้</p>' + (W.edit && !W.easy ? '' : '<button type="button" class="btn gold wide" data-easy aria-pressed="' + !!W.easy + '" style="margin-top:14px;min-height:64px">' + I.edit + ' กรอกแบบง่าย · ถามแค่ ขายได้ ได้เงิน ค่าใช้จ่าย' + (W.easy ? ' ✓' : '') + '</button>'));
@@ -1371,7 +1431,7 @@ function renderEntryDesk() {
   if (has('output')) m += sec('ต้นทุนคงที่ (ค่าเสื่อมเครื่องมือ)', 'ติ๊กที่ใช้เดือนนี้', (as.length ? '<div class="cgrid">' + as.map(function (x) { return '<button type="button" class="act" data-fx="' + x.id + '" aria-pressed="' + !!sel[x.id] + '" style="flex-direction:row;text-align:left;margin-bottom:10px"><span class="em" style="width:52px;height:52px">' + I.tool + '</span><span style="flex:1"><b>' + esc(x.name) + '</b><span class="s">' + money(F.deprPerRound(x)) + ' บ./รอบ</span></span><span class="ck" style="position:static">' + I.check + '</span></button>'; }).join('') + '</div>' : '<p class="muted">ยังไม่มีเครื่องมือในระบบ</p>') + '<button class="btn soft sm" data-addasset>' + I.plus + ' เพิ่มเครื่องมือ</button>');
   if (has('sale')) m += sec('การขาย', '', '<div class="row2"><div><label class="lbl" for="sold">จำนวนที่ขายได้<span class="req">*</span></label>' + numIn('sold', rec.sold_qty, unit, { extra: num(rec.output_qty) ? '<button type="button" class="mini" data-soldall>ขายหมด ' + fmt(rec.output_qty) + '</button>' : '' }) + '</div><div><label class="lbl" for="price">ราคาขายต่อ' + esc(unit) + '<span class="req">*</span></label>' + numIn('price', rec.price, 'บาท/' + unit, { extra: lp ? '<button type="button" class="mini" data-lastp="' + num(lp.price) + '">ราคาเดิม ' + fmt(num(lp.price), 2) + '</button>' : '' }) + '</div></div>'
     + '<label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:.92rem"><input type="checkbox" id="revm" style="width:22px;height:22px;accent-color:var(--p5)"' + (rec.rev_manual ? ' checked' : '') + '> รายได้จริงไม่เท่าจำนวน × ราคา (ขายหลายราคา)</label><div id="revbox"' + (rec.rev_manual ? '' : ' hidden') + '>' + numIn('revin', rec.revenue, 'บาท') + '</div>'
-    + '<label class="lbl">ช่องทาง<span class="req">*</span></label><div class="chips">' + F.CHANNELS.map(function (c) { return '<button class="chip" data-ch="' + esc(c) + '" aria-pressed="' + (rec.channels.indexOf(c) >= 0) + '">' + esc(c) + '</button>'; }).join('') + '</div>');
+    + '<label class="lbl">ช่องทาง<span class="req">*</span></label>' + chPicker(rec));
   var base = num(rec.output_qty) || num(rec.sold_qty);
   m += sec('คาดการณ์ผลผลิตเดือนถัดไป และปัญหา', '', '<div class="row2"><div><label class="lbl" for="fc">คาดว่าเดือนถัดไป (' + F.MONTHS[rec.month % 12] + ') จะผลิตได้<span class="req">*</span></label>' + numIn('fc', rec.forecast_qty, unit, { extra: (base ? '<button type="button" class="mini" data-fcq="' + base + '">เท่าเดือนนี้</button>' : '') + '<button type="button" class="mini" data-fcq="0">ไม่มี</button>' }) + '</div><div><label class="lbl" for="note">หมายเหตุ</label><input class="field" id="note" value="' + esc(rec.note || '') + '"></div></div>'
     + '<label class="lbl">ปัญหา/ความต้องการ</label><div class="chips">' + F.PROBLEMS.map(function (c) { return '<button class="chip" data-pb="' + esc(c) + '" aria-pressed="' + (rec.problems.indexOf(c) >= 0) + '">' + esc(c) + '</button>'; }).join('') + '</div>');
@@ -1417,6 +1477,7 @@ function renderEntryDesk() {
     var v = W.easy ? easyProblem() : validateRec(rec);
     if (v) { $('#wzerr').textContent = v[0]; toast(v[0]); buzz(); if (v[1] && $('#' + v[1])) { $('#' + v[1]).classList.add('err'); $('#' + v[1]).scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
     if (!W.edit && whoMissing()) return whoSheet(function () { renderEntryDesk(); });
+    if (ST.up > 0) { $('#wzerr').textContent = 'รอให้อัปโหลดรูปเสร็จก่อน'; return; }
     var out = W.easy ? easyRecord(rec, !(num(rec.sold_qty) > 0)) : Object.assign({}, rec);
     if (W.easy) { /* easyRecord จัดรูปแบบครบแล้ว */ }
     else {
@@ -1437,7 +1498,7 @@ function renderEntryDesk() {
   $$('[data-yr]', app).forEach(function (x) { x.onclick = function () { rec.year = +x.dataset.yr; if (rec.year * 100 + rec.month > F.THIS.y * 100 + F.THIS.m) rec.month = F.THIS.m; rer(); }; });
   $$('[data-mo]', app).forEach(function (x) { x.onclick = function () { rec.month = +x.dataset.mo; rer(); }; });
   $$('[data-line]', app).forEach(function (x) { x.onclick = function () { rec.line = x.dataset.line; rec.unit = lineUnit(rec.line); rer(); }; });
-  $('[data-addline]', app).onclick = function () { editLine(null, function (l) { rec.line = l.name; rec.unit = l.unit; rer(); }); };
+  bindLines(rer);
   bindExist($('#exist'), renderEntryDesk); bindWho(renderEntryDesk);
   var ez = $('[data-easy]', app); if (ez) ez.onclick = function () { if (W.easy) return; W.easy = true; W.noSale = false; rec.activity = []; rer(); };
   $$('[data-act]', app).forEach(function (x) { x.onclick = function () {
@@ -1473,7 +1534,7 @@ function renderEntryDesk() {
   var rm = $('#revm'); if (rm) rm.onchange = function () { rec.rev_manual = this.checked; $('#revbox').hidden = !this.checked; if (this.checked) { rec.revenue = num(rec.sold_qty) * num(rec.price); $('#revin').value = fmt(rec.revenue); } save(); };
   var sa = $('[data-soldall]', app); if (sa) sa.onclick = function () { rec.sold_qty = num(rec.output_qty); $('#sold').value = fmt(rec.sold_qty); save(); };
   var lpb = $('[data-lastp]', app); if (lpb) lpb.onclick = function () { rec.price = +lpb.dataset.lastp; $('#price').value = fmt(rec.price); save(); };
-  $$('[data-ch]', app).forEach(function (x) { x.onclick = function () { var c = x.dataset.ch, i = rec.channels.indexOf(c); if (i >= 0) rec.channels.splice(i, 1); else rec.channels.push(c); x.setAttribute('aria-pressed', i < 0); save(); }; });
+  if (!W.easy && has('sale')) bindCh(rec, save);
   $$('[data-fcq]', app).forEach(function (x) { x.onclick = function () { rec.forecast_qty = +x.dataset.fcq; $('#fc').value = fmt(rec.forecast_qty); save(); }; });
   $$('[data-pb]', app).forEach(function (x) { x.onclick = function () { var c = x.dataset.pb, i = rec.problems.indexOf(c); if (i >= 0) rec.problems.splice(i, 1); else rec.problems.push(c); x.setAttribute('aria-pressed', i < 0); save(); }; });
   paintSide();

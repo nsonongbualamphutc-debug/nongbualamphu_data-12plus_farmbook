@@ -426,3 +426,11 @@ details.card[open] summary::after{content:"－"}
 .hmon b{font-family:var(--fh);font-size:1.05rem;color:var(--ink)}
 .bfr .bfo{grid-column:1/-1}
 .okact .btn{padding-inline:10px;font-size:1rem;white-space:nowrap}
+/* ผลิตภัณฑ์ที่ล็อกไว้ + ลิงก์/QR ช่องทาง */
+.linelock{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:var(--p1)}
+.linelock>b{display:flex;align-items:center;gap:8px;font-family:var(--fh);font-size:1.15rem;color:var(--p7)}.linelock .i{width:20px;height:20px;flex:none}
+.quickn{font-size:.88rem;margin:12px 2px 0}
+.chlh{font-size:.86rem;margin:14px 2px 4px}
+.chl{padding:10px 12px;margin-top:8px;border-radius:14px;background:#fff;border:1px solid var(--line)}.chl>b{font-size:.92rem}
+.chlr{display:flex;align-items:center;gap:8px;margin-top:6px}.chlr .field{flex:1;min-width:0;font-size:1rem}.chlr .btn{flex:none}.chlr img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
+.chv+.chv{margin-top:6px}.chv a{color:var(--p7);overflow-wrap:anywhere}.chv img{width:110px;border-radius:12px;margin-top:4px}

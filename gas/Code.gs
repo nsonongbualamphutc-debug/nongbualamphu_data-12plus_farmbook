@@ -29,13 +29,13 @@ var TABLES = {
   enterprises: ['id', 'product_id', 'district', 'name', 'address', 'phone', 'processed_products', 'processing_type', 'price', 'price_unit', 'raw_source', 'highlights', 'method', 'monthly_capacity', 'certified_products', 'standards', 'sales_place', 'online_channel', 'online_link', 'problems', 'updated_by', 'updated_at'],
   farm_profile: ['id', 'farm_id', 'org_type', 'contact', 'phone', 'address', 'members', 'area_rai', 'raw_source', 'monthly_capacity', 'capacity_unit', 'method', 'standards', 'channels', 'highlights', 'online_link', 'updated_by', 'created_at', 'updated_at',
     // v1.6: พิกัด รูปกลุ่ม และค่าที่ส่งเข้าชีต enterprises ล่าสุด (JSON) ใช้ดูว่าเจ้าหน้าที่แก้ช่องไหนไปแล้ว
-    'map_link', 'photo_url', 'synced'],
+    'map_link', 'photo_url', 'synced', 'tambon'],
   product_lines: ['id', 'farm_id', 'name', 'processing', 'unit', 'pack_size', 'price', 'standards', 'created_at', 'updated_at',
     'item_id', 'synced'], // v1.6: แถวที่ผูกในชีต items ของระบบ 12Plus+
   assets: ['id', 'farm_id', 'name', 'price', 'life_years', 'rounds_per_year', 'created_at', 'updated_at'],
   monthly: ['id', 'farm_id', 'product_id', 'line', 'year', 'month', 'activity', 'rounds', 'rounds_detail', 'output_qty', 'unit', 'area_rai',
     'costs', 'cost_notes', 'other_costs', 'fixed_items', 'sold_qty', 'price', 'revenue', 'rev_manual', 'channels', 'forecast_qty', 'problems', 'note',
-    'calc', 'reporter', 'phone', 'via', 'edits', 'created_at', 'updated_at', 'review', 'review_by', 'review_at', 'review_note'],
+    'calc', 'reporter', 'phone', 'via', 'edits', 'created_at', 'updated_at', 'review', 'review_by', 'review_at', 'review_note', 'channel_links'],
   farm_pins: ['farm_id', 'pin_hash', 'updated_at'],
   audit_log: ['time', 'action', 'table', 'id', 'farm_id', 'reporter', 'detail']
 };
@@ -181,6 +181,7 @@ function validate_(t, r) {
     if (+r.month < 1 || +r.month > 12) throw new Error('เดือนไม่ถูกต้อง');
     // เดือนเดียวกันมีได้หลายรายการ (กลุ่มเดียวกรอกได้หลายคน) หน้าเว็บจะถามก่อนถ้าคนเดิมกรอกซ้ำ
     ['output_qty', 'sold_qty', 'price', 'revenue', 'forecast_qty'].forEach(function (k) { if (r[k] !== '' && r[k] != null && (isNaN(+r[k]) || +r[k] < 0)) throw new Error('ตัวเลขไม่ถูกต้อง: ' + k); });
+    if (JSON.stringify(r.channel_links || '').length > 8000) throw new Error('ลิงก์ช่องทางยาวเกินไป');
     // ต้นทุนติดลบทำให้กำไรเพี้ยน: ไม่รับ
     var costs = r.costs || {}; if (typeof costs === 'string') { try { costs = JSON.parse(costs || '{}'); } catch (e) { costs = {}; } }
     var others = r.other_costs || []; if (typeof others === 'string') { try { others = JSON.parse(others || '[]'); } catch (e) { others = []; } }

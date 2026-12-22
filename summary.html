@@ -38,6 +38,12 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 <link rel="stylesheet" href="assets/css/type.css">
+<style>/* มือถือ/แท็บเล็ต: กระจกฝ้า (backdrop-filter) บนกล่องที่เลื่อนหรือเคลื่อนไหวได้ทำให้ตัวหนังสือเบลอและเครื่องหน่วง ใช้พื้นทึบแทน */
+@media(max-width:1023px),(pointer:coarse){.side,.tb,.orb,.tag,.pc .m span,.fr .lb,.gh .avb,.gh .bd span,.gh .kq div{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.side{background:linear-gradient(180deg,#FFFBFD,#FFF1F6 55%,#FCE4EE)!important}.tb{background:#FFF6F9!important}.stage .orb{background:rgba(24,8,16,.72)!important}
+.pl button{background:#fff!important;transition:none!important}.pl b{font-size:1rem!important;white-space:normal!important;line-height:1.25!important}.pl small{color:#5E4553!important;font-size:.82rem!important;white-space:normal!important}
+body.menu{overflow:hidden}.side{overscroll-behavior:contain}body.menu #kk,body.menu .petals{display:none}}
+</style>
 </head>
 <body>
 
@@ -50,18 +56,18 @@ a{color:inherit}
 .sb b{display:block;font-family:var(--fl);font-style:italic;font-weight:700;font-size:1.7rem;color:var(--p7);line-height:1}
 .sb b sup{font-size:.8rem;color:var(--gold)}
 .sb small{display:block;font-size:.78rem;color:var(--ink);font-weight:600;line-height:1.3}
-.sb em{display:block;font-style:normal;font-size:.64rem;color:var(--muted);letter-spacing:.14em}
+.sb em{display:block;font-style:normal;font-size:.72rem;color:var(--muted);letter-spacing:.14em}
 .nv a,.nv button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:14px;border:1px solid transparent;background:none;text-decoration:none;font-family:var(--fh);font-weight:500;font-size:.95rem;cursor:pointer;text-align:left}
 .nv a:hover,.nv button:hover{background:rgba(224,89,143,.08)}
 .nv [aria-current=page]{background:#fff;border-color:var(--p3);box-shadow:0 8px 18px -12px rgba(184,50,108,.55);color:var(--p7)}
 .nv svg{width:20px;height:20px;fill:none;stroke:var(--p5);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sh4{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin:16px 8px 8px;font-weight:600}
 .pl button{display:grid;grid-template-columns:24px 44px minmax(0,1fr) 10px;gap:8px;align-items:center;width:100%;padding:6px 8px;margin-bottom:5px;border-radius:16px;border:1px solid transparent;background:rgba(255,255,255,.55);cursor:pointer;text-align:left;transition:.2s}
-.pl button:hover{background:#fff;transform:translateX(3px)}
+@media(hover:hover){.pl button:hover{background:#fff;transform:translateX(3px)}}
 .pl button[aria-current=true]{background:#fff;border-color:var(--p3);box-shadow:0 8px 18px -12px rgba(184,50,108,.55)}
 .pl i{font-family:var(--fl);font-style:italic;color:var(--p7)}
 .pl img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(110,26,63,.25));transition:transform .3s}
-.pl button:hover img{transform:scale(1.12) rotate(-4deg)}
+@media(hover:hover){.pl button:hover img{transform:scale(1.12) rotate(-4deg)}}
 .pl img.fb{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid #fff;box-shadow:0 0 0 2px var(--p3);filter:none}
 .pl button>span:nth-of-type(1){position:relative;padding-bottom:5px}
 .pl s{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ac,#E0598F),#F5B8CF);opacity:.75;transform-origin:left;animation:gr 1s both}
@@ -71,7 +77,7 @@ a{color:inherit}
 .k:has(.ki) b{white-space:nowrap;font-size:clamp(22px,2.1vw,32px)}
 .k .ki{position:absolute;right:10px;top:10px;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(110,26,63,.25))}
 .pl b{display:block;font-family:var(--fh);font-weight:500;font-size:.9rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl small{font-size:.7rem;color:var(--muted)}
+.pl small{font-size:.74rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .pl .d{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--goodS)}
 .pl .d.off{background:#D9C6CF;box-shadow:none}
 .sf{margin-top:16px;padding:12px;border-radius:18px;background:rgba(255,255,255,.75);border:1px solid var(--line);font-size:.76rem;color:var(--muted);text-align:center}
@@ -147,7 +153,7 @@ a{color:inherit}
 .btn.pri{background:var(--g1);color:#fff;border:0;box-shadow:0 14px 26px -12px rgba(184,50,108,.8)}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:18px}
-@media(max-width:600px){.kp{grid-template-columns:1fr 1fr;gap:10px}.k{padding:12px 14px;border-radius:20px}.k b{font-size:22px}.k em{font-size:.7rem}}
+@media(max-width:600px){.kp{grid-template-columns:1fr 1fr;gap:10px}.k{padding:12px 14px;border-radius:20px}.k b{font-size:22px}.k em{font-size:.76rem}}
 .k{position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;padding:16px 18px;box-shadow:var(--sh);overflow:hidden}
 .k::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--g1);opacity:.85}
 .k>span{font-size:.84rem;color:var(--muted);font-weight:600}
@@ -188,7 +194,7 @@ a{color:inherit}
 .pc .t{position:absolute;left:14px;right:14px;bottom:12px}
 .pc .t b{display:block;font-family:var(--fh);font-weight:600;font-size:1.2rem;line-height:1.15}
 .pc .m{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-.pc .m span{font-size:.7rem;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);line-height:1.25}
+.pc .m span{font-size:.76rem;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);line-height:1.25}
 .pc .m span b{font-size:.92rem;display:block}
 .pc.empty{filter:saturate(.4);opacity:.75}
 </style>
@@ -249,16 +255,30 @@ a{color:inherit}
 .scroll{overflow-x:auto}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.76rem;font-weight:700}
 .pill.g{background:var(--goodS);color:var(--good)}.pill.r{background:var(--badS);color:var(--bad)}.pill.y{background:var(--goldS);color:#8A6215}
-.heat{display:grid;gap:3px;font-size:.78rem;min-width:560px}
-.heat .row{display:grid;grid-template-columns:minmax(0,16em) repeat(12,minmax(18px,1fr));gap:3px;align-items:center}
-.heat .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
-.heat .c{height:24px;border-radius:6px;background:#EFE3E8}
-.heat .c.ok{background:#E0598F}.heat .c.z{background:var(--p3)}.heat .c.f{background:transparent;border:1px dashed var(--line)}
-.heat .hd{color:var(--muted);text-align:center;font-size:.72rem}
+/* ติดตามการส่งรายงาน */
+.rpf{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.rpf #rpQ{flex:1 1 220px;min-width:0;font-family:inherit;font-size:1rem}.rpf select{max-width:100%}.rpf #rpN{font-family:var(--fh);color:var(--p7);margin-left:auto}
+.sgm{display:flex;background:var(--p1);border-radius:14px;padding:4px}.sgm button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:11px;font:600 .95rem var(--fh);color:var(--muted);cursor:pointer}.sgm button[aria-pressed=true]{background:#fff;color:var(--p7);box-shadow:0 3px 10px -5px rgba(150,40,90,.5)}
+.rpg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 8px;font-size:.84rem;color:var(--muted)}.rpg span{display:inline-flex;align-items:center;gap:6px}.rpg i{width:16px;height:16px;border-radius:5px;background:#EFE3E8}.rpg i.ok{background:#C23B74}.rpg i.z{background:var(--p3)}.rpg i.f{background:none;border:1px dashed #CDAFBC}
+.trk{display:grid;grid-template-columns:minmax(230px,30%) minmax(0,1fr);gap:14px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.trk .nm{display:flex;gap:10px;align-items:center;border:0;background:none;text-align:left;font:inherit;color:inherit;padding:4px 6px;border-radius:12px;min-width:0;cursor:pointer}.trk button.nm:hover{background:var(--p1)}
+.trk .nm img{width:30px;height:30px;border-radius:50%;flex:none}.trk .nm b{display:block;font-weight:600;font-size:.95rem;line-height:1.35;overflow-wrap:anywhere}.trk .nm small{color:var(--muted);font-size:.8rem}
+.ms{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.ms .c{height:36px;padding:0;border:0;border-radius:9px;background:#EFE3E8;color:var(--muted);font:600 .82rem var(--fh);cursor:pointer;display:grid;place-items:center}
+.ms .c.ok{background:#C23B74;color:#fff}.ms .c.z{background:var(--p3);color:#6E1A3F;font-size:.7rem}.ms .c.f{background:none;border:1px dashed #DCC3CE}.ms .c.dim{opacity:.35}
+.ms button.c:hover,.ms button.c:focus-visible{outline:3px solid var(--p5,#E0598F);outline-offset:1px}
+.trk.hd{position:sticky;top:var(--tbh,64px);z-index:5;background:#fff;border-top:0}.trk.hd .nm{cursor:default;font:600 .88rem var(--fh);color:var(--muted)}.trk.hd .ms button{border:0;background:none;min-height:32px;padding:0;font:600 .82rem var(--fh);color:var(--p7);border-radius:8px;cursor:pointer}.trk.hd .ms button:hover{background:var(--p1)}
+#rpD{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:min(86vh,900px);border-radius:24px;color:var(--ink);background:#fff;box-shadow:0 30px 80px -20px rgba(60,15,35,.6);margin:auto}#rpD::backdrop{background:rgba(60,15,35,.45)}
+.rdh{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:18px 20px 12px;background:#fff;border-bottom:1px solid var(--line)}.rdh h2{font-size:1.25rem;margin:0;overflow-wrap:anywhere}.rdh p{margin:2px 0 0;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.rdb{padding:6px 20px 22px}.rdb h3{font-size:1rem;margin:16px 0 8px}.rde{padding:22px 0;text-align:center;color:var(--muted)}
+.rdp{padding:12px 14px;border-radius:16px;background:var(--p1);margin-top:8px}.rdp>b{font-family:var(--fh)}.rdp small{display:block;color:var(--muted);font-size:.82rem}.rdp>div:not(.ms){margin-top:6px;line-height:1.5}.rdp>div>span:first-child:not(.c){font-weight:600;margin-right:8px}
+.rdp .shp{display:block;font-size:.88rem;overflow-wrap:anywhere}.rdp .shp a{color:var(--p7);text-decoration:underline}
+.ms.mini{margin:8px 0 6px}.ms.mini .c{height:26px;font-size:.66rem;cursor:default}
+.rdm{display:flex;flex-wrap:wrap;gap:6px}.rdm span{padding:5px 11px;border-radius:12px;background:#F6EEF1;font-size:.88rem;overflow-wrap:anywhere}
+@media(max-width:860px){.trk{grid-template-columns:1fr;gap:4px;padding:10px 0}.trk.hd .nm{display:none}.trk.hd{padding:4px 0}.ms{gap:3px}.ms .c{height:32px}.trk.hd .ms button{font-size:.68rem}.ms .c.z{font-size:.58rem}.ms.mini .c{font-size:.55rem}.rpf .sel{flex:1 1 140px}}
 .empty{text-align:center;padding:30px}
 .empty img{width:150px}
 @media(max-width:600px){.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted)}}
-@media print{.side,.tb,.petals,#kk,.scrim{display:none!important}.main{margin:0}}
+@media print{.rv{opacity:1!important;transform:none!important}.side,.tb,.petals,#kk,.scrim{display:none!important}.main{margin:0}}
 </style>
 <!-- มุมมองรายกลุ่ม + ตารางข้อมูล -->
 <style>
@@ -302,7 +322,7 @@ a{color:inherit}
 .ring svg{transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:.72rem;font-family:var(--fh)}
 .gc .m3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
-.gc .m3 span{background:var(--card2);border-radius:12px;padding:6px 8px;font-size:.7rem;color:var(--muted);line-height:1.25}
+.gc .m3 span{background:var(--card2);border-radius:12px;padding:6px 8px;font-size:.76rem;color:var(--muted);line-height:1.25}
 .gc .m3 span b{display:block;color:var(--ink);font-family:var(--fh);font-size:.98rem;font-weight:600}
 .gc .sp{display:block;width:100%;height:46px;margin-top:10px}
 .gc .ft{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.76rem;color:var(--muted)}
@@ -383,7 +403,7 @@ a{color:inherit}
 .stage .prod img.p3{position:relative;width:100%;height:100%;object-fit:contain;object-position:50% 45%;padding:6% 4% 14%;filter:drop-shadow(0 30px 40px rgba(20,0,10,.55)) drop-shadow(0 0 30px rgba(255,200,225,.25));animation:bob 6s ease-in-out infinite;transform-origin:50% 80%}
 .stage .prod .sh{position:absolute;left:18%;right:18%;bottom:5%;height:24px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(14px);animation:shd 6s ease-in-out infinite}
 .orb{position:absolute;z-index:3;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 18px 30px -18px rgba(0,0,0,.7);line-height:1.2;animation:orb 7s ease-in-out infinite;white-space:nowrap}
-.orb small{display:block;font-size:.7rem;opacity:.85}
+.orb small{display:block;font-size:.76rem;opacity:.85}
 .orb b{font-family:var(--fh);font-size:1.25rem;font-weight:700}
 .orb.o1{left:-6%;top:12%}.orb.o2{right:-4%;top:24%;animation-delay:-2s}.orb.o3{left:-2%;bottom:20%;animation-delay:-4s}.orb.o4{right:0;bottom:12%;animation-delay:-1s}
 .livepill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:700}
@@ -420,10 +440,17 @@ a{color:inherit}
 .coins .cg span.g{color:#5A3A00;background:radial-gradient(circle at 35% 30%,#FFF1B8,#E6B43F 60%,#B8862B);box-shadow:0 4px 10px -4px rgba(184,134,43,.8),inset 0 -2px 0 rgba(0,0,0,.15)}
 @keyframes pop{from{transform:scale(0) rotate(-90deg)}}
 /* กลุ่มดาวอำเภอ */
-.const svg{width:100%;height:auto;display:block}
-.const .nd{cursor:pointer;transition:transform .3s;transform-box:fill-box;transform-origin:center}
-.const .nd:hover{transform:scale(1.12)}
-.const .gl{animation:glow 3s ease-in-out infinite}
+.const .mps{margin:2px 0 10px;font-size:.88rem;color:rgba(255,255,255,.78)}
+.mpc{display:flex;flex-wrap:wrap;gap:6px}.mpc button{min-height:36px;padding:0 13px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:.86rem;cursor:pointer}.mpc button[aria-pressed=true]{background:#fff;color:#2B1622;font-weight:600}
+.const svg{display:block;width:100%;max-height:560px;aspect-ratio:372/509;margin:12px auto 4px}
+.const .tbn{stroke:rgba(255,255,255,.28);stroke-width:.7;vector-effect:non-scaling-stroke;cursor:pointer;transition:filter .2s}.const .tbn.off{stroke:rgba(255,255,255,.1)}.const .tbn.sel{stroke:#fff;stroke-width:2.6}
+@media(hover:hover){.const .tbn:hover{filter:brightness(1.3)}}
+.const .ed{fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.7;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.const svg text{fill:#fff;stroke:rgba(20,4,12,.85);paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font-family:var(--fh);font-weight:600;pointer-events:none}.const svg .v{font-weight:500;font-size:.88em;fill:#FFE9A8}
+.mpd h4{font-size:1rem;margin:8px 0 4px}.mpd h5{margin:12px 0 2px;font:600 .9rem var(--fh);color:#FFE9A8}.mpd p{margin:4px 0;color:rgba(255,255,255,.75);font-size:.9rem}
+.mpd button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:42px;padding:6px 2px;border:0;border-top:1px solid rgba(255,255,255,.14);background:none;color:#fff;text-align:left;cursor:pointer;font-family:var(--fb);font-size:.92rem}.mpd button span{overflow-wrap:anywhere}.mpd button small{margin-left:8px;color:rgba(255,255,255,.65)}.mpd button b{flex:none;font-weight:600}.mpd button:disabled{cursor:default}
+@media(min-width:900px){#mapC+.dcard{grid-column:span 2}#mapC{order:9;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:28px;align-items:start}#mapC h3,#mapC .mps,#mapC .mpc{grid-column:2}#mapC svg{grid-column:1;grid-row:1/6;margin:0 auto}#mapC .mpd{grid-column:2;max-height:400px;overflow-y:auto;scrollbar-width:thin;margin-top:12px;padding-right:8px}#mapC .mpx{grid-column:2}}
+.mpx{display:block;margin-top:12px;color:rgba(255,255,255,.6);font-size:.74rem}.mpx a{color:inherit}
 @keyframes glow{50%{opacity:.35}}
 /* กลุ่มเด่น */
 .spot{position:relative;border-radius:30px;overflow:hidden;background:linear-gradient(120deg,#2A0718,#6E1A3F 55%,#9C2C5A);color:#fff;box-shadow:0 30px 60px -30px rgba(60,10,30,.9);isolation:isolate}
@@ -535,8 +562,6 @@ body.play .side,body.play .tb{opacity:.15;transition:opacity .4s}body.play .side
 .cloud span b{color:var(--ac,#B8326C)}
 .cloud .ok{padding:18px;border-radius:16px;background:var(--goodS);color:var(--good);font-weight:600;width:100%;text-align:center}
 .fc{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--g1);color:#fff}.fc b{font-family:var(--fh);font-size:1.1rem}
-.const .ln{stroke-dasharray:3 5;animation:dash 2.4s linear infinite;animation-delay:var(--d)}
-.const .pr{transform-box:fill-box;transform-origin:center;animation:ring 2.6s ease-out infinite;animation-delay:var(--d)}
 @keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 /* พับแถบข้าง */
 .side .fold{position:absolute;right:10px;top:22px;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
@@ -572,8 +597,9 @@ body.play .side,body.play .tb{opacity:.15;transition:opacity .4s}body.play .side
 #view .ins b.n{background:var(--g1)}
 </style>
 
-<script src="assets/js/core.js?v=20261222g"></script>
-<script src="assets/js/effects.js"></script>
+<script src="assets/js/core.js?v=20261222i"></script>
+<script src="assets/js/effects.js?v=20261222i"></script>
+<script src="assets/js/nblp-map.js?v=20261222i"></script>
 <script src="assets/js/vendor/qrcode.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
@@ -704,15 +730,86 @@ function product() {
   const j = $('[data-jump]'); if (j) j.onclick = () => $('#g').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-/* ---------- ติดตามการส่งรายงาน ---------- */
+/* ---------- ติดตามการส่งรายงาน ----------
+   ดูตามกลุ่ม / ดูตามคน · แตะช่องเดือน แตะชื่อ หรือแตะหัวเดือน → รายชื่อว่าใครกรอกแล้ว ใครยัง */
+const RP = { by: 'group', pid: '', d: '', q: '', st: '' };
+const isNone = r => (r.activity || []).indexOf('none') >= 0;
+const curM = () => ST.y === F.THIS.y ? F.THIS.m : 13; // เดือนปัจจุบันยังไม่ถึงกำหนดส่ง
+/* แยกรายชื่อคนของชุดรายการ (คนเดียวกันกรอกหลายครั้งนับ 1 คน) */
+function byPerson(rs) { const o = []; rs.forEach(r => { let p = o.find(x => F.samePerson(x.rs[0], r)); if (!p) o.push(p = { rs: [] }); p.rs.push(r); }); o.forEach(p => { p.n = p.rs[p.rs.length - 1].reporter || 'ไม่ระบุชื่อ'; }); return o; }
+const yearRecs = () => F.db().monthly.filter(r => +r.year === ST.y);
+function repRows() {
+  const byF = {}; yearRecs().forEach(r => { (byF[r.farm_id] = byF[r.farm_id] || []).push(r); });
+  let L = F.db().enterprises.filter(e => (!RP.pid || e.product_id === RP.pid) && (!RP.d || e.district === RP.d)).map(e => ({ e, rs: byF[e.id] || [] }));
+  if (RP.by === 'person') L = L.flatMap(x => byPerson(x.rs).map((p, k) => ({ e: x.e, rs: p.rs, who: p.n, k })));
+  L.forEach(x => { x.m = {}; x.rs.forEach(r => { (x.m[r.month] = x.m[r.month] || []).push(r); }); x.n = Object.keys(x.m).length; });
+  const q = RP.q.trim().toLowerCase(), lm = Math.min(12, curM() - 1);
+  return L.filter(x => (!q || (x.e.name + ' ' + (x.who || x.rs.map(r => r.reporter).join(' '))).toLowerCase().includes(q)) && (!RP.st || lm < 1 || (RP.st === 'no') === !x.m[lm]))
+    .sort((p, r) => r.n - p.n || (p.e.product_id > r.e.product_id ? 1 : p.e.product_id < r.e.product_id ? -1 : 0) || p.e.name.localeCompare(r.e.name, 'th'));
+}
+function repList() {
+  const L = repRows(), cur = curM(), per = PER[ST.per];
+  $('#rpL').innerHTML = '<div class="trk hd"><span class="nm">' + (RP.by === 'person' ? 'ผู้กรอก' : 'กลุ่ม/ผู้ประกอบการ') + '</span><div class="ms">' + F.MON.map((m, k) => '<button type="button" data-rm="' + (k + 1) + '" title="ดูทุกคนที่กรอกเดือน' + F.MONTHS[k] + '">' + m + '</button>').join('') + '</div></div>'
+    + (L.length ? L.map((x, k) => {
+      let c = ''; for (let m = 1; m <= 12; m++) { const rs = x.m[m], fut = m >= cur && !rs, z = rs && rs.every(isNone), n = rs ? byPerson(rs).length : 0;
+        const say = rs ? (z ? 'แจ้งพักการผลิต' : 'กรอกแล้ว ' + (RP.by === 'person' ? rs.length + ' รายการ' : n + ' คน')) : fut ? 'ยังไม่ถึงกำหนด' : 'ยังไม่กรอก';
+        c += '<button type="button" class="c ' + (rs ? (z ? 'z' : 'ok') : fut ? 'f' : '') + (m < per[0] || m > per[1] ? ' dim' : '') + '" data-rc="' + k + ':' + m + '" aria-label="' + esc((x.who || x.e.name) + ' ' + F.MONTHS[m - 1] + ' ' + say) + '" title="' + F.MONTHS[m - 1] + ' · ' + say + '">' + (rs ? (z ? 'พัก' : RP.by === 'person' ? '✓' : n) : '') + '</button>'; }
+      const p = F.prod(x.e.product_id);
+      return '<div class="trk"><button type="button" class="nm" data-rn="' + k + '"><img src="' + p.icon + '" alt=""><span><b>' + esc(x.who || x.e.name) + '</b><small>' + esc(x.who ? x.e.name : p.name + ' · อ.' + (x.e.district || '-')) + '</small></span></button><div class="ms">' + c + '</div></div>'; }).join('')
+      : '<p class="muted" style="text-align:center;padding:30px 0">' + (RP.by === 'person' && !yearRecs().length ? 'ปีนี้ยังไม่มีใครกรอก' : 'ไม่พบรายการตามที่เลือก') + '</p>');
+  $('#rpN').textContent = L.length + (RP.by === 'person' ? ' คน' : ' กลุ่ม');
+  $$('#rpL [data-rm]').forEach(b => b.onclick = () => repMonth(+b.dataset.rm));
+  $$('#rpL [data-rc]').forEach(b => b.onclick = () => { const v = b.dataset.rc.split(':'); repCell(L[+v[0]], +v[1]); });
+  $$('#rpL [data-rn]').forEach(b => b.onclick = () => repName(L[+b.dataset.rn]));
+}
+/* หน้าต่างรายละเอียด */
+function repDlg(t, sub, body) {
+  let d = $('#rpD'); if (!d) { d = document.createElement('dialog'); d.id = 'rpD'; document.body.appendChild(d); d.onclick = e => { if (e.target === d) d.close(); }; }
+  d.innerHTML = '<div class="rdh"><div><h2>' + esc(t) + '</h2><p>' + esc(sub) + '</p></div><button type="button" class="ib" data-x aria-label="ปิด">✕</button></div><div class="rdb">' + body + '</div>';
+  d.querySelector('[data-x]').onclick = () => d.close();
+  d.querySelectorAll('[data-rgo]').forEach(b => b.onclick = () => { d.close(); go('g/' + b.dataset.rgo); });
+  if (!d.open) d.showModal(); d.scrollTop = 0;
+}
+const recTxt = r => { const c = r._c; return isNone(r) ? 'แจ้งพักการผลิต' : [c.output ? 'ผลิต ' + fmt(c.output) + ' ' + r.unit : '', c.sold ? 'ขาย ' + fmt(c.sold) + ' ' + r.unit + ' ได้เงิน ' + money(c.revenue) + ' บาท' : '', c.cost_total ? 'จ่าย ' + money(c.cost_total) + ' บาท' : ''].filter(Boolean).join(' · ') || 'ไม่มีตัวเลข'; };
+const when = r => r.created_at || r.updated_at ? 'กรอกเมื่อ ' + new Date(r.created_at || r.updated_at).toLocaleDateString('th-TH', { dateStyle: 'medium' }) : '';
+function shopTxt(r) { const L = r.channel_links || {}; return (r.channels || []).filter(c => L[c]).map(c => { const u = F.safeUrl(L[c].url), im = F.safeImg(L[c].img); return '<span class="shp">' + esc(c) + ': ' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">เปิดลิงก์</a>' : esc(L[c].url || '')) + (im ? ' <a href="' + esc(im) + '" target="_blank" rel="noopener noreferrer">ดูรูป/QR</a>' : '') + '</span>'; }).join(''); }
+const personCard = (p, sub) => '<div class="rdp"><b>' + esc(p.n) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + p.rs.map(r => '<div><span>' + esc(r.line) + '</span>' + esc(recTxt(r)) + shopTxt(r) + '<small>' + esc(when(r)) + '</small></div>').join('') + '</div>';
+const goBtn = id => '<button type="button" class="btn" data-rgo="' + esc(id) + '" style="margin-top:14px">ดูแดชบอร์ดของกลุ่มนี้</button>';
+function repCell(x, m) {
+  const rs = x.m[m] || [], P = byPerson(rs), all = x.who ? [] : byPerson(x.rs), miss = all.filter(p => !P.some(k => F.samePerson(k.rs[0], p.rs[0]))), fut = m >= curM();
+  let h = P.length ? '<h3>กรอกแล้ว ' + (x.who ? rs.length + ' รายการ' : P.length + ' คน') + '</h3>' + P.map(p => personCard(p)).join('') : '<p class="rde">' + (fut ? 'เดือนนี้ยังไม่ถึงกำหนดส่ง' : 'เดือนนี้ยังไม่มีใครกรอก') + '</p>';
+  if (miss.length) h += '<h3>เคยกรอกเดือนอื่น แต่ยังไม่กรอกเดือนนี้ ' + miss.length + ' คน</h3><div class="rdm">' + miss.map(p => '<span>' + esc(p.n) + '</span>').join('') + '</div>';
+  repDlg('เดือน' + F.MONTHS[m - 1] + ' ' + ST.y, (x.who ? x.who + ' · ' : '') + x.e.name, h + goBtn(x.e.id));
+}
+function repName(x) {
+  const P = byPerson(x.rs), cur = curM(), strip = p => '<div class="ms mini">' + F.MON.map((m, k) => { const on = p.rs.some(r => +r.month === k + 1); return '<span class="c ' + (on ? 'ok' : k + 1 >= cur ? 'f' : '') + '">' + m + '</span>'; }).join('') + '</div>';
+  repDlg(x.who || x.e.name, F.prod(x.e.product_id).name + ' · อ.' + (x.e.district || '-') + ' · ปี ' + ST.y + (x.who ? ' · ' + x.e.name : ''),
+    (P.length ? (x.who ? '' : '<h3>ผู้กรอกของกลุ่ม ' + P.length + ' คน</h3>') + P.map(p => '<div class="rdp">' + (x.who ? '' : '<b>' + esc(p.n) + '</b>') + strip(p) + '<small>กรอกแล้ว ' + new Set(p.rs.map(r => +r.month)).size + ' เดือน ' + p.rs.length + ' รายการ</small></div>').join('') : '<p class="rde">ปีนี้ยังไม่มีใครในกลุ่มนี้กรอก</p>')
+    + (x.who ? x.rs.slice().sort((a, b) => b.month - a.month).map(r => '<div class="rdp"><b>' + F.MONTHS[r.month - 1] + '</b><div><span>' + esc(r.line) + '</span>' + esc(recTxt(r)) + shopTxt(r) + '<small>' + esc(when(r)) + '</small></div></div>').join('') : '') + goBtn(x.e.id));
+}
+function repMonth(m) {
+  const L = F.db().enterprises.filter(e => (!RP.pid || e.product_id === RP.pid) && (!RP.d || e.district === RP.d)), rs = yearRecs().filter(r => +r.month === m), P = [], no = [];
+  L.forEach(e => { const g = rs.filter(r => r.farm_id === e.id); if (g.length) byPerson(g).forEach(p => P.push([p, e.name])); else no.push(e); });
+  repDlg('เดือน' + F.MONTHS[m - 1] + ' ' + ST.y, 'กรอกแล้ว ' + P.length + ' คน จาก ' + (L.length - no.length) + ' กลุ่ม · ยังไม่กรอก ' + no.length + ' กลุ่ม',
+    (P.length ? '<h3>กรอกแล้ว</h3>' + P.map(p => personCard(p[0], p[1])).join('') : '<p class="rde">' + (m >= curM() ? 'ยังไม่มีใครกรอก (ยังไม่ถึงกำหนด)' : 'ยังไม่มีใครกรอก') + '</p>')
+    + (no.length ? '<h3>กลุ่มที่ยังไม่กรอก ' + no.length + ' กลุ่ม</h3><div class="rdm">' + no.map(e => '<span>' + esc(e.name) + '</span>').join('') + '</div>' : ''));
+}
 function report() {
-  const byF = {}; F.db().monthly.filter(r => +r.year === ST.y).forEach(r => { const o = byF[r.farm_id] = byF[r.farm_id] || {}; if ((r.activity || []).indexOf('none') < 0) o[r.month] = 'ok'; else o[r.month] = o[r.month] || 'z'; });
-  const es = F.db().enterprises.slice().sort((a, b) => (Object.keys(byF[b.id] || {}).length - Object.keys(byF[a.id] || {}).length) || (a.product_id > b.product_id ? 1 : -1));
-  const cur = ST.y === F.THIS.y ? F.THIS.m : 13, p = PER[ST.per]; let sent = 0, due = 0;
-  const rows = es.map(e => { let c = ''; for (let m = 1; m <= 12; m++) { const v = (byF[e.id] || {})[m], f = m >= cur; if (!f && m >= p[0] && m <= p[1]) { due++; if (v) sent++; } c += `<span class="c ${v || (f ? 'f' : '')}" title="${esc(e.name)} · ${F.MONTHS[m - 1]}: ${v === 'ok' ? 'ส่งแล้ว' : v === 'z' ? 'พักการผลิต' : f ? 'ยังไม่ถึงกำหนด' : 'ยังไม่ส่ง'}"></span>`; } const pr = F.prod(e.product_id); return `<div class="row"><span class="nm"><img src="${pr.icon}" alt="" style="width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px">${esc(e.name)}</span>${c}</div>`; }).join('');
-  const pct = due ? sent / due * 100 : 0;
-  $('#view').innerHTML = `<section class="ban rv"><img class="bg" src="assets/img/scenes/bn-report.webp" data-kv="assets/img/scenes/act-none.webp" onerror="${FB2}" alt=""><div><div class="eye">ติดตามการส่งรายงาน · ${perLabel()}</div><h1>ส่งรายงานแล้ว <em>${fmt(pct, 0)}%</em><br>ของเดือนที่ถึงกำหนด</h1><p>${sent} จาก ${due} รายงาน · สีชมพูเข้ม = ส่งแล้ว · ชมพูอ่อน = แจ้งพักการผลิต · เทา = ยังไม่ส่ง</p></div></section><div class="card rv scroll" style="margin-top:18px"><div class="heat"><div class="row"><span></span>${F.MON.map(m => `<span class="hd">${m}</span>`).join('')}</div>${rows}</div></div>`;
-  $('#ttl').textContent = 'ติดตามการส่งรายงาน';
+  const have = {}; yearRecs().forEach(r => { have[r.farm_id + '|' + +r.month] = 1; });
+  const cur = curM(), p = PER[ST.per], es = F.db().enterprises; let sent = 0, due = 0;
+  es.forEach(e => { for (let m = p[0]; m <= p[1] && m < cur; m++) { due++; if (have[e.id + '|' + m]) sent++; } });
+  const pct = due ? sent / due * 100 : 0, lm = cur - 1, opt = (v, t, on) => '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(t) + '</option>';
+  $('#view').innerHTML = '<section class="ban rv"><img class="bg" src="assets/img/scenes/bn-report.webp" data-kv="assets/img/scenes/act-none.webp" onerror="' + FB2 + '" alt=""><div><div class="eye">ติดตามการส่งรายงาน · ' + perLabel() + '</div><h1>ส่งรายงานแล้ว <em>' + fmt(pct, 0) + '%</em><br>ของเดือนที่ถึงกำหนด</h1><p>' + sent + ' จาก ' + due + ' รายงาน (นับกลุ่มละ 1 ต่อเดือน)</p></div></section>'
+    + '<div class="card" style="margin-top:18px"><div class="rpf"><div class="sgm" role="group" aria-label="มุมมอง"><button type="button" data-by="group" aria-pressed="' + (RP.by === 'group') + '">ดูตามกลุ่ม</button><button type="button" data-by="person" aria-pressed="' + (RP.by === 'person') + '">ดูตามคน</button></div>'
+    + '<input class="sel" id="rpQ" type="search" placeholder="ค้นหาชื่อกลุ่มหรือชื่อคน" aria-label="ค้นหา" value="' + esc(RP.q) + '">'
+    + '<select class="sel" id="rpP" aria-label="สินค้า">' + opt('', 'ทุกสินค้า') + F.PRODUCTS.map(x => opt(x.id, x.name, RP.pid === x.id)).join('') + '</select><select class="sel" id="rpA" aria-label="อำเภอ">' + opt('', 'ทุกอำเภอ') + F.DISTRICTS.map(x => opt(x, x, RP.d === x)).join('') + '</select>'
+    + (lm >= 1 ? '<select class="sel" id="rpS" aria-label="สถานะ">' + opt('', 'ทุกสถานะ') + opt('no', 'ยังไม่กรอกเดือน' + F.MONTHS[Math.min(12, lm) - 1], RP.st === 'no') + opt('yes', 'กรอกเดือน' + F.MONTHS[Math.min(12, lm) - 1] + 'แล้ว', RP.st === 'yes') + '</select>' : '') + '<b id="rpN"></b></div>'
+    + '<p class="rpg"><span><i class="ok"></i>กรอกแล้ว (ตัวเลข = จำนวนคน)</span><span><i class="z"></i>แจ้งพักการผลิต</span><span><i></i>ยังไม่กรอก</span><span><i class="f"></i>ยังไม่ถึงกำหนด</span><span>แตะช่อง ชื่อ หรือหัวเดือน เพื่อดูว่าใครกรอกแล้ว</span></p><div id="rpL"></div></div>';
+  $$('[data-by]').forEach(b => b.onclick = () => { RP.by = b.dataset.by; $$('[data-by]').forEach(x => x.setAttribute('aria-pressed', x === b)); repList(); });
+  $('#rpQ').oninput = e => { RP.q = e.target.value; repList(); };
+  [['#rpP', 'pid'], ['#rpA', 'd'], ['#rpS', 'st']].forEach(v => { const el = $(v[0]); if (el) el.onchange = () => { RP[v[1]] = el.value; repList(); }; });
+  repList(); $('#ttl').textContent = 'ติดตามการส่งรายงาน';
+  const tb = $('.tb'), fit = () => document.documentElement.style.setProperty('--tbh', tb.offsetHeight + 'px'); fit(); window.onresize = fit; // หัวเดือนติดใต้แถบบน (มือถือแถบบนสูง 2 แถว)
 }
 
 /* ---------- ดูตามกลุ่มผู้ผลิต ---------- */
@@ -738,7 +835,7 @@ function deepHTML(pr, a, rs) {
     <div class="card rv dcard"><h3>ปฏิทินผลผลิต</h3><p class="muted">เดือนไหนได้ผลผลิตมาก · ยิ่งยาวยิ่งมาก</p><div class="ch" style="height:280px"><canvas id="cSeason"></canvas></div></div>
     <div class="card rv dcard" style="--i:1"><h3>รายได้แยกตามผลิตภัณฑ์</h3><p class="muted">แปรรูปแบบไหนทำเงินมากที่สุด</p><div class="ch" style="height:200px"><canvas id="cLines"></canvas></div>
       <div class="lrow">${L.slice(0, 4).map((x, i) => `<span><i style="background:${[T.a, T.b, hexA(T.a, .55), hexA(T.b, .55)][i]}"></i>${esc(x[0])}<b>${fmt(x[1] / Lt * 100, 0)}%</b></span>`).join('') || '<span class="muted">ยังไม่มีข้อมูลการขาย</span>'}</div></div>
-    <div class="card rv dcard" style="--i:2"><h3>เสียงจากผู้ผลิต</h3><p class="muted">ปัญหาที่กลุ่มแจ้งเข้ามา · ยิ่งใหญ่ยิ่งพบบ่อย</p><div class="cloud">${pb.length ? pb.map(([k, v], i) => `<span style="--s:${(.85 + v / pmx * .9).toFixed(2)};--d:${i * 60}ms" data-tip="<div class='t'>${esc(k)}</div><div class='r'><span>แจ้งเข้ามา</span><b>${v} ครั้ง</b></span></div>">${esc(k)} <b>${v}</b></span>`).join('') : '<div class="ok">✓ ยังไม่มีกลุ่มแจ้งปัญหา</div>'}</div>
+    <div class="card rv dcard" style="--i:2"><h3>เสียงจากผู้ผลิต</h3><p class="muted">ปัญหาที่กลุ่มแจ้งเข้ามา · ยิ่งใหญ่ยิ่งพบบ่อย</p><div class="cloud">${pb.length ? pb.map(([k, v], i) => `<span style="--s:${(.85 + v / pmx * .9).toFixed(2)};--d:${i * 60}ms" data-tip="<div class='t'>${esc(esc(k))}</div><div class='r'><span>แจ้งเข้ามา</span><b>${v} ครั้ง</b></span></div>">${esc(k)} <b>${v}</b></span>`).join('') : '<div class="ok">✓ ยังไม่มีกลุ่มแจ้งปัญหา</div>'}</div>
       <div class="fc"><span>คาดว่าจะผลิตเดือนหน้า</span><b>${fcByUnit(rs, pr.unit)}</b></div></div></div>`;
 }
 function deepCharts(pr, a, rs) {
@@ -971,21 +1068,44 @@ function anatomyHTML(pr, a) {
     <div class="coins"><div style="font-family:var(--fh);font-weight:600;margin:16px 0 8px">ทุก 100 บาทที่ขายได้ เหลือเป็นกำไร <b class="${pf >= 0 ? 'up' : 'down'}">${fmt(Math.max(0, pf) / a.price * 100, 0)} บาท</b></div><div class="cg">${Array.from({ length: 20 }, (_, i) => `<span class="${i < Math.round(Math.max(0, pf) / a.price * 20) ? 'g' : ''}" style="animation-delay:${i * 45}ms" data-tip="เหรียญละ 5 บาท">฿</span>`).join('')}</div></div></div>`;
 }
 
-/* ---------- กลุ่มดาวอำเภอ ---------- */
-const DPOS = { 'นาวัง': [70, 90], 'สุวรรณคูหา': [215, 52], 'นากลาง': [120, 175], 'เมืองหนองบัวลำภู': [278, 160], 'โนนสัง': [150, 285], 'ศรีบุญเรือง': [285, 272] };
+/* ---------- แผนที่จังหวัด 6 อำเภอ 59 ตำบล (ขอบเขตจริง assets/js/nblp-map.js) ----------
+   ทั้งจังหวัด = สีตามรายได้ของอำเภอ · แตะอำเภอ = ซูมเข้าไปดูรายตำบล */
+const MAP = { a: '', t: -1, g: [], pr: null, box: null, raf: 0 };
 function constHTML(pr, a, G) {
-  const T = PTH[pr.id], mx = Math.max(...F.DISTRICTS.map(d => a.dist[d] || 0), 1), cnt = {}; G.forEach(g => { const d = g.e.district; cnt[d] = (cnt[d] || 0) + 1; });
-  const links = [['นาวัง', 'สุวรรณคูหา'], ['นาวัง', 'นากลาง'], ['สุวรรณคูหา', 'นากลาง'], ['สุวรรณคูหา', 'เมืองหนองบัวลำภู'], ['นากลาง', 'เมืองหนองบัวลำภู'], ['นากลาง', 'โนนสัง'], ['เมืองหนองบัวลำภู', 'ศรีบุญเรือง'], ['โนนสัง', 'ศรีบุญเรือง'], ['เมืองหนองบัวลำภู', 'โนนสัง']];
-  const rank = F.DISTRICTS.slice().sort((x, y) => (a.dist[y] || 0) - (a.dist[x] || 0));
-  return `<div class="card const rv dcard" style="--i:1;background:radial-gradient(130% 100% at 50% 0%,${hexA(T.a, .28)},transparent 60%),radial-gradient(120% 120% at 50% 100%,${T.d},#0A0206)!important;color:#fff;border:0"><h3>แผนที่ดาว 6 อำเภอ</h3><p style="margin:2px 0 0;font-size:.84rem;color:rgba(255,255,255,.7)">ขนาด/ความสว่าง = รายได้ · ชี้ดาวเพื่อดูรายละเอียด</p>
-    <svg viewBox="0 0 360 330" role="img" aria-label="รายได้รายอำเภอ"><defs><radialGradient id="gl${pr.id}"><stop offset="0" stop-color="${T.a}" stop-opacity=".9"/><stop offset="1" stop-color="${T.a}" stop-opacity="0"/></radialGradient><pattern id="grd" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(255,255,255,.05)"/></pattern></defs>
-    <rect width="360" height="330" fill="url(#grd)"/>
-    ${links.map((l, i) => `<line class="ln" style="--d:${i * .3}s" x1="${DPOS[l[0]][0]}" y1="${DPOS[l[0]][1]}" x2="${DPOS[l[1]][0]}" y2="${DPOS[l[1]][1]}" stroke="${hexA(T.a, .55)}"/>`).join('')}
-    ${F.DISTRICTS.map(d => { const v = a.dist[d] || 0, k = v / mx, r = v ? 7 + Math.sqrt(k) * 15 : 3.5, [cx, cy] = DPOS[d], rk = rank.indexOf(d) + 1; return `<g class="nd" data-tip="<div class='t'>อำเภอ${esc(d)}</div><div class='r'><span>รายได้</span><b>${money(v)} บาท</b></div><div class='r'><span>กลุ่มผู้ผลิต</span><b>${cnt[d] || 0} กลุ่ม</b></div><div class='d'>${v ? 'อันดับ ' + rk + ' · ' + fmt(v / (a.rev || 1) * 100, 1) + '% ของรายได้' + esc(pr.short) : 'ยังไม่มีรายงานจากอำเภอนี้'}</div>">
-      ${v ? `<circle cx="${cx}" cy="${cy}" r="${r * 2.6}" fill="url(#gl${pr.id})" opacity="${(.35 + k * .5).toFixed(2)}"/><circle class="pr" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.a}" stroke-width="1.5" style="--d:${rk * .25}s"/>` : ''}
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${v ? T.a : 'rgba(255,255,255,.25)'}" stroke="#fff" stroke-width="${v ? 2 : 1}"/><circle cx="${cx}" cy="${cy}" r="${Math.max(1.5, r * .32)}" fill="#fff"/>
-      <rect x="${cx - 40}" y="${cy + r + 6}" width="80" height="${v ? 32 : 18}" rx="9" fill="rgba(0,0,0,.45)" stroke="${v ? hexA(T.a, .6) : 'rgba(255,255,255,.15)'}"/>
-      <text x="${cx}" y="${cy + r + 19}" text-anchor="middle" font-size="11.5" font-family="Prompt" fill="#fff">${v ? '#' + rk + ' ' : ''}${esc(d.replace('หนองบัวลำภู', ''))}</text>${v ? `<text x="${cx}" y="${cy + r + 33}" text-anchor="middle" font-size="11" font-weight="700" fill="${T.a}">${F.short(v)} บ.</text>` : ''}</g>`; }).join('')}</svg></div>`;
+  const T = PTH[pr.id], rev = {}, seen = {}, pf = {}; G.forEach(g => { rev[g.e.id] = g.rev; }); F.db().farm_profile.forEach(p => { pf[p.farm_id] = p; });
+  const es = (ST.ghost ? [] : F.db().enterprises.filter(e => e.product_id === pr.id)).concat(G.map(g => g.e)).filter(e => !seen[e.id] && (seen[e.id] = 1));
+  if (MAP.pr !== pr.id) { MAP.a = ''; MAP.t = -1; } MAP.pr = pr.id;
+  MAP.g = es.map(e => ({ id: e.id, n: e.name, a: e.district, t: F.tambonOf(e, pf[e.id]), v: rev[e.id] || 0, s: rev[e.id] != null }));
+  return '<div class="card const rv dcard" id="mapC" style="--i:1;--ma:' + T.a + ';color:#fff;border:0"><h3>แผนที่หนองบัวลำภู</h3><p class="mps">สีเข้ม = รายได้มาก · แตะอำเภอเพื่อดูรายตำบล</p><div class="mpc" role="group" aria-label="เลือกอำเภอ"></div><svg class="mps0" role="group" aria-label="แผนที่จังหวัดหนองบัวลำภู"></svg><div class="mpd" aria-live="polite"></div><small class="mpx">ขอบเขตการปกครอง: <a href="https://data.humdata.org/dataset/cod-ab-tha" target="_blank" rel="noopener">HDX cod-ab-tha</a> ผ่าน <a href="https://github.com/prasertcbs/thailand_gis" target="_blank" rel="noopener">thailand_gis</a></small></div>';
+}
+function mapRun() {
+  const C = $('#mapC'), M = window.NBLP; if (!C) return; if (!M) { C.querySelector('.mpd').textContent = 'โหลดแผนที่ไม่สำเร็จ ลองเปิดหน้านี้ใหม่'; return; }
+  const svg = C.querySelector('svg'), sum = L => L.reduce((x, g) => x + g.v, 0), inA = d => MAP.g.filter(g => g.a === d), inT = t => MAP.g.filter(g => g.a === t.a && g.t === t.n);
+  const col = (v, mx, n) => v > 0 ? 'color-mix(in srgb,var(--ma) ' + Math.round(38 + 62 * Math.sqrt(v / mx)) + '%,#1C0A12)' : n ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.07)';
+  const tip = (t, v, L) => ' data-tip="' + esc('<div class="t">' + esc(t) + '</div><div class="r"><span>รายได้</span><b>' + money(v) + ' บาท</b></div><div class="r"><span>กลุ่มผู้ผลิต</span><b>' + L.length + ' กลุ่ม</b></div>') + '"';
+  const box = () => { if (!MAP.a) return [-6, -6, M.w + 12, M.h + 12]; const b = M.a[MAP.a].b, w = (b[2] - b[0]) * 1.12, h = (b[3] - b[1]) * 1.12, k = Math.max(w / M.w, h / M.h); return [(b[0] + b[2]) / 2 - M.w * k / 2, (b[1] + b[3]) / 2 - M.h * k / 2, M.w * k, M.h * k]; };
+  const paint = () => {
+    const vb = box(), z = vb[2] / (M.w + 12), av = F.DISTRICTS.map(d => sum(inA(d))), amx = Math.max(...av, 1), tl = MAP.a ? M.t.filter(t => t.a === MAP.a) : [], tmx = Math.max(...tl.map(t => sum(inT(t))), 1);
+    let h = M.t.map((t, k) => { const on = MAP.a === t.a, L = MAP.a ? inT(t) : inA(t.a), v = sum(L); return '<path d="' + t.d + '" data-t="' + k + '" class="tbn' + (MAP.a && !on ? ' off' : '') + (MAP.t === k ? ' sel' : '') + '" fill="' + (MAP.a && !on ? 'rgba(255,255,255,.04)' : col(v, MAP.a ? tmx : amx, L.length)) + '"' + tip(MAP.a && on ? 'ตำบล' + t.n : 'อำเภอ' + t.a, MAP.a && !on ? av[F.DISTRICTS.indexOf(t.a)] : v, MAP.a && !on ? inA(t.a) : L) + '/>'; }).join('') + '<path class="ed" d="' + M.edge + '"/>';
+    const lab = (x, y, t, sub, f) => '<text x="' + x + '" y="' + y + '" font-size="' + (f * z).toFixed(2) + '" stroke-width="' + (3.4 * z).toFixed(2) + '">' + esc(t) + (sub ? '<tspan x="' + x + '" dy="1.15em" class="v">' + esc(sub) + '</tspan>' : '') + '</text>';
+    const put = [], free = (x, y, t, n) => { const w = t.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length * 7.6 * z / 2, H = (n ? 29 : 14) * z; for (let k = 0; k < 6 && put.some(p => Math.abs(p[0] - x) < p[2] + w && y < p[1] + p[3] && p[1] < y + H); k++) y += 7 * z; put.push([x, y, w, H]); return y; }; // ชื่อตำบลที่อยู่ชิดกัน: เลื่อนลงไม่ให้ซ้อน
+    h += MAP.a ? tl.slice().sort((p, q) => p.y - q.y).map(t => { const L = inT(t); return lab(t.x, free(t.x, t.y, t.n, L.length), t.n, L.length ? L.length + ' กลุ่ม' : '', 12.5); }).join('') : F.DISTRICTS.map((d, k) => lab(M.a[d].x, M.a[d].y, d.replace('หนองบัวลำภู', 'ฯ'), av[k] ? F.short(av[k]) + ' บ.' : inA(d).length + ' กลุ่ม', 15)).join('');
+    svg.innerHTML = h; svg.style.touchAction = 'pan-y';
+    // ซูมนุ่ม ๆ
+    const from = MAP.box || vb, t0 = performance.now(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; cancelAnimationFrame(MAP.raf);
+    const step = now => { const k = calm ? 1 : Math.min(1, (now - t0) / 380), e = 1 - Math.pow(1 - k, 3), c = vb.map((v, q) => from[q] + (v - from[q]) * e); MAP.box = c; svg.setAttribute('viewBox', c.map(v => v.toFixed(2)).join(' ')); if (k < 1 && svg.isConnected) MAP.raf = requestAnimationFrame(step); }; step(t0);
+    svg.querySelectorAll('.tbn').forEach(p => p.onclick = () => { const k = +p.dataset.t, t = M.t[k]; if (MAP.a === t.a) MAP.t = MAP.t === k ? -1 : k; else { MAP.a = t.a; MAP.t = -1; } tipOff(); paint(); });
+    C.querySelector('.mpc').innerHTML = ['<button type="button" data-ma="" aria-pressed="' + !MAP.a + '">ทั้งจังหวัด</button>'].concat(F.DISTRICTS.map(d => '<button type="button" data-ma="' + esc(d) + '" aria-pressed="' + (MAP.a === d) + '">' + esc(d.replace('หนองบัวลำภู', '')) + '</button>')).join('');
+    C.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => { MAP.a = b.dataset.ma; MAP.t = -1; paint(); });
+    // รายการใต้แผนที่
+    const row = (t, L, v, at) => '<button type="button" ' + at + '><span>' + esc(t) + '<small>' + (L.length ? L.length + ' กลุ่ม' : 'ยังไม่มีกลุ่ม') + '</small></span><b>' + (v ? money(v) + ' บาท' : '–') + '</b></button>', grp = L => L.slice().sort((x, y) => y.v - x.v).map(g => '<button type="button" class="gp" ' + (/^SMP-/.test(g.id) ? 'disabled' : 'data-mg="' + esc(g.id) + '"') + '><span>' + esc(g.n) + '</span><b>' + (g.v ? money(g.v) + ' บาท' : g.s ? '0 บาท' : 'ยังไม่ส่งข้อมูล') + '</b></button>').join('');
+    let d = '';
+    if (!MAP.a) d = F.DISTRICTS.map((x, k) => [x, av[k]]).sort((x, y) => y[1] - x[1]).map(x => row('อ.' + x[0], inA(x[0]), x[1], 'data-ma="' + esc(x[0]) + '"')).join('');
+    else { const no = inA(MAP.a).filter(g => !g.t), sel = MAP.t >= 0 ? [M.t[MAP.t]] : tl.filter(t => inT(t).length).sort((x, y) => sum(inT(y)) - sum(inT(x)));
+      d = '<h4>อ.' + esc(MAP.a) + ' · ' + inA(MAP.a).length + ' กลุ่ม · ' + money(sum(inA(MAP.a))) + ' บาท</h4>' + sel.map(t => '<h5>ต.' + esc(t.n) + '</h5>' + (grp(inT(t)) || '<p>ยังไม่มีกลุ่มในตำบลนี้</p>')).join('') + (no.length && MAP.t < 0 ? '<h5>ยังไม่ระบุตำบล</h5>' + grp(no) : '') + (!inA(MAP.a).length && MAP.t < 0 ? '<p>ยังไม่มีกลุ่มในอำเภอนี้</p>' : ''); }
+    const D = C.querySelector('.mpd'); D.innerHTML = d; D.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => { MAP.a = b.dataset.ma; MAP.t = -1; paint(); }); D.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => go('g/' + b.dataset.mg));
+  };
+  MAP.box = null; paint();
 }
 
 /* ---------- กลุ่มเด่น (สไลด์อัตโนมัติ) ---------- */
@@ -1013,7 +1133,8 @@ function burst(x, y) { const C = ['#E0598F', '#F4CF6E', '#1A8F55', '#B8326C', '#
 function liveToast(r) { const e = ENT[r.farm_id] || { name: r.farm_id }, p = F.prod(r.product_id), t = document.createElement('div'); t.className = 'ltoast'; t.innerHTML = `<img src="${card(p)}" alt=""><div><b>ข้อมูลใหม่เข้ามาแล้ว!</b>${esc(e.name)} ส่งรายงาน${esc(p.short)} เดือน${F.MONTHS[r.month - 1]} · ขายได้ ${money(r._c ? r._c.revenue : 0)} บาท</div>`; document.body.appendChild(t); setTimeout(() => t.remove(), 7000); burst(innerWidth - 120, innerHeight - 200); }
 function livePoll() {
   if (F.DEMO) return; let s0 = sig();
-  setInterval(() => { if (document.hidden) return; F.load().then(db => { db.enterprises.forEach(e => { ENT[e.id] = e; }); const s1 = sig(); if (s1 !== s0) { s0 = s1; const nw = db.monthly.slice().sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))[0]; if (nw) liveToast(nw); draw(); } paintLive(); }).catch(() => {}); }, 45000);
+  const busy = () => { const a = document.activeElement, d = $('#rpD'); return (d && d.open) || (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName) && a.closest('#view')); }; // กำลังพิมพ์หรือเปิดหน้าต่างอยู่ อย่าเพิ่งวาดหน้าใหม่ทับ
+  setInterval(() => { if (document.hidden || busy()) return; F.load().then(db => { db.enterprises.forEach(e => { ENT[e.id] = e; }); const s1 = sig(); if (s1 !== s0 && !busy()) { s0 = s1; const nw = db.monthly.slice().sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))[0]; if (nw) liveToast(nw); draw(); } paintLive(); }).catch(() => {}); }, 45000);
 }
 function paintLive() { const l = $('#live'); if (!l) return; l.className = ST.ghost ? 'ghost' : ''; l.textContent = ST.ghost ? 'ภาพตัวอย่าง' : F.DEMO ? 'โหมดสาธิต' : 'สด · ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); }
 
@@ -1038,6 +1159,7 @@ function stageFX() { const st = $('#stage'); if (!st) return; idFX($('#idfx'), S
 /* ---------- นำทาง ---------- */
 function go(v) { location.hash = v; }
 function route() {
+  if (!F.db()) return; // ข้อมูลยังโหลดไม่เสร็จ (เน็ตช้า) · โหลดเสร็จแล้วจะเปิดหน้าตามลิงก์เอง
   const h = location.hash.replace('#', '') || 'overview', m = h.match(/^p(\d+)$/);
   const gm = h.match(/^g\/(.+)$/);
   if (m && F.PRODUCTS[m[1] - 1]) { if (ST.pid !== F.PRODUCTS[m[1] - 1].id) { ST.gid = ''; ST.pg = null; ST.allG = false; } ST.view = 'product'; ST.pid = F.PRODUCTS[m[1] - 1].id; }
@@ -1051,14 +1173,14 @@ function draw() {
   $('#view').style.cssText = ST.view === 'product' ? themeCSS(ST.pid) : ST.view === 'group' && ENT[ST.gid2] ? themeCSS(ENT[ST.gid2].product_id) : '';
   ({ overview, product, report, groups, group, data })[ST.view]();
   if (ST.ghost) $('#view').insertAdjacentHTML('afterbegin', ghostBar(ST.view === 'product' ? F.prod(ST.pid) : null));
-  stageFX(); spotRun(); paintLive();
+  stageFX(); spotRun(); mapRun(); paintLive();
   $('#view').style.animation = 'none'; void $('#view').offsetWidth; $('#view').style.animation = '';
   $$('#view [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   paintSide(); FX.all($('#view')); FX.all($('#side'));
   window.dispatchEvent(new CustomEvent('fb-view', { detail: { view: ST.view, pid: ST.pid, gid: ST.gid } }));
 }
 window.addEventListener('hashchange', route);
-$$('.nv [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+$$('.nv [data-go]').forEach(b => b.onclick = () => { go(b.dataset.go); document.body.classList.remove('menu'); });
 $('#burger').onclick = () => document.body.classList.toggle('menu');
 try { if (localStorage.getItem('fb12-scol') === '1') document.body.classList.add('scol'); } catch (e) {}
 $('#bFold').onclick = () => { const on = document.body.classList.toggle('scol'); try { localStorage.setItem('fb12-scol', on ? '1' : '0'); } catch (e) {} setTimeout(() => Object.values(charts).forEach(c => c.resize()), 320); };
@@ -1082,7 +1204,7 @@ F.load().then(db => {
 }).catch(e => { $('#view').innerHTML = `<div class="card empty"><img src="assets/img/mascot/kk-empty.webp" alt=""><h2>โหลดข้อมูลไม่สำเร็จ</h2><p class="muted">${esc(e.message)}</p></div>`; });
 }
 </script>
-<script src="assets/js/mascot.js?v=20261222g"></script>
+<script src="assets/js/mascot.js?v=20261222i"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </body>
 </html>
