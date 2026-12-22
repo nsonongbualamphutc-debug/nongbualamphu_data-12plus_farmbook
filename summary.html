@@ -572,7 +572,7 @@ body.play .side,body.play .tb{opacity:.15;transition:opacity .4s}body.play .side
 #view .ins b.n{background:var(--g1)}
 </style>
 
-<script src="assets/js/core.js?v=20261222f"></script>
+<script src="assets/js/core.js?v=20261222g"></script>
 <script src="assets/js/effects.js"></script>
 <script src="assets/js/vendor/qrcode.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -1082,7 +1082,7 @@ F.load().then(db => {
 }).catch(e => { $('#view').innerHTML = `<div class="card empty"><img src="assets/img/mascot/kk-empty.webp" alt=""><h2>โหลดข้อมูลไม่สำเร็จ</h2><p class="muted">${esc(e.message)}</p></div>`; });
 }
 </script>
-<script src="assets/js/mascot.js?v=20261222f"></script>
+<script src="assets/js/mascot.js?v=20261222g"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </body>
 </html>

@@ -831,7 +831,7 @@ function renderWizard() {
       + numIn('eout', rec.output_qty || '', unit)
       + unitChips(rec, unit, 8);
   } else if (key === 'efc') {
-    b = Q('เดือน' + F.MONTHS[rec.month % 12] + ' คาดว่าจะผลิตได้เท่าไร', 'เป็นการคาดการณ์เดือนถัดไป ประมาณได้ ถ้าไม่ทราบ ไม่ต้องใส่ กด "ถัดไป" ได้เลย')
+    b = Q('เดือนถัดไป (' + F.MONTHS[rec.month % 12] + ') คาดว่าจะผลิตได้เท่าไร', 'เป็นการคาดการณ์ของเดือนถัดจากเดือนที่กำลังกรอก ประมาณได้ ถ้าไม่ทราบ ไม่ต้องใส่ กด "ถัดไป" ได้เลย')
       + numIn('efc', rec.forecast_qty, unit);
   } else if (key === 'esold') {
     b = Q('เดือน' + F.MONTHS[rec.month - 1] + ' ขาย' + esc(rec.line) + 'ได้เท่าไร', 'ใส่จำนวนที่ขายได้ทั้งเดือน แล้วเลือกหน่วย ถ้าไม่ได้ขาย กดปุ่มด้านล่าง')
@@ -877,8 +877,8 @@ function renderWizard() {
       + '<label class="lbl">ขายผ่านช่องทางไหน<span class="req">*</span> <small>เลือกได้หลายข้อ</small></label><div class="chips">' + F.CHANNELS.map(function (c) { return '<button class="chip" data-ch="' + esc(c) + '" aria-pressed="' + (rec.channels.indexOf(c) >= 0) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
   } else if (key === 'next') {
     var base = num(rec.output_qty) || num(rec.sold_qty);
-    b = Q('คาดการณ์ผลผลิตเดือนหน้า และปัญหาที่พบ', 'ตัวเลขคาดการณ์ช่วยให้พาณิชย์จังหวัดหาตลาดรองรับล่วงหน้า ประมาณได้ ไม่ต้องแม่น')
-      + '<label class="lbl" for="fc">คาดว่าเดือนหน้าจะผลิตได้<span class="req">*</span></label>' + numIn('fc', rec.forecast_qty, unit, { extra: (base ? ['เท่าเดือนนี้:1', 'เพิ่ม 10%:1.1', 'ลด 10%:0.9'].map(function (x) { var p = x.split(':'); return '<button type="button" class="mini" data-fcq="' + Math.round(base * p[1]) + '">' + p[0] + '</button>'; }).join('') : '') + '<button type="button" class="mini" data-fcq="0">ไม่มี/หยุดผลิต</button>' })
+    b = Q('คาดการณ์ผลผลิตเดือนถัดไป และปัญหาที่พบ', 'ตัวเลขคาดการณ์ช่วยให้พาณิชย์จังหวัดหาตลาดรองรับล่วงหน้า ประมาณได้ ไม่ต้องแม่น')
+      + '<label class="lbl" for="fc">คาดว่าเดือนถัดไป (' + F.MONTHS[rec.month % 12] + ') จะผลิตได้<span class="req">*</span></label>' + numIn('fc', rec.forecast_qty, unit, { extra: (base ? ['เท่าเดือนนี้:1', 'เพิ่ม 10%:1.1', 'ลด 10%:0.9'].map(function (x) { var p = x.split(':'); return '<button type="button" class="mini" data-fcq="' + Math.round(base * p[1]) + '">' + p[0] + '</button>'; }).join('') : '') + '<button type="button" class="mini" data-fcq="0">ไม่มี/หยุดผลิต</button>' })
       + '<label class="lbl">ปัญหา/ความต้องการ <small>(ไม่บังคับ)</small></label><div class="chips">' + F.PROBLEMS.map(function (c) { return '<button class="chip" data-pb="' + esc(c) + '" aria-pressed="' + (rec.problems.indexOf(c) >= 0) + '">' + esc(c) + '</button>'; }).join('') + '</div>'
       + '<label class="lbl" for="note">หมายเหตุ <small>(ไม่บังคับ)</small></label><textarea class="field" id="note" placeholder="เช่น ฝนตกหนัก ผลผลิตเสียหายบางส่วน">' + esc(rec.note || '') + '</textarea>';
   } else b = W.easy ? easyReviewHTML(rec) : reviewHTML(rec);
@@ -1361,7 +1361,7 @@ function renderEntryDesk() {
   var A = [['cost', I.seed, 'มีค่าใช้จ่าย'], ['output', I.box, 'ได้ผลผลิต'], ['sale', I.cart, 'ขายได้'], ['none', I.pause, 'ไม่มีการผลิต']];
   m += sec('เดือนนี้มีอะไรเกิดขึ้น', 'เลือกได้หลายข้อ', '<div class="acts2">' + A.map(function (x) { return '<button type="button" class="act" data-act="' + x[0] + '" aria-pressed="' + (!W.easy && has(x[0])) + '"><span class="em">' + x[1] + '<img src="assets/img/scenes/act-' + x[0] + '.webp" alt="" onerror="this.remove()"></span><b>' + x[2] + '</b><span class="ck">' + I.check + '</span></button>'; }).join('') + '</div><p class="muted" style="font-size:.85rem;margin:10px 0 0">' + esc(P().cycle) + ' · เดือนที่ยังไม่ได้ผลผลิต เลือกแค่ "มีค่าใช้จ่าย" ระบบยกต้นทุนไปรวมให้</p>' + (W.edit && !W.easy ? '' : '<button type="button" class="btn gold wide" data-easy aria-pressed="' + !!W.easy + '" style="margin-top:14px;min-height:64px">' + I.edit + ' กรอกแบบง่าย · ถามแค่ ขายได้ ได้เงิน ค่าใช้จ่าย' + (W.easy ? ' ✓' : '') + '</button>'));
   if (W.easy) m += sec('กรอกแบบง่าย', 'ช่องที่ไม่ทราบหรือไม่มีให้เว้นว่าง',
-    '<div class="row2"><div><label class="lbl" for="eout">ผลิตได้เท่าไร</label>' + numIn('eout', rec.output_qty || '', unit) + '</div><div><label class="lbl" for="efc">คาดว่าเดือนถัดไปจะผลิตได้</label>' + numIn('efc', rec.forecast_qty, unit) + '</div></div>'
+    '<div class="row2"><div><label class="lbl" for="eout">ผลิตได้เท่าไร</label>' + numIn('eout', rec.output_qty || '', unit) + '</div><div><label class="lbl" for="efc">คาดว่าเดือนถัดไป (' + F.MONTHS[rec.month % 12] + ') จะผลิตได้</label>' + numIn('efc', rec.forecast_qty, unit) + '</div></div>'
     + '<div class="row2"><div><label class="lbl" for="esold">ขายได้เท่าไร</label>' + numIn('esold', rec.sold_qty || '', unit) + '</div><div><label class="lbl" for="emoney">ได้เงินรวมกี่บาท</label>' + numIn('emoney', rec.revenue || '', 'บาท') + '</div></div>'
     + unitChips(rec, unit, 8)
     + '<div class="row2"><div><label class="lbl" for="ecost">ค่าใช้จ่ายในการผลิตรวม (ไม่บังคับ)</label>' + numIn('ecost', easyCost(rec), 'บาท') + '</div></div>');
@@ -1373,7 +1373,7 @@ function renderEntryDesk() {
     + '<label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:.92rem"><input type="checkbox" id="revm" style="width:22px;height:22px;accent-color:var(--p5)"' + (rec.rev_manual ? ' checked' : '') + '> รายได้จริงไม่เท่าจำนวน × ราคา (ขายหลายราคา)</label><div id="revbox"' + (rec.rev_manual ? '' : ' hidden') + '>' + numIn('revin', rec.revenue, 'บาท') + '</div>'
     + '<label class="lbl">ช่องทาง<span class="req">*</span></label><div class="chips">' + F.CHANNELS.map(function (c) { return '<button class="chip" data-ch="' + esc(c) + '" aria-pressed="' + (rec.channels.indexOf(c) >= 0) + '">' + esc(c) + '</button>'; }).join('') + '</div>');
   var base = num(rec.output_qty) || num(rec.sold_qty);
-  m += sec('คาดการณ์ผลผลิตเดือนหน้า และปัญหา', '', '<div class="row2"><div><label class="lbl" for="fc">คาดว่าเดือนหน้าจะผลิตได้<span class="req">*</span></label>' + numIn('fc', rec.forecast_qty, unit, { extra: (base ? '<button type="button" class="mini" data-fcq="' + base + '">เท่าเดือนนี้</button>' : '') + '<button type="button" class="mini" data-fcq="0">ไม่มี</button>' }) + '</div><div><label class="lbl" for="note">หมายเหตุ</label><input class="field" id="note" value="' + esc(rec.note || '') + '"></div></div>'
+  m += sec('คาดการณ์ผลผลิตเดือนถัดไป และปัญหา', '', '<div class="row2"><div><label class="lbl" for="fc">คาดว่าเดือนถัดไป (' + F.MONTHS[rec.month % 12] + ') จะผลิตได้<span class="req">*</span></label>' + numIn('fc', rec.forecast_qty, unit, { extra: (base ? '<button type="button" class="mini" data-fcq="' + base + '">เท่าเดือนนี้</button>' : '') + '<button type="button" class="mini" data-fcq="0">ไม่มี</button>' }) + '</div><div><label class="lbl" for="note">หมายเหตุ</label><input class="field" id="note" value="' + esc(rec.note || '') + '"></div></div>'
     + '<label class="lbl">ปัญหา/ความต้องการ</label><div class="chips">' + F.PROBLEMS.map(function (c) { return '<button class="chip" data-pb="' + esc(c) + '" aria-pressed="' + (rec.problems.indexOf(c) >= 0) + '">' + esc(c) + '</button>'; }).join('') + '</div>');
   }
   h += '<div class="dform"><div class="dmain">' + m + '</div><aside class="dside" id="dside"></aside></div>';
