@@ -52,6 +52,10 @@ gas/Code.gs         หลังบ้าน Google Apps Script
 
 ดูตามกลุ่มหรือดูตามคน · ตัวเลขในช่อง = จำนวนคนที่กรอก · แตะช่อง ชื่อ หรือหัวเดือน เพื่อดูว่าใครกรอกแล้ว ใครยังไม่กรอก
 
+## ดูรายชื่อกลุ่มจากตัวเลข
+
+ใน `summary.html` ตัวเลข "กี่กลุ่ม" ที่เมนูซ้าย การ์ดตัวเลข และหน้าสินค้า กดแล้วเห็นรายชื่อกลุ่มทั้งที่ส่งและยังไม่ส่งรายงาน (`grpDlg` · ใส่ `glAttr(รหัสสินค้า)` ที่กล่องอื่นได้)
+
 ## แผนที่ระดับตำบล
 
 หน้าสินค้าใน `summary.html` มีแผนที่ 6 อำเภอ 59 ตำบล แตะอำเภอเพื่อดูรายตำบล · ขอบเขตอยู่ใน `assets/js/nblp-map.js` (แปลงจาก `tambon/topojson/Nong Bua Lam Phu.topojson` ของ [prasertcbs/thailand_gis](https://github.com/prasertcbs/thailand_gis) ซึ่งมาจาก [HDX cod-ab-tha](https://data.humdata.org/dataset/cod-ab-tha))
